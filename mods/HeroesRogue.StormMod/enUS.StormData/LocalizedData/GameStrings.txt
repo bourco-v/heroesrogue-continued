@@ -917,6 +917,568 @@ Affix/Tooltip/Append/LiMingRapidMissiles=
 Affix/Name/LiMingPiercingMissiles=Piercing Missiles
 Affix/Tooltip/LiMingPiercingMissiles=<c val="#TooltipGreen">+25%</c> Missile Barrage Base Damage against Structures.
 Affix/Tooltip/Append/LiMingPiercingMissiles=
+Affix/Name/OrpheaDanseMacabre=Danse Macabre
+Affix/Tooltip/OrpheaDanseMacabre=Gain <c val="#TooltipNumbers">En Pointe</c>, <c val="#TooltipNumbers">Allegrissimo</c>, <c val="#TooltipNumbers">Determination</c>, and <c val="#TooltipNumbers">Final Toccata</c>.<n/><n/>Shadow Waltz's Hero hit effects (cooldown reset, Mana refund and dash) also trigger on non-Heroic enemies, including Structures.<n/><n/><c val="#AbilityPassive">Echo:</c> <c val="#TooltipNumbers">0.25</c> seconds after Shadow Waltz strikes, a copy of it strikes the same line again for <c val="#TooltipNumbers">100%</c> damage. The copy doesn't need you to cast and doesn't trigger the dash, cooldown reset or Mana refund.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy Hero hit by the tip of Shadow Waltz grants <c val="#TooltipNumbers">1</c> stack and increases Shadow Waltz damage by <c val="#TooltipNumbers">1%</c> per stack.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/OrpheaDanseMacabre=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:OrpheaDanseMacabreQuestToken$" player="1" precision="0"/>%</c> Shadow Waltz Damage
+Button/Name/OrpheaDanseMacabreQuestToken=Danse Macabre
+Button/Tooltip/OrpheaDanseMacabreQuestToken=<c val="#TooltipQuest">Bonus Shadow Waltz Damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:OrpheaDanseMacabreQuestToken$" precision="0"/>%</c></c>
+Affix/Name/OrpheaSharpSteps=Sharp Steps
+Affix/Tooltip/OrpheaSharpSteps=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Shadow Waltz Damage
+Affix/Tooltip/Append/OrpheaSharpSteps=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,OrpheaShadowWaltzDamage,MultiplicativeModifierArray[OrpheaSharpSteps].Modifier*100" player="1" precision="0"/>%</c>
+Affix/Name/OrpheaLongStrides=Long Strides
+Affix/Tooltip/OrpheaLongStrides=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Shadow Waltz Size (length and width)<n/><n/>Also applies to the Echo.
+Affix/Tooltip/Append/OrpheaLongStrides=
+Affix/Name/OrpheaPasDeDeux=Pas de Deux
+Affix/Tooltip/OrpheaPasDeDeux=After dashing with Shadow Waltz, gain <c val="#TooltipGreen">+20%</c> Shadow Waltz Damage and <c val="#TooltipGreen">+15%</c> Movement Speed for <c val="#TooltipNumbers">2.5</c> seconds.
+Affix/Tooltip/Append/OrpheaPasDeDeux=
+Affix/Name/OrpheaTempo=Tempo
+Affix/Tooltip/OrpheaTempo=Hitting an enemy with Shadow Waltz grants <c val="#TooltipNumbers">1</c> Tempo for <c val="#TooltipNumbers">4</c> seconds, refreshing on hit, up to <c val="#TooltipNumbers">10</c> Tempo.<n/><n/>Each Tempo grants <c val="#TooltipGreen">+3%</c> Movement Speed and <c val="#TooltipGreen">+4%</c> Shadow Waltz Damage.<n/><n/>A Shadow Waltz that hits nothing removes all Tempo.
+Affix/Tooltip/Append/OrpheaTempo=
+Affix/Name/OrpheaEncore=Encore
+Affix/Tooltip/OrpheaEncore=Each Shadow Waltz dash reduces Final Toccata's cooldown by <c val="#TooltipNumbers">1</c> second.<n/><n/>While Final Toccata is active, Shadow Waltz deals <c val="#TooltipGreen">+50%</c> damage.
+Affix/Tooltip/Append/OrpheaEncore=
+Affix/Name/OrpheaMissedStep=Missed Step
+Affix/Tooltip/OrpheaMissedStep=If Shadow Waltz hits no enemies, its cooldown is increased by <c val="#TooltipRed">3</c> seconds.
+Affix/Tooltip/Append/OrpheaMissedStep=
+Affix/Name/OrpheaAbyssalBeast=Abyssal Beast
+Affix/Tooltip/OrpheaAbyssalBeast=Gain <c val="#TooltipNumbers">Insatiable</c>, <c val="#TooltipNumbers">Ravenous Hunger</c>, and <c val="#TooltipNumbers">Abyssal Symbiosis</c>.<n/><n/>Chomp lunges you forward up to <c val="#TooltipNumbers">4</c> distance right before it bites, stopping if an enemy is already in melee.<n/><n/>Abyssal Symbiosis also triggers on non-Heroic enemies, granting a <c val="#TooltipNumbers">50%</c> Shield.<n/><n/>Chomp:<n/><c val="#TooltipGreen">+50%</c> Radius<n/><c val="#TooltipGreen">-40</c> Mana Cost<n/><n/>Basic Attacks:<n/><c val="#TooltipRed">-1.5</c> Range<n/><c val="#TooltipGreen">+35%</c> Damage<n/><n/><c val="#TooltipGreen">+30%</c> Maximum Health<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Ravenous Hunger's Quest progress after winning the game.
+Affix/Tooltip/Append/OrpheaAbyssalBeast=
+Affix/Name/OrpheaSharpFangs=Sharp Fangs
+Affix/Tooltip/OrpheaSharpFangs=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Chomp Damage
+Affix/Tooltip/Append/OrpheaSharpFangs=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,OrpheaChompDamage,MultiplicativeModifierArray[OrpheaSharpFangs].Modifier*100" player="1" precision="0"/>%</c>
+Affix/Name/OrpheaWideMaw=Wide Maw
+Affix/Tooltip/OrpheaWideMaw=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Chomp Radius<n/><n/>Adds to Abyssal Beast's bonus.
+Affix/Tooltip/Append/OrpheaWideMaw=
+Affix/Name/OrpheaThickHide=Thick Hide
+Affix/Tooltip/OrpheaThickHide=Abyssal Symbiosis:<n/><c val="#TooltipGreen">+50%</c> Shield<n/><c val="#TooltipGreen">+2s</c> Shield Duration
+Affix/Tooltip/Append/OrpheaThickHide=
+Affix/Name/OrpheaFeralChaos=Feral Chaos
+Affix/Tooltip/OrpheaFeralChaos=Overflowing Chaos is now gained and consumed against all enemies.<n/><n/>Each Chaos consumed reduces Chomp's cooldown by <c val="#TooltipNumbers">0.5</c> seconds.
+Affix/Tooltip/Append/OrpheaFeralChaos=
+Affix/Name/OrpheaEndlessFeast=Endless Feast
+Affix/Tooltip/OrpheaEndlessFeast=Gain <c val="#TooltipNumbers">Eternal Feast</c> and <c val="#TooltipNumbers">Monster Within</c>.<n/><n/>Eternal Feast is centered on you and re-centers on you every time it repeats. It repeats while it hits any enemy, up to <c val="#TooltipNumbers">8</c> times (no limit while it hits Heroes).
+Affix/Tooltip/Append/OrpheaEndlessFeast=
+Affix/Name/OrpheaInsatiableHunger=Insatiable Hunger
+Affix/Tooltip/OrpheaInsatiableHunger=While fighting, if Chomp hasn't hit an enemy for <c val="#TooltipRed">5</c> seconds, lose <c val="#TooltipRed">3%</c> Maximum Health per second until it does.<n/><n/>Cannot reduce you below <c val="#TooltipNumbers">25%</c> Health.
+Affix/Tooltip/Append/OrpheaInsatiableHunger=
+Affix/Name/OrpheaHeraldOfDread=Herald of Dread
+Affix/Tooltip/OrpheaHeraldOfDread=Gain <c val="#TooltipNumbers">Growing Nightmare</c>, <c val="#TooltipNumbers">Ancestral Strength</c>, <c val="#TooltipNumbers">Mind Devourer</c>, and <c val="#TooltipNumbers">Lurking Terror</c>.<n/><n/>Dread gains <c val="#TooltipNumbers">1</c> additional charge. Mind Devourer's reward instead reduces the recharging charge by <c val="#TooltipNumbers">8</c> seconds.<n/><n/><c val="#AbilityPassive">Nightmare Rift:</c> Dread's eruption leaves a Nightmare Rift for <c val="#TooltipNumbers">3</c> seconds that Slows enemies inside by <c val="#TooltipNumbers">25%</c>.<n/>The Rift erupts again every second for <c val="#TooltipNumbers">3</c> seconds: <c val="#TooltipNumbers">3</c> more eruptions that deal <c val="#TooltipNumbers">25%</c> damage.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Dread eruption, re-eruptions included, that hits an enemy Hero grants <c val="#TooltipNumbers">1</c> stack. Each stack increases the radius of Dread eruptions by <c val="#TooltipNumbers">1%</c> (also Nightmare Rifts and Aftershocks).<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of this Quest's progress, and <c val="#TooltipNumbers">100%</c> of Growing Nightmare's and Mind Devourer's, after winning the game.
+Affix/Tooltip/Append/OrpheaHeraldOfDread=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:OrpheaHeraldQuestToken$" player="1" precision="0"/>%</c> Eruption Radius
+Button/Name/OrpheaHeraldQuestToken=Herald of Dread
+Button/Tooltip/OrpheaHeraldQuestToken=<c val="#TooltipQuest">Bonus Eruption Radius: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:OrpheaHeraldQuestToken$" precision="0"/>%</c></c>
+Affix/Name/OrpheaDeepeningDread=Deepening Dread
+Affix/Tooltip/OrpheaDeepeningDread=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Dread Damage<n/><n/>Also increases re-eruption and Aftershock damage.
+Affix/Tooltip/Append/OrpheaDeepeningDread=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,OrpheaDreadFinalDamage,MultiplicativeModifierArray[OrpheaDeepeningDread].Modifier*100" player="1" precision="0"/>%</c>
+Affix/Name/OrpheaFarReachingTerror=Far-Reaching Terror
+Affix/Tooltip/OrpheaFarReachingTerror=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Dread Range
+Affix/Tooltip/Append/OrpheaFarReachingTerror=
+Affix/Name/OrpheaThingsInTheDark=Things in the Dark
+Affix/Tooltip/OrpheaThingsInTheDark=Lurking Terror:<n/><c val="#TooltipGreen">-5s</c> Cooldown<n/><c val="#TooltipGreen">+1s</c> time to use it after an eruption, matching the Nightmare Rift.
+Affix/Tooltip/Append/OrpheaThingsInTheDark=
+Affix/Name/OrpheaNightTerrors=Night Terrors
+Affix/Tooltip/OrpheaNightTerrors=Every Dread eruption Stuns enemies for <c val="#TooltipNumbers">0.5</c> seconds.<n/><n/>Includes the Nightmare Rift's re-eruptions and Aftershocks.
+Affix/Tooltip/Append/OrpheaNightTerrors=
+Affix/Name/OrpheaSpreadingDread=Spreading Dread
+Affix/Tooltip/OrpheaSpreadingDread=<c val="#TooltipGreen">+30%</c> <c val="747A84">(+30% per stack)</c> Dread Eruption Radius<n/><n/>Also increases the radius of Nightmare Rifts and Aftershocks.
+Affix/Tooltip/Append/OrpheaSpreadingDread=
+Affix/Name/OrpheaAftershocks=Aftershocks
+Affix/Tooltip/OrpheaAftershocks=Dread's eruption triggers <c val="#TooltipNumbers">2</c> additional eruptions along its path, rolling back toward you <c val="#TooltipNumbers">0.4</c> seconds apart, each dealing <c val="#TooltipNumbers">50%</c> damage.<n/><n/>Aftershocks do not create Nightmare Rifts.
+Affix/Tooltip/Append/OrpheaAftershocks=
+Affix/Name/OrpheaMawOfTheAbyss=Maw of the Abyss
+Affix/Tooltip/OrpheaMawOfTheAbyss=Every <c val="#TooltipNumbers">3rd</c> Dread eruption also unleashes a <c val="#TooltipNumbers">Crushing Jaws</c> at its location, pulling enemies to the center and Stunning them.
+Affix/Tooltip/Append/OrpheaMawOfTheAbyss=
+Affix/Name/OrpheaHesitation=Hesitation
+Affix/Tooltip/OrpheaHesitation=<c val="#TooltipRed">+0.5s</c> Dread Eruption Delay
+Affix/Tooltip/Append/OrpheaHesitation=
+Affix/Name/KaelthasVerdantMagister=Verdant Magister
+Affix/Tooltip/KaelthasVerdantMagister=Gain <c val="#TooltipNumbers">Mana Addict</c>, <c val="#TooltipNumbers">Mana Tap</c>, <c val="#TooltipNumbers">Sunfire Enchantment</c>, and <c val="#TooltipNumbers">Twin Spheres</c>.<n/><n/>Verdant Spheres empowers your Basic Abilities further:<n/><c val="#AbilityPassive">Flamestrike:</c> <c val="#TooltipNumbers">+100%</c> radius instead of +50%.<n/><c val="#AbilityPassive">Living Bomb:</c> also explodes once as soon as it's applied.<n/><c val="#AbilityPassive">Gravity Lapse:</c> casts a Flamestrike under each enemy Hero it stuns.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Mana Addict's Quest progress after winning the game.
+Affix/Tooltip/Append/KaelthasVerdantMagister=
+Affix/Name/KaelthasArcanePotency=Arcane Potency
+Affix/Tooltip/KaelthasArcanePotency=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Flamestrike and Living Bomb Damage
+Affix/Tooltip/Append/KaelthasArcanePotency=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,KaelthasFlamestrikeDamage,MultiplicativeModifierArray[KaelthasArcanePotency].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/KaelthasSunfireFlurry=Sunfire Flurry
+Affix/Tooltip/KaelthasSunfireFlurry=<c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> Sunfire Enchantment attack
+Affix/Tooltip/Append/KaelthasSunfireFlurry=
+Affix/Name/KaelthasVerdantShackles=Verdant Shackles
+Affix/Tooltip/KaelthasVerdantShackles=Activating Verdant Spheres makes your next Basic Attack Stun its target for <c val="#TooltipNumbers">0.5</c> seconds.
+Affix/Tooltip/Append/KaelthasVerdantShackles=
+Affix/Name/KaelthasVerdantNova=Verdant Nova
+Affix/Tooltip/KaelthasVerdantNova=Activating Verdant Spheres releases a nova that deals damage equal to <c val="#TooltipNumbers">25%</c> of your maximum Mana to nearby enemies.
+Affix/Tooltip/Append/KaelthasVerdantNova=
+Affix/Name/KaelthasThreeSpheres=The Three Spheres
+Affix/Tooltip/KaelthasThreeSpheres=Verdant Spheres now empowers your next Flamestrike, your next Living Bomb, <c val="#TooltipNumbers">and</c> your next Gravity Lapse, one sphere each.<n/><n/>A Living Bomb empowered this way still costs no Mana and has no cooldown.
+Affix/Tooltip/Append/KaelthasThreeSpheres=
+Affix/Name/KaelthasWithdrawal=Withdrawal
+Affix/Tooltip/KaelthasWithdrawal=<c val="#TooltipRed">+50%</c> Mana Cost for non-empowered Basic Abilities
+Affix/Tooltip/Append/KaelthasWithdrawal=
+Affix/Name/KaelthasSunKingsWrath=Sun King's Wrath
+Affix/Tooltip/KaelthasSunKingsWrath=Gain <c val="#TooltipNumbers">Convection</c>, <c val="#TooltipNumbers">Burned Flesh</c>, <c val="#TooltipNumbers">Fury of the Sunwell</c>, and <c val="#TooltipNumbers">Flamethrower</c>.<n/><n/><c val="#TooltipGreen">-50%</c> Flamestrike Delay. Fury of the Sunwell's second explosion comes <c val="#TooltipNumbers">1</c> second after the first.<n/><n/>Convection, Burned Flesh, and Flamethrower trigger on any enemy. For Convection, <c val="#TooltipNumbers">10</c> non-Hero hits count as <c val="#TooltipNumbers">1</c> Hero hit. Burned Flesh still only damages Heroes.<n/><n/>Flamestrike's first explosion refunds <c val="#TooltipNumbers">10</c> Mana per enemy hit, up to <c val="#TooltipNumbers">70</c>.<n/><n/>Retain <c val="#TooltipNumbers">25%</c> of Convection's Quest progress after winning the game.
+Affix/Tooltip/Append/KaelthasSunKingsWrath=
+Affix/Name/KaelthasSearingFlames=Searing Flames
+Affix/Tooltip/KaelthasSearingFlames=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Flamestrike Damage
+Affix/Tooltip/Append/KaelthasSearingFlames=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,KaelthasFlamestrikeDamage,MultiplicativeModifierArray[KaelthasSearingFlames].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/KaelthasEngulfingFlames=Engulfing Flames
+Affix/Tooltip/KaelthasEngulfingFlames=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Flamestrike Radius
+Affix/Tooltip/Append/KaelthasEngulfingFlames=
+Affix/Name/KaelthasScorchedEarth=Scorched Earth
+Affix/Tooltip/KaelthasScorchedEarth=Each Flamestrike explosion scorches the ground for <c val="#TooltipNumbers">3</c> seconds, dealing <c val="#TooltipNumbers"><d ref="Effect,KaelthasRogueScorchedEarthDamage,Amount*2" player="1" precision="0"/></c> damage per second and Slowing enemies inside by <c val="#TooltipNumbers">20%</c>. Doesn't stack.
+Affix/Tooltip/Append/KaelthasScorchedEarth=
+Affix/Name/KaelthasSunfall=Sunfall
+Affix/Tooltip/KaelthasSunfall=Fury of the Sunwell's second explosion is followed by <c val="#TooltipNumbers">3</c> more explosions around the edge of the area, <c val="#TooltipNumbers">0.25</c> seconds apart, each dealing <c val="#TooltipNumbers">50%</c> damage.
+Affix/Tooltip/Append/KaelthasSunfall=
+Affix/Name/KaelthasSunKingsJudgment=Sun King's Judgment
+Affix/Tooltip/KaelthasSunKingsJudgment=Every <c val="#TooltipNumbers">3rd</c> Flamestrike also launches a Pyroblast at the enemy closest to its center, dealing <c val="#TooltipNumbers"><d ref="Effect,KaelthasPyroblastDamage,Amount" player="1" precision="0"/></c> damage to it and <c val="#TooltipNumbers"><d ref="Effect,KaelthasPyroblastSplashDamage,Amount" player="1" precision="0"/></c> damage to enemies around it.<n/><n/>If you have <c val="#TooltipNumbers">Pyroblast</c>, each Judgment reduces its cooldown by <c val="#TooltipNumbers">10</c> seconds.
+Affix/Tooltip/Append/KaelthasSunKingsJudgment=
+Affix/Name/KaelthasOverheated=Overheated
+Affix/Tooltip/KaelthasOverheated=<c val="#TooltipRed">+0.5s</c> Flamestrike Delay
+Affix/Tooltip/Append/KaelthasOverheated=
+Affix/Name/KaelthasWildfire=Wildfire
+Affix/Tooltip/KaelthasWildfire=Gain <c val="#TooltipNumbers">Sun King's Fury</c>, <c val="#TooltipNumbers">Pyromaniac</c>, and <c val="#TooltipNumbers">Master of Flames</c>.<n/><n/>Living Bomb spreads to any enemy, and Sun King's Fury applies to every spread bomb.<n/><n/>If a Living Bomb you cast doesn't spread, it launches a second time at the same target. The second bomb can't do this.<n/><n/><c val="#TooltipGreen">-25</c> Living Bomb Mana Cost<n/><n/>A non-Hero enemy can't receive a spread bomb for <c val="#TooltipNumbers">4</c> seconds after one explodes on it. Pyromaniac reduces cooldowns by at most <c val="#TooltipNumbers">1</c> second per second.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each of your Living Bomb explosions increases Living Bomb explosion damage by <c val="#TooltipNumbers">0.1%</c>. Lose <c val="#TooltipRed">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/KaelthasWildfire=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:KaelthasRogueWildfireQuestToken$*0.1" player="1" precision="1"/>%</c> Explosion Damage
+Affix/Name/KaelthasVolatileBombs=Volatile Bombs
+Affix/Tooltip/KaelthasVolatileBombs=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Living Bomb Damage
+Affix/Tooltip/Append/KaelthasVolatileBombs=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,KaelthasLivingBombExplosionDamage,MultiplicativeModifierArray[KaelthasVolatileBombs].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/KaelthasBlastRadius=Blast Radius
+Affix/Tooltip/KaelthasBlastRadius=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Living Bomb Explosion Radius
+Affix/Tooltip/Append/KaelthasBlastRadius=
+Affix/Name/KaelthasIgnite=Ignite
+Affix/Tooltip/KaelthasIgnite=Gain <c val="#TooltipNumbers">Ignite</c>. It targets any enemy: each Flamestrike bombs the enemy closest to its center that isn't already bombed.
+Affix/Tooltip/Append/KaelthasIgnite=
+Affix/Name/KaelthasCriticalMass=Critical Mass
+Affix/Tooltip/KaelthasCriticalMass=Living Bomb explosions deal <c val="#TooltipNumbers">+10%</c> damage for each other Living Bomb that exploded in the last second, up to <c val="#TooltipNumbers">+100%</c>.
+Affix/Tooltip/Append/KaelthasCriticalMass=
+Affix/Name/KaelthasFromTheAshes=From the Ashes
+Affix/Tooltip/KaelthasFromTheAshes=Every <c val="#TooltipNumbers">12</c> Living Bomb explosions summon a <c val="#TooltipNumbers">Phoenix</c> at the last explosion for <c val="#TooltipNumbers">5</c> seconds (max <c val="#TooltipNumbers">3</c> at once).<n/><n/>Phoenix attacks apply Living Bomb, including your Heroic Phoenix's.
+Affix/Tooltip/Append/KaelthasFromTheAshes=
+Affix/Name/KaelthasDud=Dud
+Affix/Tooltip/KaelthasDud=If a Living Bomb you cast explodes without hitting another enemy, Living Bomb's cooldown is increased by <c val="#TooltipRed">3</c> seconds.
+Affix/Tooltip/Append/KaelthasDud=
+Button/Name/KaelthasRogueWildfireQuestToken=Wildfire
+Button/Tooltip/KaelthasRogueWildfireQuestToken=<c val="#TooltipQuest">Bonus Living Bomb explosion damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:KaelthasRogueWildfireQuestToken$*0.1" precision="1"/>%</c></c>
+Affix/Name/JainaFrostVolley=Frost Volley
+Affix/Tooltip/JainaFrostVolley=Gain <c val="#TooltipNumbers">Winter's Reach</c>, <c val="#TooltipNumbers">Frost Shards</c>, and <c val="#TooltipNumbers">Ice Lance</c>.<n/><n/>Frostbolt launches <c val="#TooltipNumbers">3</c> bolts in a narrow fan. Each bolt pierces <c val="#TooltipGreen">+1</c> more enemy.<n/><n/>Frostbolt Cooldown <c val="#TooltipRed">+2</c> seconds.<n/><n/>Ice Lance restores <c val="#TooltipGreen">+20</c> Mana. It still triggers only once per cast.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Every Frostbolt hit on a Chilled Hero increases Frostbolt damage by <c val="#TooltipNumbers">0.1%</c>. Lose <c val="#TooltipRed">50</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/JainaFrostVolley=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:JainaRogueFrostVolleyQuestToken$*0.1" player="1" precision="1"/>%</c> Frostbolt Damage
+Affix/Name/JainaSharpenedIce=Sharpened Ice
+Affix/Tooltip/JainaSharpenedIce=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Frostbolt Damage
+Affix/Tooltip/Append/JainaSharpenedIce=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,JainaFrostboltDamage,MultiplicativeModifierArray[JainaRogueSharpenedIce].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/JainaPiercingCold=Piercing Cold
+Affix/Tooltip/JainaPiercingCold=Each Frostbolt bolt pierces <c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> more enemy.
+Affix/Tooltip/Append/JainaPiercingCold=
+Affix/Name/JainaWintersChill=Winter's Chill
+Affix/Tooltip/JainaWintersChill=Frostbolt hits apply Winter's Chill for <c val="#TooltipNumbers">4</c> seconds. Enemies with Winter's Chill take <c val="#TooltipNumbers">25%</c> more damage from Frostbolt.
+Affix/Tooltip/Append/JainaWintersChill=
+Affix/Name/JainaGlacialSpike=Glacial Spike
+Affix/Tooltip/JainaGlacialSpike=Every <c val="#TooltipNumbers">5th</c> Frostbolt also fires a Glacial Spike straight ahead. It deals <c val="#TooltipNumbers">250%</c> of Frostbolt's damage, hits up to <c val="#TooltipNumbers">6</c> enemies, and Stuns them for <c val="#TooltipNumbers">1</c> second.
+Affix/Tooltip/Append/JainaGlacialSpike=
+Affix/Name/JainaShatteredFocus=Shattered Focus
+Affix/Tooltip/JainaShatteredFocus=Each Frostbolt bolt that hits no enemy adds <c val="#TooltipRed">2</c> seconds to Frostbolt's cooldown.
+Affix/Tooltip/Append/JainaShatteredFocus=
+Affix/Name/JainaFrostNova=Frost Nova
+Affix/Tooltip/JainaFrostNova=Gain <c val="#TooltipNumbers">Arcane Intellect</c>, <c val="#TooltipNumbers">Ice Floes</c>, and <c val="#TooltipNumbers">Numbing Blast</c>.<n/><n/><c val="#TooltipGreen">+40%</c> Maximum Health<n/><n/>Cone of Cold also fires to both sides and behind you, <c val="#TooltipNumbers">4</c> cones in total. Every cone gets your Cone of Cold talents.<n/><n/>Each Chilled enemy hit by Cone of Cold grants a Shield equal to <c val="#TooltipNumbers">10%</c> of your maximum Health for <c val="#TooltipNumbers">4</c> seconds, up to <c val="#TooltipNumbers">30%</c>.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Chilled Hero or structure hit by Cone of Cold increases Cone of Cold damage by <c val="#TooltipNumbers">0.5%</c>.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/JainaFrostNova=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:JainaRogueNovaQuestToken$*0.5" player="1" precision="1"/>%</c> Cone of Cold Damage
+Affix/Name/JainaBitterCold=Bitter Cold
+Affix/Tooltip/JainaBitterCold=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Cone of Cold Damage
+Affix/Tooltip/Append/JainaBitterCold=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,JainaConeOfColdDamage,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/JainaIceBarrier=Ice Barrier
+Affix/Tooltip/JainaIceBarrier=<c val="#TooltipGreen">+10%</c> <c val="747A84">(+10% per stack)</c> maximum Frost Nova Shield
+Affix/Tooltip/Append/JainaIceBarrier=
+Affix/Name/JainaShatteringBarrier=Shattering Barrier
+Affix/Tooltip/JainaShatteringBarrier=Each Frost Nova Shield bursts when it breaks or expires, dealing <c val="#TooltipNumbers">50%</c> of Cone of Cold's damage to nearby enemies and Chilling them.
+Affix/Tooltip/Append/JainaShatteringBarrier=
+Affix/Name/JainaFrozenStar=Frozen Star
+Affix/Tooltip/JainaFrozenStar=Cone of Cold also fires diagonally, <c val="#TooltipNumbers">8</c> cones in total. Together they cover the full circle around you.
+Affix/Tooltip/Append/JainaFrozenStar=
+Affix/Name/JainaEternalElemental=Eternal Elemental
+Affix/Tooltip/JainaEternalElemental=Gain <c val="#TooltipNumbers">Summon Water Elemental</c>. <c val="#TooltipNumbers">Ring of Frost</c> can no longer be picked.<n/><n/>Your Water Elemental never expires. It stays until it is killed.<n/><n/>It casts Cone of Cold when you do, dealing <c val="#TooltipNumbers">40%</c> damage. With Wintermute, it copies all your Basic Abilities instead.
+Affix/Tooltip/Append/JainaEternalElemental=
+Affix/Name/JainaThinIce=Thin Ice
+Affix/Tooltip/JainaThinIce=<c val="#TooltipRed">-2</c> seconds Frost Nova Shield Duration
+Affix/Tooltip/Append/JainaThinIce=
+Affix/Name/JainaEternalWinter=Eternal Winter
+Affix/Tooltip/JainaEternalWinter=Gain <c val="#TooltipNumbers">Lingering Chill</c>, <c val="#TooltipNumbers">Icefury Wand</c>, <c val="#TooltipNumbers">Storm Front</c>, and <c val="#TooltipNumbers">Snowstorm</c>.<n/><n/>Blizzard:<n/><c val="#TooltipGreen">+25%</c> Radius, on top of Storm Front<n/><c val="#TooltipGreen">+2</c> Waves. The extra waves get Snowstorm's third-wave bonus.<n/><n/>The center of Blizzard deals <c val="#TooltipGreen">+50%</c> damage. Every center hit Roots enemies for <c val="#TooltipNumbers">0.5</c> seconds and disables structures for <c val="#TooltipNumbers">3</c> seconds.<n/><n/>Basic Attacks against Chilled enemies restore <c val="#TooltipGreen">10</c> Mana.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy hit by the center of Blizzard increases Blizzard damage by <c val="#TooltipNumbers">0.1%</c>.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/JainaEternalWinter=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:JainaRogueWinterQuestToken$*0.1" player="1" precision="1"/>%</c> Blizzard Damage
+Affix/Name/JainaBitingFrost=Biting Frost
+Affix/Tooltip/JainaBitingFrost=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Blizzard Damage
+Affix/Tooltip/Append/JainaBitingFrost=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,JainaBlizzardDamage,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/JainaWhiteout=Whiteout
+Affix/Tooltip/JainaWhiteout=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Blizzard Radius
+Affix/Tooltip/Append/JainaWhiteout=
+Affix/Name/JainaHailstones=Hailstones
+Affix/Tooltip/JainaHailstones=Basic Attacks against Chilled enemies call down a Hailstone on the target, dealing <c val="#TooltipNumbers">40%</c> of a Blizzard wave's damage to nearby enemies and Chilling them.
+Affix/Tooltip/Append/JainaHailstones=
+Affix/Name/JainaIceStorm=Ice Storm
+Affix/Tooltip/JainaIceStorm=Each Blizzard wave reduces Blizzard's cooldown by <c val="#TooltipGreen">0.25</c> seconds per enemy hit, up to <c val="#TooltipGreen">1</c> second per wave.
+Affix/Tooltip/Append/JainaIceStorm=
+Affix/Name/JainaFrozenTempest=Frozen Tempest
+Affix/Tooltip/JainaFrozenTempest=Every <c val="#TooltipNumbers">3rd</c> Blizzard is a Frozen Tempest: <c val="#TooltipGreen">+3</c> waves, and its last wave Stuns every enemy inside for <c val="#TooltipNumbers">1</c> second.
+Affix/Tooltip/Append/JainaFrozenTempest=
+Affix/Name/JainaThaw=Thaw
+Affix/Tooltip/JainaThaw=<c val="#TooltipRed">-2</c> seconds Chill Duration
+Affix/Tooltip/Append/JainaThaw=
+Button/Name/JainaRogueFrostVolleyQuestToken=Frost Volley
+Button/Tooltip/JainaRogueFrostVolleyQuestToken=<c val="#TooltipQuest">Bonus Frostbolt damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:JainaRogueFrostVolleyQuestToken$*0.1" precision="1"/>%</c></c>
+Button/Name/JainaRogueNovaQuestToken=Frost Nova
+Button/Tooltip/JainaRogueNovaQuestToken=<c val="#TooltipQuest">Bonus Cone of Cold damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:JainaRogueNovaQuestToken$*0.5" precision="1"/>%</c></c>
+Button/Name/JainaRogueWinterQuestToken=Eternal Winter
+Button/Tooltip/JainaRogueWinterQuestToken=<c val="#TooltipQuest">Bonus Blizzard damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:JainaRogueWinterQuestToken$*0.1" precision="1"/>%</c></c>
+Affix/Name/XalatathVoidform=Voidform
+Affix/Tooltip/XalatathVoidform=Gain <c val="#TooltipNumbers">Void Acolyte</c>, <c val="#TooltipNumbers">Crushing Cascade</c>, and <c val="#TooltipNumbers">Fractured Reality</c>.<n/><n/><c val="#TooltipNumbers">Insanity</c> (0-100, shown as a bar under your Mana bar): Basic Attacks generate <c val="#TooltipNumbers">2.5</c> (<c val="#TooltipNumbers">5</c> against Heroes). Each enemy hit by Shadow Mark generates <c val="#TooltipNumbers">2.5</c>, each enemy hit by Void Volley <c val="#TooltipNumbers">0.5</c> (<c val="#TooltipNumbers">1.5</c> for Heroes, once per Volley), and each enemy hit by a Dark Heart pulse <c val="#TooltipNumbers">0.5</c>. At <c val="#TooltipNumbers">100</c>, you erupt into <c val="#TooltipNumbers">Voidform</c>:<n/>- Deal <c val="#TooltipGreen">+50%</c> damage.<n/>- Cooldowns recharge <c val="#TooltipGreen">50%</c> faster.<n/>- A single Basic Attack fully charges Void Volley, and Void Volley costs no Mana.<n/>- Insanity no longer builds and drains <c val="#TooltipNumbers">5</c> per second. Hitting a Hero with a Basic Ability (Void Volley included) stops the drain for <c val="#TooltipNumbers">0.5</c> seconds. Voidform ends at 0 Insanity.<n/><n/>Outside Voidform, Void Volley charges as fast against non-Heroes as against Heroes, and its Quest counts non-Hero hits (<c val="#TooltipNumbers">4</c> hits = 1 stack). Casting Void Eruption fills Insanity to 100.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Gain <c val="#TooltipNumbers">1</c> stack per second in Voidform. Each stack increases Void Volley Damage by <c val="#TooltipNumbers">0.2%</c>.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/XalatathVoidform=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:XalatathRogueVoidformQuestToken$*0.2" player="1" precision="1"/>%</c> Void Volley Damage
+Affix/Name/XalatathDarkThoughts=Dark Thoughts
+Affix/Tooltip/XalatathDarkThoughts=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Void Volley Damage
+Affix/Tooltip/Append/XalatathDarkThoughts=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,XalatathVoidVolleyDamage,MultiplicativeModifierArray[XalatathDarkThoughts].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/XalatathMindSear=Mind Sear
+Affix/Tooltip/XalatathMindSear=Void Volley fires <c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> orb.
+Affix/Tooltip/Append/XalatathMindSear=
+Affix/Name/XalatathVoidBolt=Void Bolt
+Affix/Tooltip/XalatathVoidBolt=In Voidform, Shadow Mark recharges in <c val="#TooltipNumbers">3</c> seconds instead of 7 and costs no Mana, and each enemy it hits restores <c val="#TooltipNumbers">1.5</c> Insanity.
+Affix/Tooltip/Append/XalatathVoidBolt=
+Affix/Name/XalatathLingeringInsanity=Lingering Insanity
+Affix/Tooltip/XalatathLingeringInsanity=When Voidform ends, its <c val="#TooltipGreen">+50%</c> damage and <c val="#TooltipGreen">50%</c> faster cooldowns last <c val="#TooltipNumbers">5</c> more seconds.
+Affix/Tooltip/Append/XalatathLingeringInsanity=
+Affix/Name/XalatathEntropicRift=Entropic Rift
+Affix/Tooltip/XalatathEntropicRift=In Voidform, an Entropic Rift surrounds you, dealing <c val="#TooltipNumbers">60</c> damage per second to enemies within <c val="#TooltipNumbers">3</c>. Its radius grows by <c val="#TooltipNumbers">2%</c> per second spent in Voidform.<n/><n/>When Voidform ends, the Rift collapses, dealing <c val="#TooltipNumbers">25</c> damage per second spent in Voidform to enemies inside.
+Affix/Tooltip/Append/XalatathEntropicRift=
+Affix/Name/XalatathMadness=Madness Takes Its Toll
+Affix/Tooltip/XalatathMadness=Insanity drains <c val="#TooltipRed">50%</c> faster in Voidform
+Affix/Tooltip/Append/XalatathMadness=
+Affix/Name/XalatathAllDevouring=The All-Devouring
+Affix/Tooltip/XalatathAllDevouring=Gain <c val="#TooltipNumbers">Anchored Core</c>, <c val="#TooltipNumbers">Dark Barrier</c>, and <c val="#TooltipNumbers">Pull of the Dark Heart</c>.<n/><n/>The Dark Heart is <c val="#TooltipNumbers">permanent</c>. Casting Dark Heart Ritual replaces your Heart with a new one at the target. <c val="#TooltipGreen">-8</c> seconds Dark Heart Ritual Cooldown, <c val="#TooltipGreen">-25</c> Mana Cost.<n/><n/>The Heart only moves to chase Marked enemies, or else to the center of your last Shadow Mark. Casting Dark Heart Ritual pulls enemies inside the new Heart <c val="#TooltipNumbers">3</c> distance toward its center and deals them <c val="#TooltipNumbers">3</c> pulses of damage.<n/><n/>Detonations deal <c val="#TooltipGreen">double</c> damage and remove Shadow Mark from the enemies they hit. They no longer destroy the Heart: it re-forms at the same spot <c val="#TooltipNumbers">1</c> second later.<n/><n/>Shadow Mark marks any enemy hit by its center. Dark Barrier triggers on any enemy (once per pulse).<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy that dies inside the Heart grants <c val="#TooltipNumbers">1</c> Mass (Heroes and bosses: <c val="#TooltipNumbers">10</c>). Each Mass increases Dark Heart Damage by <c val="#TooltipNumbers">0.5%</c> and its Radius by <c val="#TooltipNumbers">0.25%</c> (up to <c val="#TooltipNumbers">+50%</c>). Lose <c val="#TooltipNumbers">25%</c> of your Mass when you die.<n/><n/>Retain <c val="#TooltipNumbers">25%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/XalatathAllDevouring=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:XalatathRogueMassToken$*0.5" player="1" precision="1"/>%</c> Dark Heart Damage
+Affix/Name/XalatathHungeringVoid=Hungering Void
+Affix/Tooltip/XalatathHungeringVoid=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Dark Heart Damage
+Affix/Tooltip/Append/XalatathHungeringVoid=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,XalatathDarkHeartRitualDetonationDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/XalatathEventHorizon=Event Horizon
+Affix/Tooltip/XalatathEventHorizon=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Dark Heart Radius
+Affix/Tooltip/Append/XalatathEventHorizon=
+Affix/Name/XalatathUnstableHeart=Unstable Core
+Affix/Tooltip/XalatathUnstableHeart=Gain <c val="#TooltipNumbers">Unstable Core</c>: each detonation leaves a pool of void flames. The pool also gains your Mass and Hungering Void bonuses.
+Affix/Tooltip/Append/XalatathUnstableHeart=
+Affix/Name/XalatathBinaryStar=Binary Star
+Affix/Tooltip/XalatathBinaryStar=Gain a <c val="#TooltipNumbers">second</c> Dark Heart. Casting Dark Heart Ritual replaces the older one. Mass is shared.<n/><n/>While both Hearts are within <c val="#TooltipNumbers">8</c> of each other, a void tether links them, dealing <c val="#TooltipNumbers">75</c> damage per second to enemies it crosses. Moving to your last Shadow Mark, the Hearts stop on either side of its center.
+Affix/Tooltip/Append/XalatathBinaryStar=
+Affix/Name/XalatathDimensiusHunger=Dimensius's Hunger
+Affix/Tooltip/XalatathDimensiusHunger=Every <c val="#TooltipNumbers">10</c> seconds, the Dark Heart inhales: it pulls every enemy within <c val="#TooltipNumbers">7</c> to its center over <c val="#TooltipNumbers">0.75</c> seconds, then detonates. No Mark is needed.<n/><n/>With Binary Star, the two Hearts alternate, one inhale every <c val="#TooltipNumbers">5</c> seconds.
+Affix/Tooltip/Append/XalatathDimensiusHunger=
+Affix/Name/XalatathStarvingHeart=Starving Heart
+Affix/Tooltip/XalatathStarvingHeart=If no enemy has died inside the Dark Heart for <c val="#TooltipNumbers">5</c> seconds, its Radius is reduced by <c val="#TooltipRed">25%</c> until it devours again
+Affix/Tooltip/Append/XalatathStarvingHeart=
+Affix/Name/XalatathBlackEmpire=Herald of the Black Empire
+Affix/Tooltip/XalatathBlackEmpire=Gain <c val="#TooltipNumbers">Cold Feet</c>, <c val="#TooltipNumbers">Void Summoner</c>, and <c val="#TooltipNumbers">Marked Resilience</c>.<n/><n/>Shadow Mark marks <c val="#TooltipNumbers">every enemy</c> it hits. A Marked enemy that dies <c val="#TooltipNumbers">rises</c> as a Void Minion (a Hero or boss rises as <c val="#TooltipNumbers">3</c>). Void Summoner summons a Void Minion at each teleport (<c val="#TooltipNumbers">3</c> per Void Step) instead of one at the start.<n/><n/>Void Minions no longer lose Health over time. You can have up to <c val="#TooltipNumbers">6</c>; past that, the oldest dies. Void Convergence's minions also don't decay and don't count toward the cap. Marked Resilience works on any Marked enemy.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Void Minion you summon increases Void Minion Damage and Maximum Health by <c val="#TooltipNumbers">0.3%</c>. Lose <c val="#TooltipNumbers">10</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/XalatathBlackEmpire=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:XalatathRogueEmpireQuestToken$*0.3" player="1" precision="1"/>%</c> Void Minion Damage and Health
+Affix/Name/XalatathVoidTouched=Void-Touched
+Affix/Tooltip/XalatathVoidTouched=Void Minions: <c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Damage and <c val="#TooltipGreen">+20%</c> <c val="747A84">(+20% per stack)</c> Maximum Health
+Affix/Tooltip/Append/XalatathVoidTouched=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,XalatathVoidMinionWeaponDamage,MultiplicativeModifierArray[XalatathVoidTouched].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/XalatathWideningRift=Widening Rift
+Affix/Tooltip/XalatathWideningRift=<c val="#TooltipGreen">+2</c> <c val="747A84">(+2 per stack)</c> maximum Void Minions
+Affix/Tooltip/Append/XalatathWideningRift=
+Affix/Name/XalatathRallyingHeart=Rallying Heart
+Affix/Tooltip/XalatathRallyingHeart=Void Minions inside your Dark Heart gain <c val="#TooltipGreen">+50%</c> Attack Speed and heal <c val="#TooltipNumbers">5%</c> of their maximum Health every second.
+Affix/Tooltip/Append/XalatathRallyingHeart=
+Affix/Name/XalatathDominateMind=Dominate Mind
+Affix/Tooltip/XalatathDominateMind=Shadow Mark's center takes control of the first non-Heroic enemy it hits for <c val="#TooltipNumbers">10</c> seconds. Bosses and Structures are immune, and it doesn't count toward the cap.<n/><n/>When control ends, it dies and rises as a Void Minion.
+Affix/Tooltip/Append/XalatathDominateMind=
+Affix/Name/XalatathVoidColossus=Void Colossus
+Affix/Tooltip/XalatathVoidColossus=Every <c val="#TooltipNumbers">20</c> Void Minions you summon, a <c val="#TooltipNumbers">Void Colossus</c> emerges next to you for <c val="#TooltipNumbers">20</c> seconds (max 1): a giant Void Minion with <c val="#TooltipNumbers">10x</c> Health whose attacks deal <c val="#TooltipNumbers">3x</c> damage to all enemies within <c val="#TooltipNumbers">2</c> of its target and Slow them by <c val="#TooltipNumbers">25%</c>.
+Affix/Tooltip/Append/XalatathVoidColossus=
+Affix/Name/XalatathFadingThralls=Fading Thralls
+Affix/Tooltip/XalatathFadingThralls=Void Minions lose Health over <c val="#TooltipRed">20</c> seconds again
+Affix/Tooltip/Append/XalatathFadingThralls=
+Button/Name/XalatathRogueInsanityToken=Insanity
+Button/Tooltip/XalatathRogueInsanityToken=<c val="#TooltipQuest">Insanity: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:XalatathRogueInsanityToken$" precision="0"/></c> / 100</c><n/>At 100, erupt into Voidform.
+Button/Name/XalatathRogueVoidformQuestToken=Voidform
+Button/Tooltip/XalatathRogueVoidformQuestToken=<c val="#TooltipQuest">Bonus Void Volley damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:XalatathRogueVoidformQuestToken$*0.2" precision="1"/>%</c></c>
+Button/Name/XalatathRogueMassToken=Mass
+Button/Tooltip/XalatathRogueMassToken=<c val="#TooltipQuest">Bonus Dark Heart damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:XalatathRogueMassToken$*0.5" precision="1"/>%</c></c><n/>Bonus Dark Heart radius: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:XalatathRogueMassToken$*0.25" precision="1"/>%</c>
+Button/Name/XalatathRogueEmpireQuestToken=Black Empire
+Button/Tooltip/XalatathRogueEmpireQuestToken=<c val="#TooltipQuest">Bonus Void Minion damage and Health: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:XalatathRogueEmpireQuestToken$*0.3" precision="1"/>%</c></c>
+Behavior/Name/XalatathRogueVoidformBehavior=Voidform
+Behavior/Tooltip/XalatathRogueVoidformBehavior=+50% damage. Cooldowns recharge 50% faster. A single Basic Attack charges Void Volley.
+Behavior/Name/XalatathRogueVoidformLinger=Lingering Insanity
+Behavior/Tooltip/XalatathRogueVoidformLinger=+50% damage. Cooldowns recharge 50% faster.
+Behavior/Name/XalatathRogueRallyBuff=Rallying Heart
+Behavior/Tooltip/XalatathRogueRallyBuff=+50% Attack Speed.
+Behavior/Name/XalatathRogueDominated=Dominated
+Behavior/Tooltip/XalatathRogueDominated=Controlled by Xal'atath. Dies and rises as a Void Minion when control ends.
+Behavior/Name/XalatathRogueColossus=Void Colossus
+Behavior/Tooltip/XalatathRogueColossus=Attacks deal triple damage around the target and Slow.
+Affix/Name/DeathwingWrathOfNeltharion=Wrath of Neltharion
+Affix/Tooltip/DeathwingWrathOfNeltharion=Gain <c val="#TooltipNumbers">Wicked Inferno</c>, <c val="#TooltipNumbers">Conflagration</c>, and <c val="#TooltipNumbers">Stood in the Fire</c>.<n/><n/><c val="#TooltipNumbers">Sweeping Breath:</c> while you breathe, Molten Flame slowly follows your cursor. It turns at <c val="#TooltipNumbers">30°</c> per second, up to <c val="#TooltipNumbers">45°</c> to either side of the direction you cast it.<n/><n/><c val="#TooltipNumbers">Burning Ground:</c> every <c val="#TooltipNumbers">0.5</c> seconds, the breath scorches the ground under its whole length for <c val="#TooltipNumbers">6</c> seconds, dealing <c val="#TooltipNumbers">36</c> damage per second. Scorched ground doesn't stack with itself.<n/><n/>Molten Flame costs <c val="#TooltipGreen">50%</c> less Energy.<n/><n/>Molten Flame's direct damage heals you for <c val="#TooltipGreen">20%</c> of the damage dealt.<n/><n/>Conflagration triggers on any enemy except Structures. Burns on non-Heroes explode for <c val="#TooltipNumbers">50%</c> damage, and an enemy is hit by at most one explosion per second.<n/><n/>Stood in the Fire Slows any enemy in scorched ground.<n/><n/>Burning Ground, eruptions and Conflagration explosions deal full damage to Structures.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy that dies while burning increases Molten Flame Damage (the stream, Burning Ground and eruptions) by <c val="#TooltipNumbers">0.1%</c> (Heroes and bosses: <c val="#TooltipNumbers">1%</c>). Lose <c val="#TooltipNumbers">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/DeathwingWrathOfNeltharion=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:DeathwingRogueWrathQuestToken$*0.1" player="1" precision="1"/>%</c> Molten Flame Damage
+Affix/Name/DeathwingSearingBreath=Searing Breath
+Affix/Tooltip/DeathwingSearingBreath=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Molten Flame Damage (the stream, Burning Ground, Molten Eruptions and Conflagration)
+Affix/Tooltip/Append/DeathwingSearingBreath=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,DeathwingMoltenFlameDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/DeathwingRoaringFlame=Roaring Flame
+Affix/Tooltip/DeathwingRoaringFlame=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Molten Flame length and width. Burning Ground grows with it.
+Affix/Tooltip/Append/DeathwingRoaringFlame=
+Affix/Name/DeathwingMoltenEruptions=Molten Eruptions
+Affix/Tooltip/DeathwingMoltenEruptions=Every <c val="#TooltipNumbers">1</c> second of breathing, the ground at the tip of Molten Flame erupts, dealing <c val="#TooltipNumbers">120</c> damage to enemies within <c val="#TooltipNumbers">2.5</c>.
+Affix/Tooltip/Append/DeathwingMoltenEruptions=
+Affix/Name/DeathwingStrafingBreath=Strafing Breath
+Affix/Tooltip/DeathwingStrafingBreath=You can move while breathing, at <c val="#TooltipNumbers">50%</c> Movement Speed. The breath keeps following your cursor, not the direction you walk.
+Affix/Tooltip/Append/DeathwingStrafingBreath=
+Affix/Name/DeathwingBlackDragonflight=Wrath of the Black Dragonflight
+Affix/Tooltip/DeathwingBlackDragonflight=Molten Flame breathes <c val="#TooltipNumbers">3</c> streams, <c val="#TooltipNumbers">30°</c> apart. Each one burns the ground, heals you, sets up Conflagration and triggers Molten Eruptions. The Energy drain doesn't change.
+Affix/Tooltip/Append/DeathwingBlackDragonflight=
+Affix/Name/DeathwingShortBreath=Short Breath
+Affix/Tooltip/DeathwingShortBreath=Molten Flame drains <c val="#TooltipRed">50%</c> more Energy
+Affix/Tooltip/Append/DeathwingShortBreath=
+Affix/Name/DeathwingFieryGrip=Fiery Grip
+Affix/Tooltip/DeathwingFieryGrip=Gain <c val="#TooltipNumbers">Draconic Might</c>, <c val="#TooltipNumbers">Dragon's Ire</c>, and <c val="#TooltipNumbers">Fire and Fury</c>.<n/><n/>Onslaught has <c val="#TooltipNumbers">2</c> charges.<n/><n/><c val="#TooltipNumbers">Seize:</c> Onslaught's bite grabs the closest enemy it hits and holds it in your jaws for up to <c val="#TooltipNumbers">3</c> seconds. It is Stunned and burns for <c val="#TooltipNumbers">60</c> damage per second. Heroes break free after <c val="#TooltipNumbers">1</c> second. Bosses and Structures can't be seized: the bite deals <c val="#TooltipGreen">+100%</c> damage to them instead.<n/><n/><c val="#TooltipNumbers">Hurl:</c> while you hold an enemy, Onslaught becomes Hurl (no cost, no cast time, no charge): throw it up to <c val="#TooltipNumbers">9</c> away. Enemies within <c val="#TooltipNumbers">3</c> of the landing take <c val="#TooltipNumbers">150</c> damage. The thrown enemy is Stunned for <c val="#TooltipNumbers">1</c> second. The others also take <c val="#TooltipNumbers">2%</c> of its maximum Health and are Stunned for <c val="#TooltipNumbers">0.5</c> seconds.<n/><n/><c val="#TooltipNumbers">Devour:</c> if you don't throw it, you swallow it when the hold ends. A non-Heroic enemy below <c val="#TooltipNumbers">50%</c> Health dies and heals you for <c val="#TooltipGreen">8%</c> of your maximum Health. Anything else is dropped.<n/><n/>Fire and Fury and Draconic Might work against any enemy, and Fire and Fury's cooldown cut also speeds up the recharging Onslaught charge.<n/><n/>Basic Attacks restore <c val="#TooltipNumbers">8</c> Energy.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy you devour, or that dies within <c val="#TooltipNumbers">0.5</c> seconds of a Hurl landing, increases Hurl damage by <c val="#TooltipNumbers">0.2%</c> (Heroes and bosses: <c val="#TooltipNumbers">2%</c>). Lose <c val="#TooltipNumbers">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/DeathwingFieryGrip=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:DeathwingRogueGripQuestToken$*0.2" player="1" precision="1"/>%</c> Hurl Damage
+Affix/Name/DeathwingCrushingJaws=Crushing Jaws
+Affix/Tooltip/DeathwingCrushingJaws=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Onslaught and Hurl damage (the lunge, bite, burning hold and landings)
+Affix/Tooltip/Append/DeathwingCrushingJaws=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,DeathwingRogueHurlDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/DeathwingWideMaw=Wide Maw
+Affix/Tooltip/DeathwingWideMaw=<c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> enemy seized per bite. Hurl throws them all at the same spot, and each one lands on its own.
+Affix/Tooltip/Append/DeathwingWideMaw=
+Affix/Name/DeathwingSkippingStone=Skipping Stone
+Affix/Tooltip/DeathwingSkippingStone=A thrown enemy that survives its landing bounces once: it lands again <c val="#TooltipNumbers">4</c> farther in the same direction, for <c val="#TooltipNumbers">50%</c> damage.
+Affix/Tooltip/Append/DeathwingSkippingStone=
+Affix/Name/DeathwingInsatiable=Insatiable
+Affix/Tooltip/DeathwingInsatiable=Devour no longer needs the enemy below 50% Health: any non-Heroic enemy that isn't a boss is swallowed whole.
+Affix/Tooltip/Append/DeathwingInsatiable=
+Affix/Name/DeathwingSeizeTheMighty=Seize the Mighty
+Affix/Tooltip/DeathwingSeizeTheMighty=Heroes and bosses can be seized for the full <c val="#TooltipNumbers">3</c> seconds (bosses still can't be devoured). A thrown Hero or boss lands for <c val="#TooltipGreen">3x</c> damage and stays Stunned for <c val="#TooltipNumbers">1.5</c> seconds.
+Affix/Tooltip/Append/DeathwingSeizeTheMighty=
+Affix/Name/DeathwingFumbledPrey=Fumbled Prey
+Affix/Tooltip/DeathwingFumbledPrey=If a Hurl's landing hits no other enemy, Onslaught's cooldown is increased by <c val="#TooltipRed">4</c> seconds
+Affix/Tooltip/Append/DeathwingFumbledPrey=
+Affix/Name/DeathwingShattering=The Shattering
+Affix/Tooltip/DeathwingShattering=Gain <c val="#TooltipNumbers">Firestorm</c>, <c val="#TooltipNumbers">Burn Beneath My Shadow</c> and <c val="#TooltipNumbers">Ruination</c>.<n/><n/><c val="#TooltipNumbers">Cataclysm:</c> <c val="#TooltipNumbers">15</c> second Cooldown, ready at once. Press to charge, press again to take off: you fly <c val="#TooltipNumbers">11</c>, plus <c val="#TooltipNumbers">11</c> per second of charge (you take off on your own after <c val="#TooltipNumbers">2.5</c> seconds). Moving cancels it for free.<n/><n/><c val="#TooltipNumbers">Touchdown:</c> a <c val="#TooltipNumbers">50</c> damage slam and Firestorm's meteors. You keep your form and regain your Armor Plates and <c val="#TooltipNumbers">15</c> Energy.<n/><n/><c val="#TooltipNumbers">Lava Burst:</c> <c val="#TooltipGreen">+200%</c> damage, half cast time, explodes at once.<n/><c val="#TooltipNumbers">Lava Burst</c> and <c val="#TooltipNumbers">Incinerate</c>: <c val="#TooltipNumbers">2</c> charges.<n/><c val="#TooltipNumbers">Earth Shatter:</c> <c val="#TooltipNumbers">5</c> fissures.<n/><c val="#TooltipNumbers">Onslaught</c>'s bite: <c val="#TooltipNumbers">1</c> second Stun.<n/><n/>Cataclysm's Quest counts every enemy hit (Heroes and Structures: <c val="#TooltipNumbers">10</c>).<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Hero, boss or Structure hit by a touchdown, Lava Burst, Earth Shatter, Incinerate or Onslaught's bite gives <c val="#TooltipNumbers">0.5%</c> Spell Power. Lose <c val="#TooltipNumbers">10</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/DeathwingShattering=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:DeathwingRogueShatterQuestToken$*0.5" player="1" precision="1"/>%</c> Spell Power
+Affix/Name/DeathwingMoltenCore=Molten Core
+Affix/Tooltip/DeathwingMoltenCore=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> World Breaker damage (touchdowns, Lava Burst, Earth Shatter, meteors)
+Affix/Tooltip/Append/DeathwingMoltenCore=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,DeathwingLavaBurstExplosionDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/DeathwingWingsOfTwilight=Wings of Twilight
+Affix/Tooltip/DeathwingWingsOfTwilight=<c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> Cataclysm charge
+Affix/Tooltip/Append/DeathwingWingsOfTwilight=
+Affix/Name/DeathwingEarthenWake=Earthen Wake
+Affix/Tooltip/DeathwingEarthenWake=When you land, a fissure runs back along your flight path, dealing <c val="#TooltipNumbers">90</c> damage and Stunning for <c val="#TooltipNumbers">0.5</c> seconds.
+Affix/Tooltip/Append/DeathwingEarthenWake=
+Affix/Name/DeathwingShatteredEarth=Shattered Earth
+Affix/Tooltip/DeathwingShatteredEarth=Every touchdown sends <c val="#TooltipNumbers">6</c> Earth Shatter fissures outward in a star.
+Affix/Tooltip/Append/DeathwingShatteredEarth=
+Affix/Name/DeathwingElementiumBolt=Elementium Bolt
+Affix/Tooltip/DeathwingElementiumBolt=Every <c val="#TooltipNumbers">3rd</c> touchdown drops an Elementium Bolt where you land: <c val="#TooltipNumbers">2</c> seconds later it deals <c val="#TooltipNumbers">600</c> damage within <c val="#TooltipNumbers">6</c> and Stuns for <c val="#TooltipNumbers">0.5</c> seconds.
+Affix/Tooltip/Append/DeathwingElementiumBolt=
+Affix/Name/DeathwingGrounded=Grounded
+Affix/Tooltip/DeathwingGrounded=If a Cataclysm hits no enemy, its Cooldown is increased by <c val="#TooltipRed">6</c> seconds
+Affix/Tooltip/Append/DeathwingGrounded=
+Button/Name/DeathwingRogueWrathQuestToken=Wrath of Neltharion
+Button/Tooltip/DeathwingRogueWrathQuestToken=<c val="#TooltipQuest">Bonus Molten Flame damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:DeathwingRogueWrathQuestToken$*0.1" precision="1"/>%</c></c>
+Button/Name/DeathwingRogueGripQuestToken=Fiery Grip
+Button/Tooltip/DeathwingRogueGripQuestToken=<c val="#TooltipQuest">Bonus Hurl damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:DeathwingRogueGripQuestToken$*0.2" precision="1"/>%</c></c>
+Button/Name/DeathwingRogueShatterQuestToken=The Shattering
+Button/Tooltip/DeathwingRogueShatterQuestToken=<c val="#TooltipQuest">Bonus Spell Power: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:DeathwingRogueShatterQuestToken$*0.5" precision="1"/>%</c></c>
+Button/Name/DeathwingRogueHurl=Hurl
+Button/Tooltip/DeathwingRogueHurl=Throw everything you hold up to <c val="#TooltipNumbers">9</c> away. Enemies within <c val="#TooltipNumbers">3</c> of the landing take <c val="#TooltipNumbers">150</c> damage. The thrown enemy is Stunned for <c val="#TooltipNumbers">1</c> second. The others also take <c val="#TooltipNumbers">2%</c> of the thrown enemy's maximum Health and are Stunned for <c val="#TooltipNumbers">0.5</c> seconds.
+Button/Name/DeathwingRogueCataRelease=Take Off
+Button/Tooltip/DeathwingRogueCataRelease=Take off. You fly <c val="#TooltipNumbers">11</c>, plus <c val="#TooltipNumbers">11</c> per second of charge. The line on the ground shows where you will land.
+Affix/Name/MurkyLivingSlime=Living Slime
+Affix/Tooltip/MurkyLivingSlime=Gain <c val="#TooltipNumbers">Slime Time</c>, <c val="#TooltipNumbers">Fish Tank</c>, and <c val="#TooltipNumbers">Toxic Buildup</c>.<n/><n/><c val="#TooltipNumbers">Goo</c> (0-100, a green bar under your Health bar): each enemy hit by Slime adds <c val="#TooltipNumbers">2</c> Goo (<c val="#TooltipNumbers">10</c> for Heroes and bosses; Structures add none).<n/><n/><c val="#TooltipNumbers">Big and slimy:</c> for each Goo you have, you're <c val="#TooltipNumbers">0.5%</c> bigger and your Basic Attacks deal <c val="#TooltipGreen">+0.5%</c> damage (<c val="#TooltipGreen">+50%</c> at 100 Goo).<n/><n/><c val="#TooltipNumbers">Goo shield:</c> each Goo absorbs damage equal to <c val="#TooltipNumbers">1%</c> of your maximum Health. Damage hits your Goo before your Health.<n/><n/><c val="#TooltipNumbers">Splatter:</c> every <c val="#TooltipNumbers">50</c> Goo you lose to damage splashes a free Slime around you. Splatter Slimes don't give Goo.<n/><n/>Casting a Heroic Ability sets your Goo to <c val="#TooltipNumbers">100</c>.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Every <c val="#TooltipNumbers">10</c> Goo you gain increases Slime Damage and maximum Health by <c val="#TooltipNumbers">0.1%</c>. Lose <c val="#TooltipNumbers">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">25%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/MurkyLivingSlime=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:MurkyRogueSlimeQuestToken$*0.1" player="1" precision="1"/>%</c> Slime Damage and maximum Health
+Affix/Name/MurkyAcidicSlime=Acidic Slime
+Affix/Tooltip/MurkyAcidicSlime=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Slime Damage (cast, Toxic Buildup, Splatter and Unstable Ooze)
+Affix/Tooltip/Append/MurkyAcidicSlime=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,MurkySlimeDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/MurkySpreadingOoze=Spreading Ooze
+Affix/Tooltip/MurkySpreadingOoze=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Slime Radius (Splatter and Unstable Ooze too)
+Affix/Tooltip/Append/MurkySpreadingOoze=
+Affix/Name/MurkyOozeTrail=Ooze Trail
+Affix/Tooltip/MurkyOozeTrail=While you have <c val="#TooltipNumbers">50</c> or more Goo, you leave a trail of slime that lasts <c val="#TooltipNumbers">3</c> seconds. Enemies on it are Slowed and Slimed (no damage; Structures are immune). You gain <c val="#TooltipGreen">+25%</c> Movement Speed while on it.
+Affix/Tooltip/Append/MurkyOozeTrail=
+Affix/Name/MurkyUnstableOoze=Unstable Ooze
+Affix/Tooltip/MurkyUnstableOoze=At <c val="#TooltipNumbers">100</c> Goo, your next Slime becomes an Unstable Ooze Explosion: it spends all your Goo to deal <c val="#TooltipGreen">300%</c> damage in <c val="#TooltipNumbers">double</c> radius and Stuns enemies hit for <c val="#TooltipNumbers">0.5</c> seconds (<c val="#TooltipNumbers">25%</c> damage to Structures). You shrink back to normal size.
+Affix/Tooltip/Append/MurkyUnstableOoze=
+Affix/Name/MurkyEngulf=Engulf
+Affix/Tooltip/MurkyEngulf=Every <c val="#TooltipNumbers">8</c> seconds, your next Basic Attack against a Slimed enemy engulfs it. It's held inside you for <c val="#TooltipNumbers">2</c> seconds, Stunned, taking <c val="#TooltipNumbers">105</c> damage every <c val="#TooltipNumbers">0.5</c> seconds. Then you spit it out <c val="#TooltipNumbers">4</c> in the direction you face, and it Slimes every enemy around where it lands. Bosses and Structures can't be engulfed: they take the damage where they stand. Each engulf adds <c val="#TooltipNumbers">10</c> Goo.
+Affix/Tooltip/Append/MurkyEngulf=
+Affix/Name/MurkyLeakyGoo=Leaky Goo
+Affix/Tooltip/MurkyLeakyGoo=You lose <c val="#TooltipRed">2</c> Goo per second
+Affix/Tooltip/Append/MurkyLeakyGoo=
+Affix/Name/MurkyPufferFission=Puffer Fission
+Affix/Tooltip/MurkyPufferFission=Gain <c val="#TooltipNumbers">A Fishy Deal</c>, <c val="#TooltipNumbers">Tufferfish</c>, and <c val="#TooltipNumbers">Fish Oil</c>.<n/><n/><c val="#TooltipNumbers">Two in the chamber:</c> Pufferfish has <c val="#TooltipNumbers">2</c> charges. Its <c val="#TooltipNumbers">20</c> second Cooldown refills both at once.<n/><n/><c val="#TooltipNumbers">Fission:</c> when a Slime you cast hits one of your Pufferfish, the fish pops into <c val="#TooltipNumbers">2</c> Pufferfish flung <c val="#TooltipNumbers">5</c> further away from you in a spread. Each one deals full damage and explodes <c val="#TooltipNumbers">1.5</c> seconds after it lands. Split Pufferfish can't split again.<n/><n/><c val="#TooltipNumbers">Siege fish:</c> your Puffed Up Quest starts at <c val="#TooltipNumbers">200</c>, so your Basic Abilities deal full damage to Structures right away. Pufferfish explosions Disable Structures for <c val="#TooltipNumbers">2</c> seconds.<n/><n/>A Fishy Deal counts any non-Hero enemy a Pufferfish kills. Bribe still can't target Elite Mercenaries or bosses.<n/><n/>If you have <c val="#TooltipNumbers">March of the Murlocs</c>, each Murloc that leaps on an enemy drops a small Pufferfish on it: <c val="#TooltipNumbers">25%</c> Pufferfish damage in radius <c val="#TooltipNumbers">2.5</c>, <c val="#TooltipNumbers">0.5</c> seconds later.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy a Pufferfish kills increases Pufferfish Damage by <c val="#TooltipNumbers">0.1%</c> (a destroyed Structure gives <c val="#TooltipNumbers">2%</c>). Lose <c val="#TooltipNumbers">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">25%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/MurkyPufferFission=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:MurkyRoguePuffQuestToken$*0.1" player="1" precision="1"/>%</c> Pufferfish Damage
+Affix/Name/MurkyBlowfish=Blowfish
+Affix/Tooltip/MurkyBlowfish=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Pufferfish Damage (split fish, Mega Puffer and March fish included)
+Affix/Tooltip/Append/MurkyBlowfish=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,MurkyPufferfishDamage,MultiplicativeModifierArray[MurkyRogueBlowfish].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/MurkyBiggerSchool=Bigger School
+Affix/Tooltip/MurkyBiggerSchool=<c val="#TooltipGreen">+1</c> Pufferfish per split (Mega Puffer included)
+Affix/Tooltip/Append/MurkyBiggerSchool=
+Affix/Name/MurkyStickyFish=Sticky Fish
+Affix/Tooltip/MurkyStickyFish=A Pufferfish that lands within <c val="#TooltipNumbers">1.5</c> of an enemy sticks to it and rides it until it explodes (Heroes and bosses first, then the closest; split fish too).
+Affix/Tooltip/Append/MurkyStickyFish=
+Affix/Name/MurkyChainReaction=Chain Reaction
+Affix/Tooltip/MurkyChainReaction=A Pufferfish explosion that hits another of your unsplit Pufferfish splits it, the same way your Slime does.
+Affix/Tooltip/Append/MurkyChainReaction=
+Affix/Name/MurkyMegaPuffer=Mega Puffer
+Affix/Tooltip/MurkyMegaPuffer=The last charge you spit before each refill is a Mega Puffer: twice as big, <c val="#TooltipGreen">250%</c> damage in radius <c val="#TooltipNumbers">7</c>, and it Disables Structures for <c val="#TooltipNumbers">4</c> seconds. Fission splits it into <c val="#TooltipNumbers">5</c> Pufferfish instead of 2.
+Affix/Tooltip/Append/MurkyMegaPuffer=
+Affix/Name/MurkySoggyFuse=Soggy Fuse
+Affix/Tooltip/MurkySoggyFuse=Each Pufferfish that explodes without hitting an enemy adds <c val="#TooltipRed">1</c> second to Pufferfish's Cooldown
+Affix/Tooltip/Append/MurkySoggyFuse=
+Affix/Name/MurkySpawningSeason=Spawning Season
+Affix/Tooltip/MurkySpawningSeason=Gain <c val="#TooltipNumbers">Shell Game</c>, <c val="#TooltipNumbers">Living the Dream</c>, and <c val="#TooltipNumbers">Time to Krill</c>.<n/><n/><c val="#TooltipNumbers">Clutch:</c> you can have up to <c val="#TooltipNumbers">3</c> Eggs, and Shell Game no longer increases Spawn Egg's Cooldown. Spawn Egg's cast time is <c val="#TooltipNumbers">0.5</c> seconds. One more Egg replaces your oldest. Your <c val="#TooltipNumbers">2</c> newest Eggs are your respawn points.<n/><n/><c val="#TooltipNumbers">Hatchery:</c> each Egg hatches a Murkling every <c val="#TooltipNumbers">9</c> seconds, the first one <c val="#TooltipNumbers">2</c> seconds after you place it, with no limit per Egg.<n/><n/><c val="#TooltipNumbers">Murklings</c> are small copies of you with <c val="#TooltipNumbers">40%</c> of your maximum Health and <c val="#TooltipNumbers">25%</c> of your Basic Attack damage (full damage to Structures). Their Health drains away over <c val="#TooltipNumbers">30</c> seconds. They walk to the lane closest to their Egg and push it like other summons, and they soak experience as if you were there.<n/><n/><c val="#TooltipNumbers">Murky see, Murky do:</c> when you cast Slime or Safety Bubble, every Murkling casts it too, wherever it is. Its Slime goes off around it at <c val="#TooltipNumbers">25%</c> damage, and its Safety Bubble protects it.<n/><n/>Time to Krill works on any enemy, and Murklings' Basic Attacks apply it too.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Murkling that hatches increases Murkling Damage and maximum Health by <c val="#TooltipNumbers">0.2%</c>. Lose <c val="#TooltipNumbers">10</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/MurkySpawningSeason=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:MurkyRogueSpawnQuestToken$*0.2" player="1" precision="1"/>%</c> Murkling Damage and maximum Health
+Affix/Name/MurkyMurlocWarleader=Murloc Warleader
+Affix/Tooltip/MurkyMurlocWarleader=Murklings deal <c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> damage (Basic Attacks and copied Slimes)
+Affix/Tooltip/Append/MurkyMurlocWarleader=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,MurkyRogueMurklingWeaponDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/MurkyBiggerClutch=Bigger Clutch
+Affix/Tooltip/MurkyBiggerClutch=<c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> Egg
+Affix/Tooltip/Append/MurkyBiggerClutch=
+Affix/Name/MurkySwitcheroo=Switcheroo
+Affix/Tooltip/MurkySwitcheroo=Spawn Egg can target any of your Murklings, anywhere on the map: you swap places with it, and both of you cast a free Slime. This doesn't place an Egg, and puts Spawn Egg on a <c val="#TooltipNumbers">4</c> second Cooldown. Eggs must still be laid within <c val="#TooltipNumbers">6</c> of you.
+Affix/Tooltip/Append/MurkySwitcheroo=
+Affix/Name/MurkyPopGoesTheMurk=Pop Goes the Murk
+Affix/Tooltip/MurkyPopGoesTheMurk=When a Murkling dies, it bursts like a Pufferfish: <c val="#TooltipNumbers">330</c> damage in radius <c val="#TooltipNumbers">4.5</c> (<c val="#TooltipNumbers">25%</c> to Structures).
+Affix/Tooltip/Append/MurkyPopGoesTheMurk=
+Affix/Name/MurkyMegafin=Megafin
+Affix/Tooltip/MurkyMegafin=When <c val="#TooltipNumbers">3</c> of your Murklings are within <c val="#TooltipNumbers">4</c> of each other, they merge into Megafin: a giant Murkling with their combined Health and <c val="#TooltipGreen">3x</c> a Murkling's damage. It copies your Slime and Safety Bubble, and its Slime deals <c val="#TooltipGreen">75%</c> damage in <c val="#TooltipNumbers">double</c> the radius. The merged Murklings stop counting toward the cap. Its Health drains away over <c val="#TooltipNumbers">30</c> seconds too. One Megafin at a time.
+Affix/Tooltip/Append/MurkyMegafin=
+Affix/Name/MurkyRottenEggs=Rotten Eggs
+Affix/Tooltip/MurkyRottenEggs=Eggs hatch every <c val="#TooltipRed">18</c> seconds instead of 9, and have <c val="#TooltipRed">50%</c> less Health
+Affix/Tooltip/Append/MurkyRottenEggs=
+Button/Name/MurkyRogueSlimeQuestToken=Living Slime
+Button/Tooltip/MurkyRogueSlimeQuestToken=<c val="#TooltipQuest">Bonus Slime damage and maximum Health: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:MurkyRogueSlimeQuestToken$*0.1" precision="1"/>%</c></c>
+Button/Name/MurkyRoguePuffQuestToken=Puffer Fission
+Button/Tooltip/MurkyRoguePuffQuestToken=<c val="#TooltipQuest">Bonus Pufferfish damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:MurkyRoguePuffQuestToken$*0.1" precision="1"/>%</c></c>
+Button/Name/MurkyRogueSpawnQuestToken=Spawning Season
+Button/Tooltip/MurkyRogueSpawnQuestToken=<c val="#TooltipQuest">Bonus Murkling damage and maximum Health: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:MurkyRogueSpawnQuestToken$*0.2" precision="1"/>%</c></c>
+Button/Name/MurkyRogueGooToken=Goo
+Button/Tooltip/MurkyRogueGooToken=Goo: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:MurkyRogueGooToken$" precision="0"/></c> / 100. Each Goo makes you 0.5% bigger, makes your Basic Attacks deal 0.5% more damage, and absorbs damage equal to 1% of your maximum Health.
+Unit/Name/MurkyRogueMurkling=Murkling
+Unit/Name/MurkyRogueMegafin=Megafin
+Unit/Name/MurkyRogueEgg=Egg
+Behavior/Name/MurkyRogueOozeSpeed=Ooze Trail
+Behavior/Tooltip/MurkyRogueOozeSpeed=Moving 25% faster on your slime trail.
+Behavior/Name/MurkyRogueEngulfCooldown=Engulf Recharging
+Behavior/Tooltip/MurkyRogueEngulfCooldown=Engulf is recharging.
+Behavior/Name/MurkyRogueEngulfed=Engulfed
+Behavior/Tooltip/MurkyRogueEngulfed=Stunned inside Murky.
+Behavior/Name/MurkyRogueEngulfBurn=Engulfed
+Behavior/Tooltip/MurkyRogueEngulfBurn=Taking damage from Murky's Engulf.
+Behavior/Name/MurkyRogueUnstableStun=Stunned
+Behavior/Tooltip/MurkyRogueUnstableStun=Stunned by an Unstable Ooze Explosion.
+Behavior/Name/MurkyRogueFishDisable=Disabled
+Behavior/Tooltip/MurkyRogueFishDisable=Can't attack or use abilities.
+Behavior/Name/MurkyRogueMegaDisable=Disabled
+Behavior/Tooltip/MurkyRogueMegaDisable=Can't attack or use abilities.
+Affix/Name/ArthasSoulReaper=Soul Reaper
+Affix/Tooltip/ArthasSoulReaper=Gain <c val="#TooltipNumbers">Frost Presence</c>, <c val="#TooltipNumbers">Frost Strike</c>, and <c val="#TooltipNumbers">Frostmourne Feeds</c>.<n/><n/><c val="#TooltipNumbers">Hunger</c> (5 pips under your Mana bar): each enemy Hero hit by Howling Blast gives a tick of Hunger, up to <c val="#TooltipNumbers">5</c>. Each tick increases all your damage by <c val="#TooltipGreen">5%</c>, and each Frostmourne Hungers strike gives <c val="#TooltipGreen">+1</c> Quest stack per tick.<n/><n/>Hunger lasts while you keep using Frostmourne Hungers. After <c val="#TooltipNumbers">10</c> seconds without it, Hunger loses a tick every <c val="#TooltipNumbers">3</c> seconds.<n/><n/>Basic Attacks against enemy Heroes reduce Frostmourne Hungers' Cooldown by <c val="#TooltipNumbers">0.5</c> seconds.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Retain <c val="#TooltipNumbers">25%</c> of Frostmourne Hungers' Quest progress after winning the game.
+Affix/Tooltip/Append/ArthasSoulReaper=<n/><n/>Hunger: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:ArthasRogueHungerToken$*5" player="1" precision="0"/>%</c> damage, <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:ArthasRogueHungerToken$" player="1" precision="0"/></c> Quest stacks per strike
+Affix/Name/ArthasRazorice=Razorice
+Affix/Tooltip/ArthasRazorice=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Frostmourne Hungers Damage (the strike, Obliterate's echo, Fury's strikes and Frost Strike's area)
+Affix/Tooltip/Append/ArthasRazorice=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,ArthasFrostmourneHungersDamage,MultiplicativeModifierArray[ArthasRogueRazorice].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/ArthasWintersReach=Winter's Reach
+Affix/Tooltip/ArthasWintersReach=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Howling Blast Radius (Frost Presence adds on top)
+Affix/Tooltip/Append/ArthasWintersReach=
+Affix/Name/ArthasDeathsReach=Death's Reach
+Affix/Tooltip/ArthasDeathsReach=When Frostmourne Hungers is primed and no enemy is in reach, you lunge to the nearest enemy within <c val="#TooltipNumbers">8</c> that your Howling Blast hit in the last <c val="#TooltipNumbers">3</c> seconds, and strike it at once. The lunge stops at the first enemy in your path.
+Affix/Tooltip/Append/ArthasDeathsReach=
+Affix/Name/ArthasObliterate=Obliterate
+Affix/Tooltip/ArthasObliterate=Every Frostmourne Hungers strike slashes again <c val="#TooltipNumbers">0.25</c> seconds later for <c val="#TooltipGreen">50%</c> of its damage (Frost Strike doesn't repeat).
+Affix/Tooltip/Append/ArthasObliterate=
+Affix/Name/ArthasFuryOfFrostmourne=Fury of Frostmourne
+Affix/Tooltip/ArthasFuryOfFrostmourne=Every <c val="#TooltipNumbers">4th</c> Frostmourne Hungers becomes <c val="#TooltipNumbers">Fury of Frostmourne</c>: the strike hits every enemy within <c val="#TooltipNumbers">4</c> of its target for its full damage (<c val="#TooltipNumbers">25%</c> to Structures). Then a Howling Blast erupts around you (radius <c val="#TooltipNumbers">6</c>) and Roots as usual. Enemy Heroes it hits give Hunger.
+Affix/Tooltip/Append/ArthasFuryOfFrostmourne=
+Affix/Name/ArthasUnquenched=Unquenched
+Affix/Tooltip/ArthasUnquenched=When Frostmourne Hungers strikes with no Hunger, its Cooldown is <c val="#TooltipRed">+4</c> seconds
+Affix/Tooltip/Append/ArthasUnquenched=
+Affix/Name/ArthasLordOfTheScourge=Lord of the Scourge
+Affix/Tooltip/ArthasLordOfTheScourge=Gain <c val="#TooltipNumbers">Immortal Coil</c>, <c val="#TooltipNumbers">Deathlord</c>, and <c val="#TooltipNumbers">Gorefiend's Grasp</c>.<n/><n/><c val="#TooltipNumbers">Raise Dead:</c> enemies that die within <c val="#TooltipNumbers">8</c> of you rise as Ghouls that fight for you, whoever killed them. Minions, mercenaries, monsters and Heroes can rise; bosses and Structures can't. There is no limit to how many Ghouls you can have.<n/><n/><c val="#TooltipNumbers">Ghouls</c> have <c val="#TooltipNumbers">1560</c> Health, attack for <c val="#TooltipNumbers">40</c> every second, push the nearest lane, and decay over <c val="#TooltipNumbers">31</c> seconds.<n/><n/><c val="#TooltipNumbers">Frostmourne Hungers:</c> striking a Hero or boss raises <c val="#TooltipNumbers">2</c> Ghouls at its feet.<n/><n/><c val="#TooltipNumbers">Soul Hook:</c> Death Coil's main target is dragged to your feet like Stitches's Hook, wrapped in shadow. Bosses, Structures and Unstoppable enemies take the coil but don't move.<n/><n/><c val="#TooltipNumbers">Unholy Coils:</c> Deathlord works on any enemy and launches <c val="#TooltipNumbers">2</c> extra coils instead of 1, at the nearest other enemies within <c val="#TooltipNumbers">5</c> of your target (each at full damage; extra coils skip Structures and don't hook).<n/><n/>Immortal Coil heals you once per cast.<n/><n/>Each coil that hits refunds <c val="#TooltipNumbers">10</c> Mana, and each Ghoul you raise refunds <c val="#TooltipNumbers">10</c> more.<n/><n/>If you have <c val="#TooltipNumbers">Army of the Dead</c>, its own Ghouls also get this Quest's bonus. Only its own Ghouls can be Sacrificed, so raised Ghouls never block casting it.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each Ghoul you raise increases Ghoul Damage and maximum Health by <c val="#TooltipNumbers">0.2%</c>. Lose <c val="#TooltipNumbers">10</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">50%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/ArthasLordOfTheScourge=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:ArthasRogueRaiseQuestToken$*0.2" player="1" precision="1"/>%</c> Ghoul Damage and maximum Health
+Affix/Name/ArthasUnholyMight=Unholy Might
+Affix/Tooltip/ArthasUnholyMight=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Death Coil Damage (every coil, Corpse Explosion and Ghoul coils)
+Affix/Tooltip/Append/ArthasUnholyMight=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,ArthasDeathCoilDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/ArthasSpreadingPlague=Spreading Plague
+Affix/Tooltip/ArthasSpreadingPlague=<c val="#TooltipGreen">+1</c> <c val="747A84">(+1 per stack)</c> extra coil per cast
+Affix/Tooltip/Append/ArthasSpreadingPlague=
+Affix/Name/ArthasCorpseExplosion=Corpse Explosion
+Affix/Tooltip/ArthasCorpseExplosion=Death Coil can target one of your Ghouls. Instead of being hooked, it explodes, dealing <c val="#TooltipGreen">200%</c> Death Coil damage to enemies within <c val="#TooltipNumbers">3</c> (<c val="#TooltipNumbers">25%</c> to Structures). The extra coils fly from it to the nearest enemies.
+Affix/Tooltip/Append/ArthasCorpseExplosion=
+Affix/Name/ArthasUnholyAura=Unholy Aura
+Affix/Tooltip/ArthasUnholyAura=Ghouls within <c val="#TooltipNumbers">6</c> of you don't decay (they still die to damage), and they gain <c val="#TooltipGreen">20%</c> Attack Speed and Movement Speed.
+Affix/Tooltip/Append/ArthasUnholyAura=
+Affix/Name/ArthasArmyOfTheDamned=Army of the Damned
+Affix/Tooltip/ArthasArmyOfTheDamned=When you cast Death Coil, each of your Ghouls also hurls a coil at the nearest enemy within <c val="#TooltipNumbers">6</c>, for <c val="#TooltipGreen">50%</c> damage. Ghoul coils don't hook and never launch more coils.
+Affix/Tooltip/Append/ArthasArmyOfTheDamned=
+Affix/Name/ArthasRottingFlesh=Rotting Flesh
+Affix/Tooltip/ArthasRottingFlesh=Ghouls decay <c val="#TooltipRed">twice</c> as fast (<c val="#TooltipRed">16</c> seconds instead of 31)
+Affix/Tooltip/Append/ArthasRottingFlesh=
+Affix/Name/ArthasSilverHand=Silver Hand
+Affix/Tooltip/ArthasSilverHand=Gain <c val="#TooltipNumbers">Rime</c>, <c val="#TooltipNumbers">Shattered Armor</c>, and <c val="#TooltipNumbers">Rune Tap</c>.<n/><n/><c val="#TooltipNumbers">Reforged in the Light:</c> your four spells become Holy twins, and you take the look of Crown Prince Arthas. Each keeps its button, Cooldown, Mana cost and range, and anything that improves the original spell improves its twin.<n/><n/><c val="#TooltipNumbers">Consecration</c> (Frozen Tempest): a toggled ring of holy ground around you (radius <c val="#TooltipNumbers">5.5</c>). It deals <c val="#TooltipNumbers">36</c> damage per second, <c val="#TooltipGreen">+10%</c> for each enemy in it (up to <c val="#TooltipGreen">+50%</c>), heals you for <c val="#TooltipNumbers">1%</c> of your maximum Health every second, and no longer Slows. It costs no Mana while it damages at least one enemy.<n/><n/><c val="#TooltipNumbers">Seal of Command:</c> while Consecration burns an enemy, each of your Basic Attacks also smites every other enemy in Consecration for <c val="#TooltipGreen">25%</c> of its damage.<n/><n/><c val="#TooltipNumbers">Crusader's Charge</c> (Howling Blast): you charge to the target area and bring your hammer down: <c val="#TooltipNumbers">68</c> damage in radius <c val="#TooltipNumbers">2</c> and a <c val="#TooltipNumbers">0.5</c> second Stun instead of a Root.<n/><n/><c val="#TooltipNumbers">Templar's Verdict</c> (Frostmourne Hungers): your next Basic Attack strikes for <c val="#TooltipNumbers">166</c> and heals you for <c val="#TooltipNumbers">6%</c> of your maximum Health, and Seal of Command smites at <c val="#TooltipGreen">100%</c> on that swing. It still restores Mana and counts for its Quest.<n/><n/><c val="#TooltipNumbers">Holy Shock</c> (Death Coil): instant, like Uther's. On an enemy: <c val="#TooltipNumbers">164</c> damage, doubled against enemies under <c val="#TooltipNumbers">35%</c> Health. If it kills, it jumps to the nearest enemy within <c val="#TooltipNumbers">5</c> (up to <c val="#TooltipNumbers">3</c> jumps, never to a Structure). On an ally, it heals for <c val="#TooltipNumbers">275</c>. You can also cast it on yourself to heal, even at full Health.<n/><n/>Rime's Armor blocks Basic Attacks from any enemy. Shattered Armor works on any enemy hit by Crusader's Charge.<n/><n/><c val="#TooltipNumbers">Holy Heroics:</c> Army of the Dead becomes <c val="#TooltipNumbers">Ardent Defender</c> and Summon Sindragosa becomes <c val="#TooltipNumbers">Divine Storm</c>. When Ardent Defender ends, Light bursts out: every enemy in Consecration takes <c val="#TooltipGreen">50%</c> of the damage it absorbed (<c val="#TooltipNumbers">25%</c> to Structures). Divine Storm primes Templar's Verdict for free.<n/><n/><img path="@UI/StormTalentInTextQuestIcon" alignment="uppermiddle" color="B48E4C" width="20" height="22"/><c val="#TooltipQuest">Repeatable Quest:</c> Each enemy that dies inside your Consecration increases Consecration and Seal of Command Damage by <c val="#TooltipNumbers">0.1%</c> (<c val="#TooltipNumbers">1%</c> for Heroes and bosses). Lose <c val="#TooltipNumbers">20</c> stacks when you die.<n/><n/>Retain <c val="#TooltipNumbers">25%</c> of Quest progress after winning the game.
+Affix/Tooltip/Append/ArthasSilverHand=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="$BehaviorTokenCount:ArthasRogueSilverQuestToken$*0.1" player="1" precision="1"/>%</c> Consecration and Seal of Command Damage
+Affix/Name/ArthasHallowedGround=Hallowed Ground
+Affix/Tooltip/ArthasHallowedGround=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Consecration and Seal of Command Damage
+Affix/Tooltip/Append/ArthasHallowedGround=<n/><n/>Current Total: <c val="#TooltipGreen">+<d ref="Effect,ArthasFrozenTempestDamage,MultiplicativeModifierArray[ArthasRogueHallowed].Modifier*100" player="1" precision="0"/>%</c> Damage
+Affix/Name/ArthasAuraMastery=Aura Mastery
+Affix/Tooltip/ArthasAuraMastery=<c val="#TooltipGreen">+15%</c> <c val="747A84">(+15% per stack)</c> Consecration Radius (Seal of Command reaches as far)
+Affix/Tooltip/Append/ArthasAuraMastery=
+Affix/Name/ArthasLightOfDawn=Light of Dawn
+Affix/Tooltip/ArthasLightOfDawn=Self-cast Holy Shock also sends a wave of Light across your Consecration: every enemy in it takes <c val="#TooltipNumbers">164</c> damage (<c val="#TooltipNumbers">25%</c> to Structures), and every allied Hero in it heals <c val="#TooltipNumbers">275</c>.
+Affix/Tooltip/Append/ArthasLightOfDawn=
+Affix/Name/ArthasDivinePurpose=Divine Purpose
+Affix/Tooltip/ArthasDivinePurpose=Every <c val="#TooltipNumbers">4th</c> Basic Attack you make while Consecration burns an enemy is a free Templar's Verdict (it doesn't use the Cooldown, and it smites at 100%).
+Affix/Tooltip/Append/ArthasDivinePurpose=
+Affix/Name/ArthasAvengingWrath=Avenging Wrath
+Affix/Tooltip/ArthasAvengingWrath=After Consecration has been on for <c val="#TooltipNumbers">10</c> seconds without a break, you sprout wings of Light for <c val="#TooltipNumbers">8</c> seconds (once every <c val="#TooltipNumbers">40</c> seconds). While they last, every spell is improved: Consecration deals <c val="#TooltipGreen">+50%</c> damage with <c val="#TooltipGreen">+25%</c> radius, Holy Shock always deals its doubled damage and always jumps, Crusader's Charge slams a second time <c val="#TooltipNumbers">0.5</c> seconds after landing, and every Basic Attack is a Templar's Verdict.
+Affix/Tooltip/Append/ArthasAvengingWrath=
+Affix/Name/ArthasWaveringFaith=Wavering Faith
+Affix/Tooltip/ArthasWaveringFaith=Consecration only costs no Mana while it damages <c val="#TooltipRed">3</c> or more enemies (instead of 1)
+Affix/Tooltip/Append/ArthasWaveringFaith=
+Button/Name/ArthasRogueHungerToken=Hunger
+Button/Tooltip/ArthasRogueHungerToken=Hunger: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:ArthasRogueHungerToken$" precision="0"/></c> / 5. Each tick gives <c val="#TooltipGreen">+5%</c> damage, and each Frostmourne Hungers strike gives <c val="#TooltipGreen">+1</c> Quest stack per tick. After <c val="#TooltipNumbers">10</c> seconds without Frostmourne Hungers, Hunger loses a tick every <c val="#TooltipNumbers">3</c> seconds.
+Button/Name/ArthasRogueRaiseQuestToken=Lord of the Scourge
+Button/Tooltip/ArthasRogueRaiseQuestToken=<c val="#TooltipQuest">Bonus Ghoul damage and maximum Health: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:ArthasRogueRaiseQuestToken$*0.2" precision="1"/>%</c></c>
+Button/Name/ArthasRogueSilverQuestToken=Silver Hand
+Button/Tooltip/ArthasRogueSilverQuestToken=<c val="#TooltipQuest">Bonus Consecration and Seal of Command damage: <c val="#TooltipNumbers"><d ref="$BehaviorTokenCount:ArthasRogueSilverQuestToken$*0.1" precision="1"/>%</c></c>
+Button/Name/ArthasRogueHolyShock=Holy Shock
+Button/Tooltip/ArthasRogueHolyShock=Blast target enemy with Light, dealing <c val="#TooltipNumbers"><d ref="Effect,ArthasRogueHammerDamage,Amount"/></c> damage, doubled against enemies under <c val="#TooltipNumbers">35%</c> Health. If it kills, it jumps to the nearest enemy within <c val="#TooltipNumbers">5</c> (up to <c val="#TooltipNumbers">3</c> times).<n/><n/>Cast on an ally to heal it for <c val="#TooltipNumbers"><d ref="Effect,ArthasRogueHolyShockHeal,RechargeVitalRate"/></c> Health, or on yourself to heal for <c val="#TooltipNumbers"><d ref="Effect,ArthasDeathCoilSelfCastCreateHealer,RechargeVitalRate"/></c> (even at full Health).<n/><n/><c val="747A84">Old spell: Death Coil</c>
+Button/SimpleDisplayText/ArthasRogueHolyShock=Damages an enemy or heals an ally
+Button/Name/ArthasRogueCrusadersCharge=Crusader's Charge
+Button/Tooltip/ArthasRogueCrusadersCharge=Charge to the target area, then slam it, dealing <c val="#TooltipNumbers"><d ref="Effect,ArthasHowlingBlastDamage,Amount"/></c> damage and Stunning enemies for <c val="#TooltipNumbers">0.5</c> seconds.<n/><n/><c val="747A84">Old spell: Howling Blast</c>
+Button/SimpleDisplayText/ArthasRogueCrusadersCharge=Charges in and Stuns enemies
+Button/Name/ArthasRogueConsecration=Consecration
+Button/Tooltip/ArthasRogueConsecration=Activate to consecrate the ground around you, dealing <c val="#TooltipNumbers"><d ref="Effect,ArthasFrozenTempestDamage,Amount*2"/></c> damage per second to enemies within <c val="#TooltipNumbers">5.5</c>, <c val="#TooltipGreen">+10%</c> for each enemy in it (up to <c val="#TooltipGreen">+50%</c>), and healing you for <c val="#TooltipNumbers">1%</c> of your maximum Health every second. While it burns an enemy, it costs no Mana and your Basic Attacks smite every other enemy in it.<n/><n/><c val="747A84">Old spell: Frozen Tempest</c>
+Button/SimpleDisplayText/ArthasRogueConsecration=Holy ground that burns nearby enemies
+Button/Name/ArthasRogueConsecrationCancel=Cancel Consecration
+Button/Tooltip/ArthasRogueConsecrationCancel=Cancels Consecration.<n/><n/><c val="747A84">Old spell: Frozen Tempest</c>
+Button/SimpleDisplayText/ArthasRogueConsecrationCancel=Cancels Consecration
+Button/Name/ArthasRogueTemplarsVerdict=Templar's Verdict
+Button/Tooltip/ArthasRogueTemplarsVerdict=Your next Basic Attack strikes immediately for <c val="#TooltipNumbers">166</c> damage and heals you for <c val="#TooltipNumbers">6%</c> of your maximum Health, and Seal of Command smites every enemy in Consecration for <c val="#TooltipGreen">100%</c> of the damage.<n/><n/><c val="747A84">Old spell: Frostmourne Hungers</c>
+Button/SimpleDisplayText/ArthasRogueTemplarsVerdict=Empowers the next Basic Attack
+Button/Name/ArthasRogueArdentDefender=Ardent Defender
+Button/Tooltip/ArthasRogueArdentDefender=Gain a barrier that absorbs all damage taken over <c val="#TooltipNumbers">3</c> seconds. When it ends, heal for <c val="#TooltipNumbers">50%</c> of the damage absorbed, and Light bursts out into Consecration for <c val="#TooltipNumbers">50%</c> of it.<n/><n/><c val="747A84">Old spell: Army of the Dead</c>
+Button/SimpleDisplayText/ArthasRogueArdentDefender=Absorbs damage, then heals
+Button/Name/ArthasRogueDivineStorm=Divine Storm
+Button/Tooltip/ArthasRogueDivineStorm=Deal <c val="#TooltipNumbers"><d ref="Effect,ArthasRogueDivineStormDamage,Amount"/></c> damage to nearby enemies and Stun them for <c val="#TooltipNumbers">1.75</c> seconds. Primes Templar's Verdict.<n/><n/><c val="747A84">Old spell: Summon Sindragosa</c>
+Button/SimpleDisplayText/ArthasRogueDivineStorm=Damages and Stuns nearby enemies
+Button/Name/ArthasRogueWordOfGlory=Word of Glory
+Button/Tooltip/ArthasRogueWordOfGlory=Ardent Defender heals for <c val="#TooltipNumbers">75%</c> of the damage absorbed instead of 50%, and allied Heroes within <c val="#TooltipNumbers">12</c> are healed for the same amount.<n/><n/><c val="747A84">Old talent: Legion of Northrend</c>
+Button/SimpleDisplayText/ArthasRogueWordOfGlory=Ardent Defender heals more and heals allies
+Button/Name/ArthasRogueDivineHurricane=Divine Hurricane
+Button/Tooltip/ArthasRogueDivineHurricane=Divine Storm's radius is increased by <c val="#TooltipNumbers">50%</c> and its Cooldown is reduced to <c val="#TooltipNumbers">40</c> seconds.<n/><n/><c val="747A84">Old talent: Absolute Zero</c>
+Button/SimpleDisplayText/ArthasRogueDivineHurricane=Bigger Divine Storm, shorter Cooldown
+Behavior/Name/ArthasRogueFreePrimed=Frostmourne Hungers
+Behavior/Tooltip/ArthasRogueFreePrimed=Your next Basic Attack is a free Frostmourne Hungers strike.
+Behavior/Name/ArthasRogueFuryReady=Fury of Frostmourne
+Behavior/Tooltip/ArthasRogueFuryReady=Your next Frostmourne Hungers becomes Fury of Frostmourne.
+Behavior/Name/ArthasRogueAvengingWrath=Avenging Wrath
+Behavior/Tooltip/ArthasRogueAvengingWrath=Wings of Light: every spell is improved and every Basic Attack is a Templar's Verdict.
+Behavior/Name/ArthasRogueArdentBarrier=Ardent Defender
+Behavior/Tooltip/ArthasRogueArdentBarrier=Absorbing all damage taken.
+Behavior/Name/ArthasRogueGhoulBarrier=Ardent Defender
+Behavior/Tooltip/ArthasRogueGhoulBarrier=Absorbing all damage taken.
+Behavior/Name/ArthasRogueUnholyAuraBuff=Unholy Aura
+Behavior/Tooltip/ArthasRogueUnholyAuraBuff=Not decaying. Attack Speed and Movement Speed increased by 20%.
+Behavior/Name/ArthasRogueUnholyAuraBuffArmy=Unholy Aura
+Behavior/Tooltip/ArthasRogueUnholyAuraBuffArmy=Not decaying. Attack Speed and Movement Speed increased by 20%.
+Behavior/Name/ArthasRogueChargeStun=Stunned
+Behavior/Tooltip/ArthasRogueChargeStun=Stunned by Crusader's Charge.
+Behavior/Name/ArthasRogueDivineStormStun=Stunned
+Behavior/Tooltip/ArthasRogueDivineStormStun=Stunned by Divine Storm.
+Behavior/Name/ArthasRogueHooked=Hooked
+Behavior/Tooltip/ArthasRogueHooked=Being dragged to Arthas.
 Affix/Name/LiMingSelfishPower=Selfish Power
 Affix/Tooltip/LiMingSelfishPower=Increases Spell Power by <c val="#TooltipNumbers">10%</c> <c val="747A84">(+10% per stack)</c>.
 Affix/Tooltip/Append/LiMingSelfishPower=<n/><n/>Total bonus: <c val="#TooltipNumbers"><d ref="Behavior,LiMingSelfishPowerBehavior,Modification.DamageDealtFraction[Ability]*100" precision="0"/>%</c>
@@ -1754,3 +2316,7 @@ Affix/Tooltip/Append/ARAM=
 Affix/Name/NotYourGlobes=Not Your Globes!
 Affix/Tooltip/NotYourGlobes=Enemy leader Minions drop red Regeneration Globes.
 Affix/Tooltip/Append/NotYourGlobes=
+Button/Name/UtherHolyLightSwiftLightTalent=Swift Light
+Button/SimpleDisplayText/UtherHolyLightSwiftLightTalent=Shorter Holy Light cooldown and more Spell Power, but Holy Light has a cast time
+Button/Tooltip/UtherHolyLightSwiftLightTalent=Reduce Holy Light's cooldown from <c val="#TooltipNumbers"><d ref="Abil,UtherHolyLight,Cost[0].Cooldown.TimeUse" player="0"/></c> to <c val="#TooltipNumbers">5</c> seconds and gain <c val="#TooltipNumbers"><d ref="Behavior,UtherSwiftLightSpellPower,Modification.DamageDealtFraction[Ability]*100"/>%</c> Spell Power, but Holy Light now has a <c val="#TooltipNumbers">1.25</c> second cast time.
+Abil/UtherHolyLight/Activity=Holy Light

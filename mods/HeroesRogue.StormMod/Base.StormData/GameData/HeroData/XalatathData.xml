@@ -1,0 +1,1114 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
+
+  <!-- ================================================================== -->
+  <!-- Xal'atath Rogue archetypes: Voidform (trait), The All-Devouring      -->
+  <!-- (Dark Heart) and Herald of the Black Empire (Shadow Mark + Void      -->
+  <!-- Step). New entries are prefixed XalatathRogue. Every new effect      -->
+  <!-- hooked into a base set is gated by its archetype's carry behavior    -->
+  <!-- (on the hero) or marker talent (player level, for effects whose      -->
+  <!-- caster can be a minion or portal), so other Xal'ataths keep the base -->
+  <!-- behavior. Galaxy side: HeroTriggers/Xalatath.galaxy.                 -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="XalatathRogueVoidformCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueDevourerCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueEmpireCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueVoidBoltCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueDominateCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <!-- Marker talents (not in the talent tree), granted by each Starter's TalentsAdd. -->
+  <CTalent id="XalatathRogueEmpireMarker">
+    <Face value="XalatathVoidSummoner" />
+  </CTalent>
+  <CValidatorPlayerTalent id="XalatathRoguePlayerHasEmpire">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="XalatathRogueEmpireMarker" />
+  </CValidatorPlayerTalent>
+
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterHasVoidform">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueVoidformCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterHasDevourer">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueDevourerCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterHasEmpire">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueEmpireCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterLacksEmpire">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueEmpireCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterInVoidform">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueVoidformBehavior" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <!-- Opposites of HasVoidform / InVoidform, for the Insanity bar on the -->
+  <!-- health plate (XalatathRogue.StormLayout): one of each pair is always -->
+  <!-- true, so its show/hide animations always have a state to land on.   -->
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterLacksVoidform">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueVoidformCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterNotInVoidform">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueVoidformBehavior" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterHasVoidBolt">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueVoidBoltCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- Shadow Mark: The All-Devouring marks any enemy hit by the center, the -->
+  <!-- Black Empire marks every enemy hit (center and edge, see below). The  -->
+  <!-- base combine is an Or (TargetIsHero, IsStructureTarget).              -->
+  <CValidatorCombine id="XalatathShadowMarkTargetIsValidShadowMarkTargetType">
+    <CombineArray value="XalatathRogueCasterHasDevourer" />
+    <CombineArray value="XalatathRogueCasterHasEmpire" />
+  </CValidatorCombine>
+
+  <!-- =========================== VOIDFORM ============================== -->
+  <!-- Insanity (0-100) is a token on the hero. Data effects below add it   -->
+  <!-- outside Voidform; the Galaxy periodic (0.25s) enters Voidform at 100, -->
+  <!-- drains 5/s (paused 0.5s by a basic ability hitting a Hero), keeps     -->
+  <!-- Void Volley free and ends the form at 0. Voidform itself is the       -->
+  <!-- XalatathRogueVoidformBehavior buff (+50% damage, cooldowns and charges -->
+  <!-- 50% faster). Shown as a bar under the Mana bar of her health plate:   -->
+  <!-- UI/Layout/UI/XalatathRogue.StormLayout reads this token the way       -->
+  <!-- Valeera's combo frame reads ValeeraComboPointsToken (same parent, no  -->
+  <!-- Hidden flag, Max = full bar).                                         -->
+  <CBehaviorTokenCounter id="XalatathRogueInsanityToken" parent="StormGenericToken">
+    <Face value="XalatathRogueInsanityToken" />
+    <Max value="100" />
+  </CBehaviorTokenCounter>
+  <CButton id="XalatathRogueInsanityToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_xalatath_r1_voideruption.dds" />
+  </CButton>
+  <CEffectModifyTokenCount id="XalatathRogueInsanityAdd0p5" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathRogueInsanityToken" />
+    <Value value="0.5" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="XalatathRogueInsanityAdd1p5" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathRogueInsanityToken" />
+    <Value value="1.5" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="XalatathRogueInsanityAdd2p5" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathRogueInsanityToken" />
+    <Value value="2.5" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="XalatathRogueInsanityAdd5" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathRogueInsanityToken" />
+    <Value value="5" />
+  </CEffectModifyTokenCount>
+
+  <!-- Basic Attacks: 2.5, or 5 against Heroes (outside Voidform) -->
+  <CEffectSwitch id="XalatathRogueInsanityBasicSwitch">
+    <ValidatorArray value="XalatathRogueCasterHasVoidform" />
+    <ValidatorArray value="XalatathRogueCasterNotInVoidform" />
+    <CaseArray Validator="TargetIsHero" Effect="XalatathRogueInsanityAdd5" />
+    <CaseDefault value="XalatathRogueInsanityAdd2p5" />
+  </CEffectSwitch>
+  <!-- In Voidform a single Basic Attack fully charges Void Volley: the dummy -->
+  <!-- fires libAffx_XalatathVoidformBasicAttack (PlayerEffectUsed), which    -->
+  <!-- runs XalatathVoidVolleyChargeApplyAllStacksSet on her.                 -->
+  <CEffectSet id="XalatathRogueVoidformAttackDummy" />
+  <CEffectSet id="XalatathRogueVoidformAttackSet">
+    <ValidatorArray value="XalatathRogueCasterInVoidform" />
+    <EffectArray value="XalatathRogueVoidformAttackDummy" />
+  </CEffectSet>
+  <CEffectSet id="XalatathWeaponPostImpactSet">
+    <EffectArray value="XalatathRogueInsanityBasicSwitch" />
+    <EffectArray value="XalatathRogueVoidformAttackSet" />
+  </CEffectSet>
+
+  <!-- Drain pause: Shadow Mark, Dark Heart (pulses, bounces, detonations)   -->
+  <!-- and Void Volley hitting a Hero in Voidform fire this dummy; Galaxy    -->
+  <!-- (libAffx_XalatathVoidformHeroHit) pauses the drain for 0.5s.          -->
+  <CEffectSet id="XalatathRogueHeroHitDummy" />
+  <CEffectSet id="XalatathRogueHeroHitSet">
+    <ValidatorArray value="XalatathRogueCasterInVoidform" />
+    <ValidatorArray value="TargetIsHero" />
+    <EffectArray value="XalatathRogueHeroHitDummy" />
+  </CEffectSet>
+
+  <!-- Shadow Mark: 2.5 per enemy hit (center or edge) outside Voidform.     -->
+  <!-- Void Bolt: 1.5 per enemy hit in Voidform. Hero hits pause the drain.  -->
+  <CEffectSet id="XalatathRogueInsanityMarkSet">
+    <ValidatorArray value="XalatathRogueCasterHasVoidform" />
+    <EffectArray value="XalatathRogueInsanityMarkGainSet" />
+    <EffectArray value="XalatathRogueVoidBoltInsanitySet" />
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathRogueInsanityMarkGainSet">
+    <ValidatorArray value="XalatathRogueCasterNotInVoidform" />
+    <EffectArray value="XalatathRogueInsanityAdd2p5" />
+  </CEffectSet>
+  <CEffectSet id="XalatathRogueVoidBoltInsanitySet">
+    <ValidatorArray value="XalatathRogueCasterHasVoidBolt" />
+    <ValidatorArray value="XalatathRogueCasterInVoidform" />
+    <EffectArray value="XalatathRogueInsanityAdd1p5" />
+  </CEffectSet>
+  <!-- (XalatathShadowMarkInnerImpactSet also gets Dominate Mind, see Herald) -->
+
+  <!-- Dark Heart pulse: 0.5 per enemy hit (outside Voidform) -->
+  <CEffectSet id="XalatathRogueInsanityPulseSet">
+    <ValidatorArray value="XalatathRogueCasterHasVoidform" />
+    <ValidatorArray value="XalatathRogueCasterNotInVoidform" />
+    <EffectArray value="XalatathRogueInsanityAdd0p5" />
+  </CEffectSet>
+
+  <!-- Void Volley: 0.5 per enemy hit (1.5 for Heroes), once per enemy per    -->
+  <!-- Volley, outside Voidform. Hero hits pause the drain in Voidform.       -->
+  <CBehaviorBuff id="XalatathRogueInsanityVolleyLock">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueTargetNoVolleyLock">
+    <WhichUnit Value="Target" />
+    <Behavior value="XalatathRogueInsanityVolleyLock" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="XalatathRogueInsanityVolleyLockApply">
+    <Behavior value="XalatathRogueInsanityVolleyLock" />
+  </CEffectApplyBehavior>
+  <CEffectSwitch id="XalatathRogueInsanityVolleySwitch">
+    <CaseArray Validator="TargetIsHero" Effect="XalatathRogueInsanityAdd1p5" />
+    <CaseDefault value="XalatathRogueInsanityAdd0p5" />
+  </CEffectSwitch>
+  <CEffectSet id="XalatathRogueInsanityVolleySet">
+    <ValidatorArray value="XalatathRogueCasterHasVoidform" />
+    <ValidatorArray value="XalatathRogueCasterNotInVoidform" />
+    <ValidatorArray value="XalatathRogueTargetNoVolleyLock" />
+    <EffectArray value="XalatathRogueInsanityVolleySwitch" />
+    <EffectArray value="XalatathRogueInsanityVolleyLockApply" />
+  </CEffectSet>
+  <CEffectSet id="XalatathVoidVolley2ImpactSet">
+    <EffectArray value="XalatathRogueInsanityVolleySet" />
+    <EffectArray value="XalatathRogueVolleyQuestPvEAdd" />
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathVoidVolley2PierceEffectSet">
+    <EffectArray value="XalatathRogueInsanityVolleySet" />
+    <EffectArray value="XalatathRogueVolleyQuestPvEAdd" />
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+
+  <!-- Outside Voidform, Volley charges at the Hero rate from any enemy -->
+  <CValidatorCombine id="XalatathRogueVolleyChargeHeroRate">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="XalatathRogueCasterHasVoidform" />
+  </CValidatorCombine>
+  <CEffectSwitch id="XalatathVoidVolleyChargeIncrementGainSwitch">
+    <CaseArray index="0" Validator="XalatathRogueVolleyChargeHeroRate" />
+  </CEffectSwitch>
+
+  <!-- Base Volley quest also counts non-Hero hits: 4 hits = 1 stack -->
+  <CBehaviorTokenCounter id="XalatathRogueVolleyQuestPvEToken" parent="StormGenericToken">
+    <Max value="65535" />
+    <DeltaEvents Delta="4" OnlyIncrease="1" FireForEachDelta="1">
+      <Event Effect="XalatathRogueVolleyQuestPvEConvert" />
+    </DeltaEvents>
+  </CBehaviorTokenCounter>
+  <CEffectModifyTokenCount id="XalatathRogueVolleyQuestPvEAdd" parent="BaseEffectModifyTokenCount">
+    <ValidatorArray value="TargetNotHero" />
+    <ValidatorArray value="XalatathRogueCasterHasVoidform" />
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathRogueVolleyQuestPvEToken" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="XalatathRogueVolleyQuestPvEConvert" parent="BaseEffectModifyTokenCount">
+    <ContextUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="XalatathVoidVolleyQuestTokenCounter" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Voidform (added by Galaxy): +50% damage, cooldowns and charges 50%   -->
+  <!-- faster (RateMultiplierArray, as Firebat's Neural Stimpack).            -->
+  <CBehaviorBuff id="XalatathRogueVoidformBehavior">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_xalatath_r1_voideruption_b.dds" />
+    <Modification>
+      <DamageDealtFraction index="Basic" value="0.5" />
+      <DamageDealtFraction index="Ability" value="0.5" />
+      <RateMultiplierArray index="Cooldown" value="1.5" />
+      <RateMultiplierArray index="Charge" value="1.5" />
+    </Modification>
+  </CBehaviorBuff>
+  <!-- Lingering Insanity (Epic): the same bonuses for 5s after Voidform ends -->
+  <CBehaviorBuff id="XalatathRogueVoidformLinger">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_xalatath_r1_voideruption_b.dds" />
+    <Duration value="5" />
+    <Modification>
+      <DamageDealtFraction index="Basic" value="0.5" />
+      <DamageDealtFraction index="Ability" value="0.5" />
+      <RateMultiplierArray index="Cooldown" value="1.5" />
+      <RateMultiplierArray index="Charge" value="1.5" />
+    </Modification>
+  </CBehaviorBuff>
+  <CActorUnit id="HeroXalatath">
+    <!-- Default hero health plate + Insanity bar (shown only with the Voidform talent) -->
+    <CustomUnitStatusFrame value="XalatathRogue/XalatathRogueUnitStatusFrame" />
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.On" Send="SetScale 1.150000" />
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.Off" Send="SetScale 1.000000" />
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.On" Send="SetTintColor {200,120,255 1.500000}" />
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.Off" Send="SetTintColor {255,255,255 1.000000}" />
+  </CActorUnit>
+  <CActorModel id="XalatathRogueVoidformAura" parent="StormModelAnimationStyleContinuous">
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.On" Send="Create" />
+    <On Terms="Behavior.XalatathRogueVoidformBehavior.Off" Send="Destroy" />
+    <Model value="XalatathVoidMinionAura" />
+    <Scale value="1.300000" />
+  </CActorModel>
+
+  <!-- Volley damage: Dark Thoughts, quest -->
+  <CEffectDamage id="XalatathVoidVolleyDamage">
+    <MultiplicativeModifierArray index="XalatathRogueVoidformQuest" Accumulator="XalatathRogueVoidformQuestAccumulator" />
+    <MultiplicativeModifierArray index="XalatathDarkThoughts" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Quest: +1 per second in Voidform (Galaxy) = +0.2% Volley damage -->
+  <CBehaviorTokenCounter id="XalatathRogueVoidformQuestToken" parent="StormQuestToken">
+    <Face value="XalatathRogueVoidformQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="XalatathRogueVoidformQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_xalatath_trait.dds" />
+  </CButton>
+  <CAccumulatorToken id="XalatathRogueVoidformQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="XalatathRogueVoidformQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.002" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+
+  <!-- Mind Sear (Uncommon, max 2): orbs 7 and 8. The affix raises the       -->
+  <!-- persistent's PeriodCount (6 + 1 per stack); the extra orbs are copies -->
+  <!-- of the inner orbs with their own marker, so they can hit again.        -->
+  <CEffectCreatePersistent id="XalatathVoidVolleyCreatePersistents">
+    <PeriodicEffectArray value="XalatathRogueMindSearLeftLM" />
+    <PeriodicEffectArray value="XalatathRogueMindSearRightLM" />
+    <PeriodicPeriodArray value="0.125" />
+    <PeriodicPeriodArray value="0.125" />
+  </CEffectCreatePersistent>
+  <CEffectLaunchMissile id="XalatathRogueMindSearLeftLM" parent="XalatathVoidVolley2MissileInnerLeftLM" />
+  <CEffectLaunchMissile id="XalatathRogueMindSearRightLM" parent="XalatathVoidVolley2MissileInnerRightLM" />
+
+  <!-- Entropic Rift (Legendary): Galaxy runs the search every 0.25s in Voidform -->
+  <!-- (15 per tick = 60 per second) and sets its radius (3, +2% per second in   -->
+  <!-- Voidform). The collapse damage is set by Galaxy to 25 x those seconds.     -->
+  <CEffectEnumArea id="XalatathRogueEntropicSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="XalatathRogueEntropicDamage">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="XalatathRogueEntropicDamage" parent="StormSpell">
+    <Amount value="15" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <SourceButtonFace value="XalatathVoidVolley" />
+  </CEffectDamage>
+  <CEffectEnumArea id="XalatathRogueEntropicCollapseSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="XalatathRogueEntropicCollapseImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="XalatathRogueEntropicCollapseImpactSet">
+    <EffectArray value="XalatathRogueEntropicCollapseDamage" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="XalatathRogueEntropicCollapseDamage" parent="StormSpell">
+    <Amount value="25" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <SourceButtonFace value="XalatathVoidVolley" />
+  </CEffectDamage>
+  <CBehaviorBuff id="XalatathRogueEntropicRift">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CActorModel id="XalatathRogueEntropicRiftFX" parent="StormModelAnimationStyleContinuous">
+    <On Terms="Behavior.XalatathRogueEntropicRift.On" Send="Create" />
+    <On Terms="Behavior.XalatathRogueEntropicRift.Off" Send="Destroy" />
+    <Model value="XalatathDarkHeartRitualRangeFXSplatAlly" />
+    <Scale value="0.550000" />
+  </CActorModel>
+  <CActorModel id="XalatathRogueEntropicCollapseFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.XalatathRogueEntropicCollapseSearch.Start; At Effect" Send="Create" />
+    <Model value="XalatathDarkHeartRitualImpactSplat" />
+  </CActorModel>
+
+  <!-- ======================== THE ALL-DEVOURING ======================== -->
+  <!-- Permanent Heart (TimedLife Duration 0 and controller ExpireDelay 9999  -->
+  <!-- per player, set by the affix). Galaxy keeps 1 Heart (2 with Binary     -->
+  <!-- Star), re-forms it 1s after a detonation, keeps it heading to the last -->
+  <!-- Shadow Mark center when nothing is Marked, pulls enemies (on each     -->
+  <!-- Dark Heart Ritual cast, Dimensius's Hunger), counts Mass and sets the -->
+  <!-- radius and the visuals' size.                                         -->
+
+  <!-- Dark Barrier: any enemy, once per pulse (Heroes still give a stack each) -->
+  <CBehaviorBuff id="XalatathRogueBarrierLock">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterNoBarrierLock">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueBarrierLock" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="XalatathRogueBarrierAnyEnemy">
+    <Type value="And" />
+    <CombineArray value="XalatathRogueCasterHasDevourer" />
+    <CombineArray value="XalatathRogueCasterNoBarrierLock" />
+  </CValidatorCombine>
+  <CValidatorCombine id="XalatathRogueBarrierTarget">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="XalatathRogueBarrierAnyEnemy" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="XalatathDarkBarrierApplyStack">
+    <ValidatorArray index="0" value="XalatathRogueBarrierTarget" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="XalatathRogueBarrierLockApply">
+    <ValidatorArray value="XalatathRogueCasterHasDevourer" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueBarrierLock" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="XalatathDarkBarrierInitialSet">
+    <EffectArray value="XalatathRogueBarrierLockApply" />
+  </CEffectSet>
+  <CEffectSet id="XalatathDarkHeartRitualDamageLinkImpactSet">
+    <EffectArray value="XalatathRogueInsanityPulseSet" />
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathDarkHeartRitualDamageLinkChainTargetImpactSet2">
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathDarkHeartRitualDamageLinkChainTargetImpactSet3">
+    <EffectArray value="XalatathRogueHeroHitSet" />
+  </CEffectSet>
+
+  <!-- Mass quest: +0.5% Heart damage per Mass (accumulator) -->
+  <CBehaviorTokenCounter id="XalatathRogueMassToken" parent="StormQuestToken">
+    <Face value="XalatathRogueMassToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="XalatathRogueMassToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_xalatath_e_darkheartritual.dds" />
+  </CButton>
+  <CAccumulatorToken id="XalatathRogueMassAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="XalatathRogueMassToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.005" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CEffectDamage id="XalatathDarkHeartRitualChainDamage">
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="XalatathDarkHeartRitualDamageLinkChainTargetDamage">
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+  </CEffectDamage>
+  <!-- Detonation: x2 (XalatathRogueDetonate set to 1 by the Starter). The    -->
+  <!-- Shadow Mark is removed after the damage (its +25% bonus still counts),  -->
+  <!-- so a re-formed Heart doesn't chase the same Mark and explode again.     -->
+  <CEffectDamage id="XalatathDarkHeartRitualDetonationDamage">
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+    <MultiplicativeModifierArray index="XalatathRogueDetonate" Modifier="0" />
+  </CEffectDamage>
+  <CEffectRemoveBehavior id="XalatathRogueDetonateConsumeMark">
+    <ValidatorArray value="XalatathRogueCasterHasDevourer" />
+    <BehaviorLink value="XalatathShadowMarkDebuff" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="XalatathDarkHeartRitualDetonationImpactSet">
+    <EffectArray value="XalatathRogueHeroHitSet" />
+    <EffectArray value="XalatathRogueDetonateConsumeMark" />
+  </CEffectSet>
+
+  <!-- Recast pull: Galaxy hits every enemy inside the new Heart with this    -->
+  <!-- (Amount = 3 x the pulse's current Amount, same Hungering Void, set by  -->
+  <!-- Galaxy before each pull), then drags them 3 toward its center.         -->
+  <CEffectDamage id="XalatathRogueHeartPullDamage" parent="StormSpell">
+    <Amount value="150" />
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+    <SourceButtonFace value="XalatathDarkHeartRitual" />
+  </CEffectDamage>
+  <CEffectDamage id="XalatathUnstableCoreDamage">
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Heart size for the pulse and detonation visuals. Galaxy keeps K stacks -->
+  <!-- of XalatathRogueHeartSize on each Heart, K = (size - 0.725) / 0.025,   -->
+  <!-- size = Mass + Event Horizon (+ Starving) multiplier. Those actors are  -->
+  <!-- created fresh each time, so they read it on creation: every GE-K      -->
+  <!-- event that passes sends its SetScale and the last (highest) wins.     -->
+  <!-- SetScale multiplies the actor's own Scale (which Anchored Core already -->
+  <!-- multiplies by 1.25). Without the behavior (other builds) nothing fires. -->
+  <CBehaviorBuff id="XalatathRogueHeartSize">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="49" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE1">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE2">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="2" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE3">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="3" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE4">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="4" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE5">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="5" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE6">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="6" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE7">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="7" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE8">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="8" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE9">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="9" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE10">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="10" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE11">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="11" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE12">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="12" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE13">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="13" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE14">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="14" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE15">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="15" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE16">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="16" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE17">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="17" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE18">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="18" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE19">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="19" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE20">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="20" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE21">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="21" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE22">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="22" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE23">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="23" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE24">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="24" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE25">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="25" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE26">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="26" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE27">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="27" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE28">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="28" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE29">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="29" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE30">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="30" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE31">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="31" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE32">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="32" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE33">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="33" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE34">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="34" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE35">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="35" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE36">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="36" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE37">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="37" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE38">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="38" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE39">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="39" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE40">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="40" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE41">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="41" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE42">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="42" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE43">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="43" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE44">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="44" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE45">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="45" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE46">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="46" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE47">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="47" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE48">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="48" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueHeartSizeGE49">
+    <Behavior value="XalatathRogueHeartSize" />
+    <Compare value="GE" />
+    <Value value="49" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CActorModel id="XalatathDarkHeartRitualPulse">
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE1" Send="SetScale 0.750000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE2" Send="SetScale 0.775000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE3" Send="SetScale 0.800000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE4" Send="SetScale 0.825000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE5" Send="SetScale 0.850000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE6" Send="SetScale 0.875000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE7" Send="SetScale 0.900000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE8" Send="SetScale 0.925000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE9" Send="SetScale 0.950000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE10" Send="SetScale 0.975000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE11" Send="SetScale 1.000000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE12" Send="SetScale 1.025000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE13" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE14" Send="SetScale 1.075000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE15" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE16" Send="SetScale 1.125000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE17" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE18" Send="SetScale 1.175000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE19" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE20" Send="SetScale 1.225000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE21" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE22" Send="SetScale 1.275000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE23" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE24" Send="SetScale 1.325000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE25" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE26" Send="SetScale 1.375000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE27" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE28" Send="SetScale 1.425000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE29" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE30" Send="SetScale 1.475000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE31" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE32" Send="SetScale 1.525000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE33" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE34" Send="SetScale 1.575000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE35" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE36" Send="SetScale 1.625000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE37" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE38" Send="SetScale 1.675000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE39" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE40" Send="SetScale 1.725000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE41" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE42" Send="SetScale 1.775000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE43" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE44" Send="SetScale 1.825000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE45" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE46" Send="SetScale 1.875000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE47" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE48" Send="SetScale 1.925000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE49" Send="SetScale 1.950000" />
+  </CActorModel>
+  <CActorModel id="XalatathDarkHeartRitualInitialImpact">
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE1" Send="SetScale 0.750000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE2" Send="SetScale 0.775000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE3" Send="SetScale 0.800000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE4" Send="SetScale 0.825000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE5" Send="SetScale 0.850000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE6" Send="SetScale 0.875000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE7" Send="SetScale 0.900000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE8" Send="SetScale 0.925000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE9" Send="SetScale 0.950000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE10" Send="SetScale 0.975000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE11" Send="SetScale 1.000000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE12" Send="SetScale 1.025000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE13" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE14" Send="SetScale 1.075000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE15" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE16" Send="SetScale 1.125000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE17" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE18" Send="SetScale 1.175000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE19" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE20" Send="SetScale 1.225000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE21" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE22" Send="SetScale 1.275000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE23" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE24" Send="SetScale 1.325000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE25" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE26" Send="SetScale 1.375000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE27" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE28" Send="SetScale 1.425000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE29" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE30" Send="SetScale 1.475000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE31" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE32" Send="SetScale 1.525000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE33" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE34" Send="SetScale 1.575000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE35" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE36" Send="SetScale 1.625000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE37" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE38" Send="SetScale 1.675000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE39" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE40" Send="SetScale 1.725000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE41" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE42" Send="SetScale 1.775000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE43" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE44" Send="SetScale 1.825000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE45" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE46" Send="SetScale 1.875000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE47" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE48" Send="SetScale 1.925000" />
+    <On Terms="ActorCreation; ValidateUnit XalatathRogueHeartSizeGE49" Send="SetScale 1.950000" />
+  </CActorModel>
+
+  <!-- Binary Star tether: Galaxy hits every enemy near the segment between  -->
+  <!-- the two Hearts every 0.25s (18.75 per tick = 75 per second) and puts  -->
+  <!-- the beam behavior on the newer Heart (caster = the older Heart).      -->
+  <CEffectDamage id="XalatathRogueTetherDamage" parent="StormSpell">
+    <Amount value="18.75" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="XalatathRogueMass" Accumulator="XalatathRogueMassAccumulator" />
+    <MultiplicativeModifierArray index="XalatathHungeringVoid" Modifier="0" />
+    <SourceButtonFace value="XalatathDarkHeartRitual" />
+  </CEffectDamage>
+  <CBehaviorBuff id="XalatathRogueTetherLink">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CActorBeamSimple id="XalatathRogueTetherBeam" parent="BeamSimpleAnimationStyleContinuous">
+    <On Terms="Behavior.XalatathRogueTetherLink.On" Send="Create" />
+    <On Terms="Behavior.XalatathRogueTetherLink.Off" Send="Destroy" />
+    <Model value="XalatathDarkHeartRitualLinkeBeam" />
+    <HostLaunch Subject="_Unit" Scope="Caster" Actor="Find" />
+    <HostLaunchSiteOps Ops="SOpAttachCenter" />
+    <HostImpact Subject="_Unit" Scope="Target" Actor="Find" />
+    <HostImpactSiteOps Ops="SOpAttachCenter" />
+  </CActorBeamSimple>
+
+  <!-- ================== HERALD OF THE BLACK EMPIRE ===================== -->
+  <!-- Edge hits also mark (the base edge set only damages). Inserted at     -->
+  <!-- index 0 (before the damage) so an enemy killed by the edge still     -->
+  <!-- rises.                                                                -->
+  <CEffectSet id="XalatathRogueEmpireOuterMarkSet">
+    <ValidatorArray value="XalatathRogueCasterHasEmpire" />
+    <EffectArray value="XalatathShadowMarkApplyFirstPartSet" />
+    <EffectArray value="XalatathShadowMarkApplySecondPartSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathRogueOuterPreSet">
+    <EffectArray value="XalatathShadowMarkRemoveCasterBehavior" />
+    <EffectArray value="XalatathRogueEmpireOuterMarkSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathShadowMarkOuterImpactSet">
+    <EffectArray index="0" value="XalatathRogueOuterPreSet" />
+    <EffectArray value="XalatathRogueInsanityMarkSet" />
+  </CEffectSet>
+
+  <!-- Rise: a Marked enemy carries this (it survives death) so the Galaxy    -->
+  <!-- UnitDied trigger knows to raise it. Applied with the Shadow Mark debuff. -->
+  <CBehaviorBuff id="XalatathRogueRiseMark" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <Duration value="6" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="XalatathRogueRiseMarkApply">
+    <ValidatorArray value="XalatathRogueCasterHasEmpire" />
+    <Behavior value="XalatathRogueRiseMark" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="XalatathShadowMarkDebuffInitialSet">
+    <EffectArray value="XalatathRogueRiseMarkApply" />
+  </CEffectSet>
+
+  <!-- Marked Resilience works on any Marked enemy -->
+  <CValidatorCombine id="XalatathRogueMarkedResilienceTarget">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="XalatathRogueCasterHasEmpire" />
+  </CValidatorCombine>
+  <CEffectSet id="XalatathMarkedResilienceImpactSet">
+    <ValidatorArray index="0" value="XalatathRogueMarkedResilienceTarget" />
+  </CEffectSet>
+
+  <!-- Thralls: no decay, tracked by Galaxy (cap, Health, quest) -->
+  <CBehaviorBuff id="XalatathRogueThrall">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <VitalRegenMultiplier index="Life" value="-1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="XalatathRogueThrallApply">
+    <Behavior value="XalatathRogueThrall" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="XalatathRogueThrallSpawnSet">
+    <EffectArray value="XalatathRogueThrallApply" />
+  </CEffectSet>
+  <CEffectCreateUnit id="XalatathRogueRiseCreateUnit">
+    <WhichLocation Value="TargetPoint" />
+    <CreateFlags index="Placement" value="0" />
+    <CreateFlags index="PlacementIgnoreBlockers" value="1" />
+    <CreateFlags index="PlacementIgnoreCliffTest" value="1" />
+    <CreateFlags index="SetFacing" value="1" />
+    <SpawnRange value="1" />
+    <SpawnUnit value="XalatathVoidMinion" />
+    <SpawnEffect value="XalatathRogueThrallSpawnSet" />
+  </CEffectCreateUnit>
+
+  <!-- Void Summoner: a minion at each teleport (3 per Void Step) instead of -->
+  <!-- the single one at the start.                                          -->
+  <CEffectSet id="XalatathVoidSummonerCastSet">
+    <ValidatorArray value="XalatathRogueCasterLacksEmpire" />
+  </CEffectSet>
+  <CEffectCreateUnit id="XalatathRogueStepCreateUnit">
+    <WhichLocation Value="CasterUnit" />
+    <CreateFlags index="SetFacing" value="1" />
+    <SpawnRange value="1" />
+    <SpawnUnit value="XalatathVoidMinion" />
+    <SpawnEffect value="XalatathRogueThrallSpawnSet" />
+  </CEffectCreateUnit>
+  <CEffectSet id="XalatathRogueStepSummonSet">
+    <ValidatorArray value="XalatathRogueCasterHasEmpire" />
+    <ValidatorArray value="XalatathHasXalatathVoidSummonerTalent" />
+    <EffectArray value="XalatathRogueStepCreateUnit" />
+  </CEffectSet>
+  <CEffectSet id="XalatathVoidStepPeriodicSet">
+    <EffectArray value="XalatathRogueStepSummonSet" />
+  </CEffectSet>
+
+  <!-- Void Convergence minions don't decay either (not counted toward the cap) -->
+  <CBehaviorBuff id="XalatathRogueConvergenceNoDecay">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <VitalRegenMultiplier index="Life" value="-1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="XalatathRogueConvergenceNoDecayApply">
+    <ValidatorArray value="XalatathRoguePlayerHasEmpire" />
+    <Behavior value="XalatathRogueConvergenceNoDecay" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="XalatathVoidMinionSpawnSet">
+    <EffectArray value="XalatathRogueConvergenceNoDecayApply" />
+  </CEffectSet>
+
+  <!-- Quest: +1 per summon = +0.3% minion damage (Galaxy sets the modifier) -->
+  <!-- and Health (Galaxy, on creation).                                     -->
+  <CBehaviorTokenCounter id="XalatathRogueEmpireQuestToken" parent="StormQuestToken">
+    <Face value="XalatathRogueEmpireQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="XalatathRogueEmpireQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_xalatath_w_voidstep.dds" />
+  </CButton>
+  <CEffectDamage id="XalatathVoidMinionWeaponDamage">
+    <MultiplicativeModifierArray index="XalatathRogueEmpireQuest" Modifier="0" />
+    <MultiplicativeModifierArray index="XalatathVoidTouched" Modifier="0" />
+    <MultiplicativeModifierArray index="XalatathRogueColossus" Validator="XalatathRogueCasterIsColossus" Modifier="2" />
+  </CEffectDamage>
+
+  <!-- Rallying Heart (Rare): Galaxy applies this to minions inside a Heart -->
+  <CBehaviorBuff id="XalatathRogueRallyBuff">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_xalatath_e_darkheartritual_b.dds" />
+    <Duration value="1.25" />
+    <Modification>
+      <AdditiveAttackSpeedFactor value="0.5" />
+    </Modification>
+  </CBehaviorBuff>
+
+  <!-- Dominate Mind (Epic): the center hit requests control of the first   -->
+  <!-- non-Heroic enemy; Galaxy (UnitBehaviorCreate) takes it over.         -->
+  <CBehaviorBuff id="XalatathRogueDominateRequest">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueDominateLock">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="XalatathRogueDominated">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_xalatath_q_shadowmark.dds" />
+    <Duration value="10" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterHasDominate">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueDominateCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterNoDominateLock">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueDominateLock" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitFilters id="XalatathRogueTargetNotMapBoss">
+    <Filters value="-;MapBoss" />
+  </CValidatorUnitFilters>
+  <CEffectApplyBehavior id="XalatathRogueDominateRequestApply">
+    <Behavior value="XalatathRogueDominateRequest" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="XalatathRogueDominateLockApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueDominateLock" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="XalatathRogueDominateSet">
+    <ValidatorArray value="XalatathRogueCasterHasDominate" />
+    <ValidatorArray value="XalatathRogueCasterNoDominateLock" />
+    <ValidatorArray value="TargetNotHero" />
+    <ValidatorArray value="NotStructureTarget" />
+    <ValidatorArray value="XalatathRogueTargetNotMapBoss" />
+    <EffectArray value="XalatathRogueDominateRequestApply" />
+    <EffectArray value="XalatathRogueDominateLockApply" />
+  </CEffectSet>
+  <CEffectSet id="XalatathShadowMarkInnerImpactSet">
+    <EffectArray value="XalatathRogueInsanityMarkSet" />
+    <EffectArray value="XalatathRogueDominateSet" />
+  </CEffectSet>
+
+  <!-- Void Colossus (Legendary): giant minion for 20s (Galaxy creates it   -->
+  <!-- every 20 summons and gives it 10x Health). 3x damage, splash 2, slow. -->
+  <CBehaviorBuff id="XalatathRogueColossus" parent="StormTimedLife">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_xalatath_r2_voidconvergence.dds" />
+    <Duration value="20" />
+    <Modification>
+      <VitalRegenMultiplier index="Life" value="-1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="XalatathRogueCasterIsColossus">
+    <WhichUnit Value="Caster" />
+    <Behavior value="XalatathRogueColossus" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="XalatathRogueColossusApply">
+    <Behavior value="XalatathRogueColossus" />
+  </CEffectApplyBehavior>
+  <CEffectCreateUnit id="XalatathRogueColossusCreateUnit">
+    <WhichLocation Value="TargetPoint" />
+    <CreateFlags index="SetFacing" value="1" />
+    <SpawnRange value="2" />
+    <SpawnUnit value="XalatathVoidMinion" />
+    <SpawnEffect value="XalatathRogueColossusApply" />
+  </CEffectCreateUnit>
+  <CActorUnit id="XalatathVoidMinion">
+    <On Terms="Behavior.XalatathRogueColossus.On" Send="SetScale 1.600000" />
+  </CActorUnit>
+  <CEffectSet id="XalatathVoidMinionWeaponImpactSet">
+    <EffectArray value="XalatathRogueColossusSplashSet" />
+  </CEffectSet>
+  <CEffectSet id="XalatathRogueColossusSplashSet">
+    <ValidatorArray value="XalatathRogueCasterIsColossus" />
+    <EffectArray value="XalatathRogueColossusSlowApply" />
+    <EffectArray value="XalatathRogueColossusSplashSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="XalatathRogueColossusSplashSearch">
+    <ImpactLocation Value="TargetUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <ExcludeArray Value="Target" />
+    <AreaArray Effect="XalatathRogueColossusSplashImpactSet">
+      <Radius value="2" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="XalatathRogueColossusSplashImpactSet">
+    <EffectArray value="XalatathRogueColossusSplashDamage" />
+    <EffectArray value="XalatathRogueColossusSlowApply" />
+  </CEffectSet>
+  <CEffectDamage id="XalatathRogueColossusSplashDamage" parent="StormSummonedUnitWeapon">
+    <Amount value="150" />
+    <MultiplicativeModifierArray index="MercMinion" Validator="IsMercorMinion" Modifier="1" />
+    <MultiplicativeModifierArray index="XalatathRogueEmpireQuest" Modifier="0" />
+    <MultiplicativeModifierArray index="XalatathVoidTouched" Modifier="0" />
+  </CEffectDamage>
+  <CBehaviorBuff id="XalatathRogueColossusSlow" parent="StormSlowParent">
+    <Duration value="1.5" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="-0.25" />
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="XalatathRogueColossusSlowApply" parent="StormSlowApply">
+    <ValidatorArray index="0" value="TargetNotUnstoppable" />
+    <Behavior value="XalatathRogueColossusSlow" />
+  </CEffectApplyBehavior>
+</Catalog>

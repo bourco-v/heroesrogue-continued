@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Desc>
+  <!-- Arthas (Rogue mode, Soul Reaper archetype): Hunger pips on his own health plate.
+       Copy of Murky's Goo bar, docked under the Energy (Mana) bar like Xal'atath's Insanity bar.
+       UnitStatusUnitStackingDebuffElement reads the ArthasRogueHungerToken token counter
+       (@CurrentValue / @MaxValue, Max 5); four dividers split it into 5 pips.
+       HungerHolder is hidden by default and only shown while Arthas has the Soul Reaper carry
+       (HungerTalentAnims: ArthasRogueCasterHasReaper / ArthasRogueCasterLacksReaper). -->
+  <Frame type="UnitStatusFrame" name="ArthasRogueUnitStatusFrame" template="UnitStatus/HeroUnitStatusFrameTemplate">
+    <Frame type="Frame" name="HeroUnitStatusParentFrame">
+      <Frame type="Frame" name="HungerHolder">
+        <Anchor side="Top" relative="$parent/EnergyBar" pos="Max" offset="-1" />
+        <Anchor side="Left" relative="$parent/EnergyBar" pos="Min" offset="0" />
+        <Width val="140" />
+        <Height val="8" />
+        <Visible val="False" />
+        <AcceptsMouse val="False" />
+        <Frame type="UnitStatusUnitStackingDebuffElement" name="HungerBar">
+          <Anchor relative="$parent" />
+          <AcceptsMouse val="False" />
+          <AnchorUseDeviceOffset val="True" />
+          <SnapToDevicePixels val="True" />
+          <VisibleToOwner val="True" />
+          <VisibleToAlly val="False" />
+          <VisibleToEnemy val="False" />
+          <BuffBehavior val="ArthasRogueHungerToken" />
+          <StackBehavior val="ArthasRogueHungerToken" />
+          <DebuffType val="TokenCounter" />
+          <BehaviorStackOffset val="0" />
+          <ShowForOwner val="True" />
+          <ShowForBehaviorOwner val="True" />
+          <Frame type="Image" name="Border">
+            <Anchor relative="$parent" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="7a879a" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Background">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-1" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <Alpha val="200" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="ProgressBar" name="Fill">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-2" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-2" />
+            <AcceptsMouse val="False" />
+            <MinValue val="0" />
+            <MaxValue val="{$parent/@MaxValue}" />
+            <Value val="{$parent/@CurrentValue}" />
+            <Horizontal val="True" />
+            <Frame type="Frame" name="FillImageContainer">
+              <Anchor relative="$parent" />
+              <Frame type="Image" name="FillImage">
+                <Anchor relative="$parent" />
+                <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+                <Color val="5fc8ff" />
+              </Frame>
+            </Frame>
+          </Frame>
+          <Frame type="Image" name="Pip1">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="29" />
+            <Width val="2" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Pip2">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="56" />
+            <Width val="2" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Pip3">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="84" />
+            <Width val="2" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Pip4">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="111" />
+            <Width val="2" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <AcceptsMouse val="False" />
+          </Frame>
+        </Frame>
+      </Frame>
+      <Frame type="UnitStatusValidatorAnimElement" name="HungerTalentAnims">
+        <Anchor relative="$parent" />
+        <Validator val="ArthasRogueCasterHasReaper" />
+        <Validator val="ArthasRogueCasterLacksReaper" />
+        <Animation name="ShowBar">
+          <Event event="ArthasRogueCasterHasReaper" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/HungerHolder">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+        </Animation>
+        <Animation name="HideBar">
+          <Event event="ArthasRogueCasterLacksReaper" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/HungerHolder">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+        </Animation>
+      </Frame>
+    </Frame>
+  </Frame>
+</Desc>

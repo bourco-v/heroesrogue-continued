@@ -4,6 +4,13 @@ xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/Heroe
   
   <CAbilEffectTarget id="UtherHolyLight">
     <TargetFilters value="-;Neutral,Creep,Missile,Item,Stasis,Dead" />
+    <!-- Swift Light support: these only matter while Holy Light has a cast time (talent adds CastIntroTime). -->
+    <Activity value="Abil/UtherHolyLight/Activity" />
+    <ShowProgressArray index="Cast" value="1" />
+    <UninterruptibleArray index="Cast" value="0" />
+    <InterruptArray index="Cast" value="1" />
+    <InterruptEffect index="Cast" value="UtherSwiftLightCancelDummy" />
+    <RangeSlop value="4.5" />
   </CAbilEffectTarget>
   <CAbilEffectTarget id="UtherFlashofLight">
     <TargetFilters value="-;Neutral,Creep,Missile,Item,Stasis,Dead" />
@@ -395,6 +402,12 @@ xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/Heroe
     <On Terms="Effect.UtherSpiritOfRedemptionReapplyVisual.Start; ValidateUnit RedemptionAvailableCombine" Send="Create RedemptionVisualModel" />
     <On Terms="Behavior.SpiritOfRedemptionSpiritFormBuff.Off" Target="UtherSpiritOfRedemptionGlaze" Send="AnimBracketStop BSD" />
     <On Terms="Behavior.SpiritOfRedemptionSpiritFormBuff.Off" Target="RedemptionVisualModel" Send="AnimBracketStop BSD" />
+    <!-- Swift Light: base Holy Light jumps its Spell,A anim to the release frame (1.0s) for an instant cast.
+         With the talent, rewind to 0 so the full wind-up plays over the cast and releases on completion. -->
+    <On Terms="Abil.UtherHolyLight.SourceCastStart; ValidatePlayer UtherHasSwiftLight" Send="AnimSetTime Spell 0.000000" />
+    <!-- Release frame is at 1.0s; slow to 0.8x so it lands at the end of the 1.25s cast -->
+    <On Terms="Abil.UtherHolyLight.SourceCastStart; ValidatePlayer UtherHasSwiftLight" Send="AnimSetTimeScale Spell 0.800000" />
+    <On Terms="Effect.UtherSwiftLightCancelDummy.Start; At Caster" Send="AnimClear Spell" />
   </CActorUnit>
 
   <CActorSound id="UtherHolyLightSound">
@@ -437,5 +450,86 @@ xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/Heroe
     <On Terms="Behavior.UtherShieldBreakArmorReduction.Off" Send="AnimBracketStop BSD" />
     <On Terms="Behavior.UtherShieldBreakEnemyVisual.On" Send="SetTintColor {175,0,125 1}" />
   </CActorModel>
+
+
+  <!-- ===================================================================
+       Uther - Swift Light (level 4 talent, Tier 2)
+       Holy Light: cooldown 12 -> 5 seconds, gains a 1.25 second cast (like Anduin's Flash Heal), Uther gains +20% Spell Power.
+       Cast bar / move-to-cancel flags live on the UtherHolyLight ability override at the top of this file.
+       =================================================================== -->
+  <const id="$UtherSwiftLightCooldown" value="5" />
+  <const id="$UtherSwiftLightCastTime" value="1.25" />
+  <const id="$UtherSwiftLightSpellPower" value="0.2" />
+  <const id="$UtherSwiftLightCooldownModifier" value="-($UtherSwiftLightCooldown $UtherHolyLightCooldown)" evaluateAsExpression="1" />
+
+  <CTalent id="UtherHolyLightSwiftLight">
+    <Face value="UtherHolyLightSwiftLightTalent" />
+    <Abil value="UtherHolyLight" />
+    <AbilityModificationArray>
+      <!-- 12s -> 5s cooldown -->
+      <Modifications>
+        <Type value="FlatModification" />
+        <Catalog value="Abil" />
+        <Entry value="UtherHolyLight" />
+        <Field value="Cost[0].Cooldown.TimeUse" />
+        <Value value="$UtherSwiftLightCooldownModifier" />
+      </Modifications>
+      <!-- 0s -> 1.25s cast time -->
+      <Modifications>
+        <Type value="FlatModification" />
+        <Catalog value="Abil" />
+        <Entry value="UtherHolyLight" />
+        <Field value="CastIntroTime" />
+        <Value value="$UtherSwiftLightCastTime" />
+      </Modifications>
+    </AbilityModificationArray>
+    <RankArray>
+      <BehaviorArray value="UtherSwiftLightSpellPower" />
+    </RankArray>
+  </CTalent>
+
+  <!-- +20% Spell Power (ability damage and healing, same convention as the Spellcasting / Nano Boost affixes) -->
+  <CBehaviorBuff id="UtherSwiftLightSpellPower" parent="CarryBehaviorParent">
+    <Modification>
+      <HealDealtAdditiveMultiplier index="Life" value="$UtherSwiftLightSpellPower" />
+      <HealDealtAdditiveMultiplier index="Shields" value="$UtherSwiftLightSpellPower" />
+      <DamageDealtFraction index="Ability" value="$UtherSwiftLightSpellPower" />
+    </Modification>
+  </CBehaviorBuff>
+
+  <CValidatorPlayerTalent id="UtherHasSwiftLight">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="UtherHolyLightSwiftLight" />
+  </CValidatorPlayerTalent>
+
+  <!-- Fired by Holy Light's InterruptEffect[Cast] when the cast is cancelled (move, stop, stun...) -->
+  <CEffectModifyUnit id="UtherSwiftLightCancelDummy" />
+
+  <CButton id="UtherHolyLightSwiftLightTalent" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_uther_holylight.dds" />
+  </CButton>
+  <!-- Show the talent text on the Holy Light ability tooltip once picked -->
+  <CButton id="UtherHolyLight">
+    <TooltipAppender Validator="UtherHasSwiftLight" Face="UtherHolyLightSwiftLightTalent" />
+  </CButton>
+
+  <!-- Golden light gathering in Uther's free hand and on his hammer while casting -->
+  <CActorModel id="UtherSwiftLightCastHandFX" parent="StormModelAnimationStyleContinuousUnit">
+    <On Terms="Abil.UtherHolyLight.SourceCastStart; ValidatePlayer UtherHasSwiftLight" Send="Create" />
+    <On Terms="Abil.UtherHolyLight.SourceCastStop" Send="AnimBracketStop BSD" />
+    <Model value="MonkTranscendenceHandsModel" />
+    <HostSiteOps Ops="SOpAttachHandLeft" />
+  </CActorModel>
+  <CActorModel id="UtherSwiftLightCastWeaponFX" parent="StormModelAnimationStyleContinuousUnit">
+    <On Terms="Abil.UtherHolyLight.SourceCastStart; ValidatePlayer UtherHasSwiftLight" Send="Create" />
+    <On Terms="Abil.UtherHolyLight.SourceCastStop" Send="AnimBracketStop BSD" />
+    <Model value="MonkTranscendenceHandsModel" />
+    <HostSiteOps Ops="SOpAttachWeapon" />
+  </CActorModel>
+
+  <CHero id="Uther">
+    <TalentTreeArray Talent="UtherHolyLightSwiftLight" Tier="2" Column="4" />
+  </CHero>
 
 </Catalog>

@@ -1,0 +1,1100 @@
+include "AffixTriggers"
+
+// ===========================================================================
+// Xal'atath - Rogue mode archetypes
+//   Voidform                    (Void Volley)  - Insanity, Voidform (flat bonuses), quest, Entropic Rift
+//   The All-Devouring           (Dark Heart)   - permanent Heart, follows Marks / last Q, recast pull, Mass, Hunger, Binary Star
+//   Herald of the Black Empire  (Shadow Mark)  - rising thralls, cap, Health, Dominate Mind, Colossus
+// Data lives in GameData/HeroData/XalatathData.xml.
+// ===========================================================================
+
+// ---------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------
+int libAffx_XalAffixCount (string affixName) {
+    int affix = libAffx_GetAffixId(affixName);
+    if (affix == 0) {
+        return 0;
+    }
+    return libAffx_affixes[affix].count;
+}
+
+bool libAffx_XalHeroReady (unit hero) {
+    if (hero == null) {
+        return false;
+    }
+    if (!UnitIsAlive(hero)) {
+        return false;
+    }
+    return (UnitGetType(hero) == "HeroXalatath");
+}
+
+fixed libAffx_XalLevelScale (unit hero) {
+    int level = 1;
+    if (hero != null) {
+        level = UnitLevel(hero);
+    }
+    if (level <= 0) {
+        level = 1;
+    }
+    return Pow(1.04, IntToFixed(level));
+}
+
+// Sets a numeric catalog field to (base value x scale) for the affix player.
+void libAffx_XalScaleReference (string reference, fixed scale) {
+    fixed baseValue = StringToFixed(CatalogReferenceGet(reference, 0));
+    libAffx_CatalogReferenceSet(reference, libAffx_player, FixedToString(baseValue * scale, 4));
+}
+
+// Restores a catalog field to its base value for the affix player.
+void libAffx_XalRestoreReference (string reference) {
+    libAffx_CatalogReferenceSet(reference, libAffx_player, CatalogReferenceGet(reference, 0));
+}
+
+bool libAffx_XalIsEnemyOwner (int owner) {
+    if (owner == libAffx_teamChaos) {
+        return true;
+    }
+    return (owner == libCore_gv_cOMPUTER_Hostile);
+}
+
+bool libAffx_XalIsHeroicOrBoss (unit target) {
+    if (UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeHeroic)) {
+        return true;
+    }
+    return UnitFilterMatch(target, libAffx_player, UnitFilter(0, (1 << (c_targetFilterMapBoss - 32)), 0, 0));
+}
+
+// Living, targetable enemies (structures included).
+unitfilter libAffx_XalEnemyFilter () {
+    return UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterItem), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterStasis - 32)));
+}
+
+// Enemies that can be pulled: no structures, bosses or Unstoppable units.
+unitfilter libAffx_XalPullFilter () {
+    return UnitFilter(0, 0, (1 << c_targetFilterStructure) | (1 << c_targetFilterMissile) | (1 << c_targetFilterItem) | (1 << c_targetFilterImmuneToAOE), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterStasis - 32)) | (1 << (c_targetFilterUnstoppable - 32)) | (1 << (c_targetFilterMapBoss - 32)));
+}
+
+unit libAffx_XalNearestEnemy (point center, fixed radius, bool skipStructures) {
+    unitgroup nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(center, radius), libAffx_XalEnemyFilter(), 0);
+    int i = UnitGroupCount(nearby, c_unitCountAll);
+    unit candidate;
+    unit best = null;
+    fixed bestDistance = radius + 1.0;
+    fixed distance;
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        candidate = UnitGroupUnitFromEnd(nearby, i);
+        if (skipStructures && UnitTypeTestAttribute(UnitGetType(candidate), c_unitAttributeStructure)) {
+            continue;
+        }
+        distance = DistanceBetweenPoints(center, UnitGetPosition(candidate));
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            best = candidate;
+        }
+    }
+    return best;
+}
+
+// Moves every pullable enemy within radius up to `step` toward center (stops on unpathable ground).
+void libAffx_XalPullEnemies (point center, fixed radius, fixed step) {
+    unitgroup victims = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(center, radius), libAffx_XalPullFilter(), 0);
+    int i = UnitGroupCount(victims, c_unitCountAll);
+    unit victim;
+    point victimPos;
+    point destination;
+    fixed distance;
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        victim = UnitGroupUnitFromEnd(victims, i);
+        victimPos = UnitGetPosition(victim);
+        distance = DistanceBetweenPoints(victimPos, center);
+        if (distance <= 0.35) {
+            continue;
+        }
+        destination = PointWithOffsetPolar(victimPos, MinF(step, distance - 0.25), AngleBetweenPoints(victimPos, center));
+        if (PointPathingPassable(destination)) {
+            UnitSetPosition(victim, destination, true);
+        }
+    }
+}
+
+// Distance from p to the segment a-b.
+fixed libAffx_XalSegmentDistance (point p, point a, point b) {
+    fixed ax = PointGetX(a);
+    fixed ay = PointGetY(a);
+    fixed dx = PointGetX(b) - ax;
+    fixed dy = PointGetY(b) - ay;
+    fixed lengthSq = dx * dx + dy * dy;
+    fixed t = 0.0;
+    if (lengthSq > 0.01) {
+        t = ((PointGetX(p) - ax) * dx + (PointGetY(p) - ay) * dy) / lengthSq;
+    }
+    t = MaxF(0.0, MinF(1.0, t));
+    return DistanceBetweenPoints(p, Point(ax + t * dx, ay + t * dy));
+}
+
+// ===========================================================================
+// VOIDFORM
+// ===========================================================================
+bool libAffx_XalVfActive = false;
+fixed libAffx_XalVfTime = 0.0;             // time toward the next whole second in the current form
+int libAffx_XalVfSeconds = 0;              // whole seconds in the current form (quest, Entropic Rift)
+int libAffx_XalVfAppliedSeconds = -1;      // last seconds value written to the Entropic Rift fields
+fixed libAffx_XalDrainPauseUntil = -100.0; // mission time until which the drain is paused (Hero hit)
+
+const string libAffx_XalVolleyCost = "Abil,XalatathVoidVolley,Cost.Vital[Energy]";
+const string libAffx_XalMarkCharge = "Abil,XalatathShadowMark,Cost[0].Charge.TimeUse";
+const string libAffx_XalMarkCost = "Abil,XalatathShadowMark,Cost[0].Vital[Energy]";
+
+// Entropic Rift: radius +2% and collapse 25 damage per second spent in Voidform.
+void libAffx_XalVoidformApplyRift (unit hero) {
+    fixed riftScale;
+    if (libAffx_XalVfSeconds == libAffx_XalVfAppliedSeconds) {
+        return;
+    }
+    libAffx_XalVfAppliedSeconds = libAffx_XalVfSeconds;
+    if (libAffx_XalAffixCount("XalatathEntropicRift") <= 0) {
+        return;
+    }
+    riftScale = 1.0 + IntToFixed(libAffx_XalVfSeconds) / 50.0;
+    libAffx_XalScaleReference("Effect,XalatathRogueEntropicSearch,AreaArray[0].Radius", riftScale);
+    libAffx_XalScaleReference("Effect,XalatathRogueEntropicCollapseSearch,AreaArray[0].Radius", riftScale);
+    libAffx_CatalogReferenceSet("Effect,XalatathRogueEntropicCollapseDamage,Amount", libAffx_player, FixedToString(25.0 * IntToFixed(libAffx_XalVfSeconds) * libAffx_XalLevelScale(hero), 2));
+    if (hero != null) {
+        // SetScale multiplies the actor's own Scale (0.55 = radius 3).
+        ActorSendTo(libNtve_gf_MainActorofUnit(hero), "XalatathRogueEntropicRiftFX", "SetScale " + FixedToString(riftScale, 4));
+    }
+}
+
+void libAffx_XalVoidformEnter (unit hero) {
+    libAffx_XalVfActive = true;
+    libAffx_XalVfTime = 0.0;
+    libAffx_XalVfSeconds = 0;
+    libAffx_XalDrainPauseUntil = -100.0;
+    if (UnitHasBehavior2(hero, "XalatathRogueVoidformLinger")) {
+        UnitBehaviorRemove(hero, "XalatathRogueVoidformLinger", 1);
+    }
+    // +50% damage, cooldowns and charges 50% faster (data).
+    UnitBehaviorAdd(hero, "XalatathRogueVoidformBehavior", hero, 1);
+    libAffx_CatalogReferenceSet(libAffx_XalVolleyCost, libAffx_player, "0");
+    if (libAffx_XalAffixCount("XalatathVoidBolt") > 0) {
+        libAffx_CatalogReferenceSet(libAffx_XalMarkCharge, libAffx_player, "3");
+        libAffx_CatalogReferenceSet(libAffx_XalMarkCost, libAffx_player, "0");
+    }
+    if (libAffx_XalAffixCount("XalatathEntropicRift") > 0) {
+        UnitBehaviorAdd(hero, "XalatathRogueEntropicRift", hero, 1);
+    }
+    libAffx_XalVfAppliedSeconds = -1;
+    libAffx_XalVoidformApplyRift(hero);
+}
+
+void libAffx_XalVoidformExit (unit hero, bool died) {
+    if (!libAffx_XalVfActive) {
+        return;
+    }
+    libAffx_XalVfActive = false;
+    if (hero != null) {
+        if (!died && libAffx_XalAffixCount("XalatathEntropicRift") > 0 && libAffx_XalVfSeconds > 0) {
+            UnitCreateEffectUnit(hero, "XalatathRogueEntropicCollapseSearch", hero);
+        }
+        if (UnitHasBehavior2(hero, "XalatathRogueVoidformBehavior")) {
+            UnitBehaviorRemove(hero, "XalatathRogueVoidformBehavior", 1);
+        }
+        if (UnitHasBehavior2(hero, "XalatathRogueEntropicRift")) {
+            UnitBehaviorRemove(hero, "XalatathRogueEntropicRift", 1);
+        }
+        if (died) {
+            UnitSetTokenCount(hero, "XalatathRogueInsanityToken", 0.0, hero);
+        } else if (libAffx_XalAffixCount("XalatathLingeringInsanity") > 0) {
+            // Lingering Insanity: the same bonuses for 5 more seconds.
+            UnitBehaviorAdd(hero, "XalatathRogueVoidformLinger", hero, 1);
+        }
+    }
+    libAffx_XalVfSeconds = 0;
+    libAffx_XalVoidformApplyRift(hero);
+    libAffx_XalRestoreReference(libAffx_XalVolleyCost);
+    if (libAffx_XalAffixCount("XalatathVoidBolt") > 0) {
+        libAffx_XalRestoreReference(libAffx_XalMarkCharge);
+        libAffx_XalRestoreReference(libAffx_XalMarkCost);
+    }
+}
+
+bool libAffx_XalatathVoidformPeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    fixed insanity;
+    fixed drainRate;
+    fixed paused;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    if (!libAffx_XalHeroReady(hero)) {
+        if (libAffx_XalVfActive) {
+            libAffx_XalVoidformExit(hero, true);
+        }
+        return true;
+    }
+    if (UnitHasBehaviorWithCategoryFlag(hero, c_behaviorCategoryTimeStop)) {
+        return true;
+    }
+    insanity = UnitGetTokenCount(hero, "XalatathRogueInsanityToken");
+    if (!libAffx_XalVfActive) {
+        if (insanity >= 100.0) {
+            libAffx_XalVoidformEnter(hero);
+        }
+        return true;
+    }
+    if (!UnitHasBehavior2(hero, "XalatathRogueVoidformBehavior")) {
+        libAffx_XalVoidformExit(hero, false);
+        return true;
+    }
+
+    // Drain: 5 per second (x1.5 with the curse); Insanity doesn't build in Voidform (data).
+    // A basic ability hitting a Hero pauses it for 0.5s (libAffx_XalatathVoidformHeroHit,
+    // refreshed, not stacked): only the unpaused part of this 0.25s tick drains.
+    drainRate = 5.0;
+    if (libAffx_XalAffixCount("XalatathMadness") > 0) {
+        drainRate = drainRate * 1.5;
+    }
+    paused = MinF(0.25, MaxF(0.0, libAffx_XalDrainPauseUntil - (GameGetMissionTime() - 0.25)));
+    insanity -= drainRate * (0.25 - paused);
+    if (insanity <= 0.0) {
+        UnitSetTokenCount(hero, "XalatathRogueInsanityToken", 0.0, hero);
+        libAffx_XalVoidformExit(hero, false);
+        return true;
+    }
+    UnitSetTokenCount(hero, "XalatathRogueInsanityToken", insanity, hero);
+
+    // Quest: +1 stack per second in Voidform. The same seconds scale Entropic Rift.
+    libAffx_XalVfTime += 0.25;
+    while (libAffx_XalVfTime >= 1.0) {
+        libAffx_XalVfTime -= 1.0;
+        libAffx_XalVfSeconds += 1;
+        libAffx_AddUnitTokenCount(hero, "XalatathRogueVoidformQuestToken", 1.0);
+    }
+    libAffx_XalVoidformApplyRift(hero);
+
+    // Void Volley stays free (a single Basic Attack charges it: libAffx_XalatathVoidformBasicAttack).
+    if (StringToFixed(CatalogReferenceGet(libAffx_XalVolleyCost, libAffx_player)) != 0.0) {
+        libAffx_CatalogReferenceSet(libAffx_XalVolleyCost, libAffx_player, "0");
+    }
+
+    // Entropic Rift: 15 damage per tick (60 per second).
+    if (libAffx_XalAffixCount("XalatathEntropicRift") > 0) {
+        if (!UnitHasBehavior2(hero, "XalatathRogueEntropicRift")) {
+            UnitBehaviorAdd(hero, "XalatathRogueEntropicRift", hero, 1);
+            libAffx_XalVfAppliedSeconds = -1;
+            libAffx_XalVoidformApplyRift(hero);
+        }
+        UnitCreateEffectUnit(hero, "XalatathRogueEntropicSearch", hero);
+    }
+    return true;
+}
+
+// Shadow Mark, Dark Heart or Void Volley hit a Hero in Voidform (XalatathRogueHeroHitDummy):
+// pause the drain for 0.5 seconds. A new hit restarts the 0.5s, it doesn't add to it.
+bool libAffx_XalatathVoidformHeroHit (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_XalVfActive) {
+        libAffx_XalDrainPauseUntil = GameGetMissionTime() + 0.5;
+    }
+    return true;
+}
+
+// In Voidform a single Basic Attack fully charges Void Volley (XalatathRogueVoidformAttackDummy).
+bool libAffx_XalatathVoidformBasicAttack (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroXalatath") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_XalVfActive) {
+        return true;
+    }
+    if (!UnitHasBehavior2(caster, "XalatathVoidVolleyChargePrimedBehavior")) {
+        UnitCreateEffectUnit(caster, "XalatathVoidVolleyChargeApplyAllStacksSet", caster);
+    }
+    return true;
+}
+
+// Void Eruption fills Insanity to 100.
+bool libAffx_XalatathVoidformEruption (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroXalatath") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    UnitSetTokenCount(caster, "XalatathRogueInsanityToken", 100.0, caster);
+    return true;
+}
+
+bool libAffx_XalatathVoidformScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,XalatathRogueEntropicDamage,Amount", player);
+    return true;
+}
+
+// ===========================================================================
+// THE ALL-DEVOURING
+// ===========================================================================
+unit[4] libAffx_XalHearts;              // tracked Hearts, oldest first (1..count)
+int libAffx_XalHeartCount = 0;
+unit libAffx_XalHeartRemoved = null;    // Heart removed on purpose (not re-formed)
+fixed libAffx_XalHeartScale = 1.0;      // current size multiplier (Mass, Event Horizon, Starving)
+fixed libAffx_XalHungerTimer = 0.0;
+int libAffx_XalHungerIndex = 0;
+unit libAffx_XalHungerHeart = null;
+trigger libAffx_XalHungerTrigger = null;
+fixed libAffx_XalLastDevour = -1.0;
+point libAffx_XalMarkCenter = null;     // center of the last Shadow Mark cast since the Heart was placed
+bool libAffx_XalHasMarkCenter = false;
+fixed libAffx_XalReformTime = -100.0;   // mission time of the last Heart re-form request
+
+const string libAffx_XalHeartPulseRadius = "Effect,XalatathDarkHeartRitualDamageLinkPeriodicSearch,AreaArray[0].Radius";
+
+int libAffx_XalMaxHearts () {
+    if (libAffx_XalAffixCount("XalatathBinaryStar") > 0) {
+        return 2;
+    }
+    return 1;
+}
+
+void libAffx_XalHeartsCompact () {
+    int i;
+    int kept = 0;
+    for (i = 1; i <= libAffx_XalHeartCount; i += 1) {
+        if (libAffx_XalHearts[i] != null && UnitIsAlive(libAffx_XalHearts[i])) {
+            kept += 1;
+            libAffx_XalHearts[kept] = libAffx_XalHearts[i];
+        }
+    }
+    for (i = kept + 1; i <= 3; i += 1) {
+        libAffx_XalHearts[i] = null;
+    }
+    libAffx_XalHeartCount = kept;
+}
+
+// Current Heart pulse radius for the affix player.
+fixed libAffx_XalHeartRadius () {
+    return StringToFixed(CatalogReferenceGet(libAffx_XalHeartPulseRadius, libAffx_player));
+}
+
+// Sets a radius field to (base value x scale) for the affix player, but only when it differs, so
+// it is re-checked every tick: if Anchored Core's own x1.25 lands on top of ours, it is undone.
+void libAffx_XalSetScaledReference (string reference, fixed scale) {
+    fixed want = StringToFixed(CatalogReferenceGet(reference, 0)) * scale;
+    if (AbsF(StringToFixed(CatalogReferenceGet(reference, libAffx_player)) - want) > 0.002) {
+        libAffx_CatalogReferenceSet(reference, libAffx_player, FixedToString(want, 4));
+    }
+}
+
+// Heart size = 1 + min(0.25% per Mass, 50%) + 15% per Event Horizon, x0.75 while starving.
+// Anchored Core (granted by the Starter) gives x1.25 on its own; the size stacks on top of it:
+//  - the four radius fields are set to base x 1.25 x size;
+//  - range rings and the Heart model get "SetScale size". SetScale multiplies the actor's own
+//    Scale, which Anchored Core already raised by 1.25. (The first build sent 0.6875 x size, as if
+//    SetScale were absolute, which drew the ring at about half its real size.);
+//  - the pulse and detonation visuals are created fresh each time, so each Heart carries
+//    XalatathRogueHeartSize stacks (tier = (size - 0.725) / 0.025) that they read on creation.
+void libAffx_XalHeartApplyRadius (unit hero) {
+    fixed mass = 0.0;
+    fixed scale;
+    string scaleMessage;
+    unit heart;
+    int tier;
+    int have;
+    int i;
+    if (hero != null) {
+        mass = UnitGetTokenCount(hero, "XalatathRogueMassToken");
+    }
+    scale = 1.0 + MinF(mass / 400.0, 0.5) + 0.15 * IntToFixed(libAffx_XalAffixCount("XalatathEventHorizon"));
+    if (libAffx_XalAffixCount("XalatathStarvingHeart") > 0 && libAffx_XalLastDevour >= 0.0 && (GameGetMissionTime() - libAffx_XalLastDevour) > 5.0) {
+        scale = scale * 0.75;
+    }
+    libAffx_XalHeartScale = scale;
+    libAffx_XalSetScaledReference(libAffx_XalHeartPulseRadius, 1.25 * scale);
+    libAffx_XalSetScaledReference("Effect,XalatathDarkHeartsProtectionSearch,AreaArray[0].Radius", 1.25 * scale);
+    libAffx_XalSetScaledReference("Effect,XalatathDarkHeartRitualDetonateSearchArea,AreaArray[0].Radius", 1.25 * scale);
+    libAffx_XalSetScaledReference("Effect,XalatathUnstableCoreSearchArea,AreaArray[0].Radius", 1.25 * scale);
+    tier = FixedToInt((scale - 0.725) / 0.025 + 0.5);
+    tier = MaxI(1, MinI(49, tier));
+    scaleMessage = "SetScale " + FixedToString(scale, 4);
+    for (i = 1; i <= libAffx_XalHeartCount; i += 1) {
+        heart = libAffx_XalHearts[i];
+        // Sent every tick so a new or re-formed Heart picks it up.
+        ActorSendTo(libNtve_gf_MainActorofUnit(heart), "XalatathDarkHeartRitualRangeFXSplatAlly", scaleMessage);
+        ActorSendTo(libNtve_gf_MainActorofUnit(heart), "XalatathDarkHeartRitualRangeFXSplatEnemy", scaleMessage);
+        ActorSend(libNtve_gf_MainActorofUnit(heart), scaleMessage);
+        have = UnitBehaviorCount(heart, "XalatathRogueHeartSize");
+        if (have < tier) {
+            UnitBehaviorAdd(heart, "XalatathRogueHeartSize", heart, tier - have);
+        } else if (have > tier) {
+            UnitBehaviorRemove(heart, "XalatathRogueHeartSize", have - tier);
+        }
+    }
+}
+
+// The Heart only moves toward Shadow-Marked enemies or the center of the last Shadow Mark.
+// The base chase controller does both, but its center marker lives 1 second and a permanent Heart
+// is slow, so this keeps it heading to the center once the marker is gone (and no enemy is Marked).
+// With two Hearts (Binary Star) they stop 2.5 to each side of the center so the tether stays up.
+void libAffx_XalHeartsToMarkCenter (unit hero) {
+    point destination;
+    fixed axis = 0.0;
+    int i;
+    if (!libAffx_XalHasMarkCenter || hero == null) {
+        return;
+    }
+    if (UnitGroupCount(UnitGetTrackedUnitGroup(hero, "XalatathShadowMarkUnitTracker"), c_unitCountAlive) > 0) {
+        return;
+    }
+    if (UnitGroupCount(UnitGetTrackedUnitGroup(hero, "XalatathShadowMarkDummyUnitTracker"), c_unitCountAlive) > 0) {
+        return;
+    }
+    if (libAffx_XalHeartCount >= 2 && DistanceBetweenPoints(UnitGetPosition(libAffx_XalHearts[1]), UnitGetPosition(libAffx_XalHearts[2])) > 0.1) {
+        axis = AngleBetweenPoints(UnitGetPosition(libAffx_XalHearts[1]), UnitGetPosition(libAffx_XalHearts[2]));
+    }
+    for (i = 1; i <= libAffx_XalHeartCount; i += 1) {
+        destination = libAffx_XalMarkCenter;
+        if (libAffx_XalHeartCount >= 2) {
+            if (i == 1) {
+                destination = PointWithOffsetPolar(libAffx_XalMarkCenter, 2.5, axis + 180.0);
+            } else {
+                destination = PointWithOffsetPolar(libAffx_XalMarkCenter, 2.5, axis);
+            }
+        }
+        if (DistanceBetweenPoints(UnitGetPosition(libAffx_XalHearts[i]), destination) > 0.5) {
+            UnitIssueOrder(libAffx_XalHearts[i], OrderTargetingPoint(AbilityCommand("DarkHeartMove", 0), destination), c_orderQueueReplace);
+        }
+    }
+}
+
+// Binary Star tether: beam + 18.75 damage per tick to enemies near the segment.
+void libAffx_XalHeartTether (unit hero) {
+    unit older;
+    unit newer;
+    point olderPos;
+    point newerPos;
+    bool linked = false;
+    unitgroup nearby;
+    unit victim;
+    int i;
+    if (libAffx_XalHeartCount >= 2) {
+        older = libAffx_XalHearts[1];
+        newer = libAffx_XalHearts[2];
+        olderPos = UnitGetPosition(older);
+        newerPos = UnitGetPosition(newer);
+        linked = (DistanceBetweenPoints(olderPos, newerPos) <= 8.0);
+    }
+    if (!linked) {
+        for (i = 1; i <= libAffx_XalHeartCount; i += 1) {
+            if (UnitHasBehavior2(libAffx_XalHearts[i], "XalatathRogueTetherLink")) {
+                UnitBehaviorRemove(libAffx_XalHearts[i], "XalatathRogueTetherLink", 1);
+            }
+        }
+        return;
+    }
+    if (UnitHasBehavior2(older, "XalatathRogueTetherLink")) {
+        UnitBehaviorRemove(older, "XalatathRogueTetherLink", 1);
+    }
+    if (!UnitHasBehavior2(newer, "XalatathRogueTetherLink")) {
+        UnitBehaviorAdd(newer, "XalatathRogueTetherLink", older, 1);
+    }
+    if (hero == null) {
+        return;
+    }
+    nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(Point((PointGetX(olderPos) + PointGetX(newerPos)) / 2.0, (PointGetY(olderPos) + PointGetY(newerPos)) / 2.0), DistanceBetweenPoints(olderPos, newerPos) / 2.0 + 1.0), libAffx_XalEnemyFilter(), 0);
+    i = UnitGroupCount(nearby, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        victim = UnitGroupUnitFromEnd(nearby, i);
+        if (libAffx_XalSegmentDistance(UnitGetPosition(victim), olderPos, newerPos) <= 0.75) {
+            UnitCreateEffectUnit(hero, "XalatathRogueTetherDamage", victim);
+        }
+    }
+}
+
+// Casting Dark Heart Ritual: every enemy inside the new Heart takes 3 pulses of damage
+// (XalatathRogueHeartPullDamage, Amount = 3 x the pulse's current Amount, same Hungering Void;
+// Mass applies through its accumulator), then is pulled 3 distance toward the center.
+void libAffx_XalHeartRecastPull (unit hero, unit heart) {
+    point center = UnitGetPosition(heart);
+    fixed radius = libAffx_XalHeartRadius();
+    unitgroup victims;
+    unit victim;
+    int i;
+    libAffx_CatalogReferenceSet("Effect,XalatathRogueHeartPullDamage,Amount", libAffx_player, FixedToString(3.0 * StringToFixed(CatalogReferenceGet("Effect,XalatathDarkHeartRitualChainDamage,Amount", libAffx_player)), 2));
+    libAffx_CatalogReferenceSet("Effect,XalatathRogueHeartPullDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier", libAffx_player, CatalogReferenceGet("Effect,XalatathDarkHeartRitualChainDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier", libAffx_player));
+    victims = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(center, radius), libAffx_XalEnemyFilter(), 0);
+    i = UnitGroupCount(victims, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        victim = UnitGroupUnitFromEnd(victims, i);
+        UnitCreateEffectUnit(hero, "XalatathRogueHeartPullDamage", victim);
+        if (libAffx_XalVfActive && UnitTypeTestAttribute(UnitGetType(victim), c_unitAttributeHeroic)) {
+            libAffx_XalDrainPauseUntil = GameGetMissionTime() + 0.5;
+        }
+    }
+    libAffx_XalPullEnemies(center, radius, 3.0);
+}
+
+// Dimensius's Hunger: pull everything within 7 to the center over 0.75s, then detonate.
+bool libAffx_XalatathHungerInhale (bool testConds, bool runActions) {
+    unit heart = libAffx_XalHungerHeart;
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    int step;
+    if (!runActions) {
+        return true;
+    }
+    if (heart == null || hero == null) {
+        return true;
+    }
+    for (step = 6; step >= 1; step -= 1) {
+        if (!UnitIsAlive(heart)) {
+            return true;
+        }
+        libAffx_XalPullEnemies(UnitGetPosition(heart), 7.0, 7.0 / IntToFixed(step + 1));
+        Wait(0.125, c_timeGame);
+    }
+    if (UnitIsAlive(heart)) {
+        UnitCreateEffectUnit(hero, "XalatathDarkHeartRitualDetonateSet", heart);
+    }
+    return true;
+}
+
+// New Heart: track it. Shadow Mark's center marker: remember the spot the Heart should move to.
+bool libAffx_XalatathHeartCreated (bool testConds, bool runActions) {
+    unit created = EventUnitCreatedUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    string createdType = "";
+    bool placedByCast = false;
+    unit oldest;
+    int i;
+    if (created != null) {
+        createdType = UnitGetType(created);
+    }
+    if (testConds) {
+        if (createdType != "XalatathDarkHeartRitual" && createdType != "XalatathShadowMarkDummyUnit") {
+            return false;
+        }
+        if (UnitGetOwner(created) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (createdType == "XalatathShadowMarkDummyUnit") {
+        libAffx_XalMarkCenter = UnitGetPosition(created);
+        libAffx_XalHasMarkCenter = true;
+        return true;
+    }
+    // A Heart placed with Dark Heart Ritual stays where it was put until the next Shadow Mark.
+    // A re-formed Heart keeps heading to the last center.
+    if ((GameGetMissionTime() - libAffx_XalReformTime) > 0.1) {
+        libAffx_XalHasMarkCenter = false;
+        placedByCast = true;
+    }
+    libAffx_XalHeartsCompact();
+    libAffx_XalHeartCount += 1;
+    libAffx_XalHearts[libAffx_XalHeartCount] = created;
+    // Casting Dark Heart Ritual "hurls" the oldest Heart: it is replaced by the new one.
+    while (libAffx_XalHeartCount > libAffx_XalMaxHearts()) {
+        oldest = libAffx_XalHearts[1];
+        for (i = 1; i < libAffx_XalHeartCount; i += 1) {
+            libAffx_XalHearts[i] = libAffx_XalHearts[i + 1];
+        }
+        libAffx_XalHearts[libAffx_XalHeartCount] = null;
+        libAffx_XalHeartCount -= 1;
+        libAffx_XalHeartRemoved = oldest;
+        UnitRemove(oldest);
+    }
+    if (libAffx_XalLastDevour < 0.0) {
+        libAffx_XalLastDevour = GameGetMissionTime();
+    }
+    // Recast pull, as soon as the new Heart lands (not on a re-form).
+    if (placedByCast && hero != null) {
+        libAffx_XalHeartRecastPull(hero, created);
+    }
+    return true;
+}
+
+// Heart died (detonation): re-form at the same spot 1 second later.
+// Enemy died: Mass if it was inside a Heart.
+bool libAffx_XalatathDevourerUnitDied (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    point deathPos;
+    fixed radius;
+    int i;
+    if (testConds) {
+        if (deadUnit == null) {
+            return false;
+        }
+        if (UnitGetOwner(deadUnit) == libAffx_player && UnitGetType(deadUnit) != "XalatathDarkHeartRitual") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    deathPos = UnitGetPosition(deadUnit);
+    if (UnitGetType(deadUnit) == "XalatathDarkHeartRitual") {
+        if (UnitGetOwner(deadUnit) != libAffx_player || deadUnit == libAffx_XalHeartRemoved) {
+            return true;
+        }
+        Wait(1.0, c_timeGame);
+        hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+        libAffx_XalHeartsCompact();
+        if (hero == null || libAffx_XalHeartCount >= libAffx_XalMaxHearts()) {
+            return true;
+        }
+        libAffx_XalReformTime = GameGetMissionTime();
+        UnitCreateEffectPoint(hero, "XalatathDarkHeartRitualCreateUnit", deathPos);
+        return true;
+    }
+    if (!libAffx_XalIsEnemyOwner(UnitGetOwner(deadUnit))) {
+        return true;
+    }
+    if (UnitTestState(deadUnit, c_unitStateHallucination) || UnitTypeTestAttribute(UnitGetType(deadUnit), c_unitAttributeStructure)) {
+        return true;
+    }
+    if (hero == null) {
+        return true;
+    }
+    radius = libAffx_XalHeartRadius();
+    for (i = 1; i <= libAffx_XalHeartCount; i += 1) {
+        if (libAffx_XalHearts[i] != null && DistanceBetweenPoints(UnitGetPosition(libAffx_XalHearts[i]), deathPos) <= radius) {
+            if (libAffx_XalIsHeroicOrBoss(deadUnit)) {
+                libAffx_AddUnitTokenCount(hero, "XalatathRogueMassToken", 10.0);
+            } else {
+                libAffx_AddUnitTokenCount(hero, "XalatathRogueMassToken", 1.0);
+            }
+            libAffx_XalLastDevour = GameGetMissionTime();
+            break;
+        }
+    }
+    return true;
+}
+
+bool libAffx_XalatathDevourerPeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    fixed interval;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    libAffx_XalHeartsCompact();
+    libAffx_XalHeartApplyRadius(hero);
+    if (libAffx_XalHeartCount == 0) {
+        return true;
+    }
+
+    // Movement: Marked enemies (base chase), else the center of the last Shadow Mark.
+    libAffx_XalHeartsToMarkCenter(hero);
+
+    // Binary Star tether.
+    if (libAffx_XalAffixCount("XalatathBinaryStar") > 0) {
+        libAffx_XalHeartTether(hero);
+    }
+
+    // Dimensius's Hunger: every 10s (two Hearts alternate, one every 5s).
+    if (libAffx_XalAffixCount("XalatathDimensiusHunger") > 0) {
+        interval = 10.0;
+        if (libAffx_XalHeartCount >= 2) {
+            interval = 5.0;
+        }
+        libAffx_XalHungerTimer += 0.25;
+        if (libAffx_XalHungerTimer >= interval) {
+            libAffx_XalHungerTimer = 0.0;
+            libAffx_XalHungerIndex += 1;
+            if (libAffx_XalHungerIndex > libAffx_XalHeartCount) {
+                libAffx_XalHungerIndex = 1;
+            }
+            libAffx_XalHungerHeart = libAffx_XalHearts[libAffx_XalHungerIndex];
+            if (libAffx_XalHungerTrigger == null) {
+                libAffx_XalHungerTrigger = TriggerCreate("libAffx_XalatathHungerInhale");
+            }
+            TriggerExecute(libAffx_XalHungerTrigger, true, false);
+        }
+    }
+    return true;
+}
+
+// Lose 25% of Mass on death.
+bool libAffx_XalatathMassDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    fixed mass;
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "XalatathRogueMassToken")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    mass = UnitGetTokenCount(deadUnit, "XalatathRogueMassToken");
+    UnitSetTokenCount(deadUnit, "XalatathRogueMassToken", IntToFixed(FixedToInt(mass * 0.75)), deadUnit);
+    return true;
+}
+
+bool libAffx_XalatathDevourerScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,XalatathRogueTetherDamage,Amount", player);
+    return true;
+}
+
+// ===========================================================================
+// HERALD OF THE BLACK EMPIRE
+// ===========================================================================
+unit[16] libAffx_XalThralls;           // capped thralls, oldest first (1..count)
+int libAffx_XalThrallCount = 0;
+int libAffx_XalSummonCount = 0;         // toward the next Void Colossus
+int libAffx_XalEmpireQuestApplied = -1;
+unit libAffx_XalColossusUnit = null;
+int libAffx_XalEmpireTick = 0;
+
+void libAffx_XalThrallsCompact () {
+    int i;
+    int kept = 0;
+    for (i = 1; i <= libAffx_XalThrallCount; i += 1) {
+        if (libAffx_XalThralls[i] != null && UnitIsAlive(libAffx_XalThralls[i])) {
+            kept += 1;
+            libAffx_XalThralls[kept] = libAffx_XalThralls[i];
+        }
+    }
+    for (i = kept + 1; i <= 15; i += 1) {
+        libAffx_XalThralls[i] = null;
+    }
+    libAffx_XalThrallCount = kept;
+}
+
+int libAffx_XalEmpireQuest (unit hero) {
+    if (hero == null) {
+        return 0;
+    }
+    return FixedToInt(UnitGetTokenCount(hero, "XalatathRogueEmpireQuestToken"));
+}
+
+// Minion damage +0.3% per quest stack.
+void libAffx_XalEmpireApplyQuest (unit hero) {
+    int quest = libAffx_XalEmpireQuest(hero);
+    string modifier;
+    if (quest == libAffx_XalEmpireQuestApplied) {
+        return;
+    }
+    libAffx_XalEmpireQuestApplied = quest;
+    modifier = FixedToString(IntToFixed(quest) * 3.0 / 1000.0, 4);
+    libAffx_CatalogReferenceSet("Effect,XalatathVoidMinionWeaponDamage,MultiplicativeModifierArray[XalatathRogueEmpireQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,XalatathRogueColossusSplashDamage,MultiplicativeModifierArray[XalatathRogueEmpireQuest].Modifier", libAffx_player, modifier);
+}
+
+// Health multiplier for a new minion: quest and Void-Touched.
+fixed libAffx_XalMinionHealthScale (unit hero) {
+    return (1.0 + IntToFixed(libAffx_XalEmpireQuest(hero)) * 3.0 / 1000.0) * (1.0 + 0.2 * IntToFixed(libAffx_XalAffixCount("XalatathVoidTouched")));
+}
+
+void libAffx_XalSetMinionHealth (unit minion, fixed scale) {
+    fixed maxLife = UnitGetPropertyFixed(minion, c_unitPropLifeMax, c_unitPropCurrent) * scale;
+    UnitSetPropertyFixed(minion, c_unitPropLifeMax, maxLife);
+    UnitSetPropertyFixed(minion, c_unitPropLife, maxLife);
+    if (libAffx_XalAffixCount("XalatathFadingThralls") > 0) {
+        UnitSetPropertyFixed(minion, c_unitPropLifeRegen, 0.0 - maxLife / 20.0);
+    }
+}
+
+void libAffx_XalRaise (unit hero, point raisePos, int count) {
+    int i;
+    for (i = 1; i <= count; i += 1) {
+        UnitCreateEffectPoint(hero, "XalatathRogueRiseCreateUnit", raisePos);
+    }
+}
+
+void libAffx_XalSpawnColossus (unit hero) {
+    if (!libAffx_XalHeroReady(hero)) {
+        return;
+    }
+    if (libAffx_XalColossusUnit != null && UnitIsAlive(libAffx_XalColossusUnit)) {
+        UnitBehaviorSetDuration(libAffx_XalColossusUnit, "XalatathRogueColossus", 20.0);
+        return;
+    }
+    UnitCreateEffectPoint(hero, "XalatathRogueColossusCreateUnit", PointWithOffsetPolar(UnitGetPosition(hero), 1.5, UnitGetFacing(hero)));
+}
+
+// Rise: a Marked enemy that dies rises as a Void Minion (Heroes and bosses: 3).
+bool libAffx_XalatathEmpireUnitDied (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (testConds) {
+        if (deadUnit == null || UnitGetOwner(deadUnit) == libAffx_player) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "XalatathRogueRiseMark")) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitTypeTestAttribute(UnitGetType(deadUnit), c_unitAttributeStructure)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (hero == null) {
+        return true;
+    }
+    if (libAffx_XalIsHeroicOrBoss(deadUnit)) {
+        libAffx_XalRaise(hero, UnitGetPosition(deadUnit), 3);
+    } else {
+        libAffx_XalRaise(hero, UnitGetPosition(deadUnit), 1);
+    }
+    return true;
+}
+
+// New thrall: enforce the cap, set its Health, count the summon.
+bool libAffx_XalatathThrallCreated (bool testConds, bool runActions) {
+    unit thrall = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    unit oldest;
+    int cap;
+    int i;
+    if (testConds) {
+        if (thrall == null || UnitGetOwner(thrall) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_XalThrallsCompact();
+    if (libAffx_XalThrallCount >= 15) {
+        oldest = libAffx_XalThralls[1];
+        for (i = 1; i < libAffx_XalThrallCount; i += 1) {
+            libAffx_XalThralls[i] = libAffx_XalThralls[i + 1];
+        }
+        libAffx_XalThralls[libAffx_XalThrallCount] = null;
+        libAffx_XalThrallCount -= 1;
+        UnitKill(oldest);
+    }
+    libAffx_XalThrallCount += 1;
+    libAffx_XalThralls[libAffx_XalThrallCount] = thrall;
+    cap = 6 + 2 * libAffx_XalAffixCount("XalatathWideningRift");
+    while (libAffx_XalThrallCount > cap) {
+        oldest = libAffx_XalThralls[1];
+        for (i = 1; i < libAffx_XalThrallCount; i += 1) {
+            libAffx_XalThralls[i] = libAffx_XalThralls[i + 1];
+        }
+        libAffx_XalThralls[libAffx_XalThrallCount] = null;
+        libAffx_XalThrallCount -= 1;
+        UnitKill(oldest);
+    }
+    libAffx_XalSetMinionHealth(thrall, libAffx_XalMinionHealthScale(hero));
+    if (hero != null) {
+        libAffx_AddUnitTokenCount(hero, "XalatathRogueEmpireQuestToken", 1.0);
+    }
+    libAffx_XalEmpireApplyQuest(hero);
+    if (libAffx_XalAffixCount("XalatathVoidColossus") > 0) {
+        libAffx_XalSummonCount += 1;
+        if (libAffx_XalSummonCount >= 20) {
+            libAffx_XalSummonCount = 0;
+            libAffx_XalSpawnColossus(hero);
+        }
+    }
+    return true;
+}
+
+// Void Colossus: 10x Health.
+bool libAffx_XalatathColossusCreated (bool testConds, bool runActions) {
+    unit colossus = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (testConds) {
+        if (colossus == null || UnitGetOwner(colossus) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_XalColossusUnit = colossus;
+    libAffx_XalSetMinionHealth(colossus, 10.0 * libAffx_XalMinionHealthScale(hero));
+    return true;
+}
+
+// Dominate Mind: take control of the requested enemy for 10s, then it dies and rises.
+bool libAffx_XalatathDominateRequest (bool testConds, bool runActions) {
+    unit victim = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    unit prey;
+    point lastPos;
+    int i;
+    if (testConds) {
+        if (victim == null || UnitGetOwner(victim) == libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (hero == null || !UnitIsAlive(victim)) {
+        return true;
+    }
+    if (libAffx_XalIsHeroicOrBoss(victim) || UnitTypeTestAttribute(UnitGetType(victim), c_unitAttributeStructure)) {
+        return true;
+    }
+    if (UnitHasBehavior2(victim, "XalatathRogueDominated")) {
+        return true;
+    }
+    UnitSetOwner(victim, libAffx_player, true);
+    UnitBehaviorAdd(victim, "XalatathRogueDominated", hero, 1);
+    ActorSend(libNtve_gf_MainActorofUnit(victim), "SetTintColor {200,120,255 1.500000}");
+    lastPos = UnitGetPosition(victim);
+    for (i = 1; i <= 20; i += 1) {
+        if (!UnitIsAlive(victim)) {
+            break;
+        }
+        lastPos = UnitGetPosition(victim);
+        prey = libAffx_XalNearestEnemy(lastPos, 12.0, false);
+        if (prey != null) {
+            UnitIssueOrder(victim, OrderTargetingPoint(AbilityCommand("attack", 0), UnitGetPosition(prey)), c_orderQueueReplace);
+        } else if (libAffx_XalHeroReady(hero) && DistanceBetweenPoints(lastPos, UnitGetPosition(hero)) > 4.0) {
+            UnitIssueOrder(victim, OrderTargetingPoint(AbilityCommand("move", 0), UnitGetPosition(hero)), c_orderQueueReplace);
+        }
+        Wait(0.5, c_timeGame);
+    }
+    if (UnitIsAlive(victim)) {
+        lastPos = UnitGetPosition(victim);
+        UnitKill(victim);
+    }
+    libAffx_XalRaise(hero, lastPos, 1);
+    return true;
+}
+
+// Rallying Heart: minions inside a Heart get +50% Attack Speed and 5% max Health per second.
+void libAffx_XalRally (unit hero) {
+    unitgroup hearts = UnitGroup("XalatathDarkHeartRitual", libAffx_player, RegionEntireMap(), UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+    int h = UnitGroupCount(hearts, c_unitCountAll);
+    fixed radius = libAffx_XalHeartRadius();
+    unitgroup minions;
+    unit minion;
+    int m;
+    fixed maxLife;
+    for (;; h -= 1) {
+        if (h <= 0) { break; }
+        minions = UnitGroup("XalatathVoidMinion", libAffx_player, RegionCircle(UnitGetPosition(UnitGroupUnitFromEnd(hearts, h)), radius), UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32))), 0);
+        m = UnitGroupCount(minions, c_unitCountAll);
+        for (;; m -= 1) {
+            if (m <= 0) { break; }
+            minion = UnitGroupUnitFromEnd(minions, m);
+            UnitBehaviorAdd(minion, "XalatathRogueRallyBuff", hero, 1);
+            maxLife = UnitGetPropertyFixed(minion, c_unitPropLifeMax, c_unitPropCurrent);
+            UnitSetPropertyFixed(minion, c_unitPropLife, MinF(maxLife, UnitGetPropertyFixed(minion, c_unitPropLife, c_unitPropCurrent) + 0.05 * maxLife));
+        }
+    }
+}
+
+bool libAffx_XalatathEmpirePeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    libAffx_XalEmpireApplyQuest(hero);
+    libAffx_XalEmpireTick += 1;
+    if (libAffx_XalEmpireTick % 2 == 0 && hero != null && libAffx_XalAffixCount("XalatathRallyingHeart") > 0) {
+        libAffx_XalRally(hero);
+    }
+    return true;
+}
+
+// Lose 10 quest stacks on death.
+bool libAffx_XalatathEmpireQuestDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    fixed stacks;
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "XalatathRogueEmpireQuestToken")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    stacks = UnitGetTokenCount(deadUnit, "XalatathRogueEmpireQuestToken");
+    UnitSetTokenCount(deadUnit, "XalatathRogueEmpireQuestToken", MaxF(0.0, stacks - 10.0), deadUnit);
+    return true;
+}
+
+bool libAffx_XalatathEmpireScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,XalatathRogueColossusSplashDamage,Amount", player);
+    return true;
+}

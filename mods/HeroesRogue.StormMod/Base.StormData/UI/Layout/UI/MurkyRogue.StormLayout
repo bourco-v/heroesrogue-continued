@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Desc>
+  <!-- Murky (Rogue mode, Living Slime archetype): Goo bar on his own health plate.
+       Murky has no Mana, so his plate is UnitStatus/HeroUnitStatusFrameNoEnergyTemplate and the
+       strip docks under the Health bar (HealthBar, 140 x 16) instead of the Energy bar.
+       Same element as Xal'atath's Insanity bar: UnitStatusUnitStackingDebuffElement reading the
+       MurkyRogueGooToken token counter (@CurrentValue / @MaxValue, Max 100).
+       GooHolder is hidden by default and only shown while Murky has the Living Slime carry
+       (GooTalentAnims: MurkyRogueCasterHasSlime / MurkyRogueCasterLacksSlime). -->
+  <Frame type="UnitStatusFrame" name="MurkyRogueUnitStatusFrame" template="UnitStatus/HeroUnitStatusFrameNoEnergyTemplate">
+    <Frame type="Frame" name="HeroUnitStatusParentFrame">
+      <Frame type="Frame" name="GooHolder">
+        <Anchor side="Top" relative="$parent/HealthBar" pos="Max" offset="-1" />
+        <Anchor side="Left" relative="$parent/HealthBar" pos="Min" offset="0" />
+        <Width val="140" />
+        <Height val="8" />
+        <Visible val="False" />
+        <AcceptsMouse val="False" />
+        <Frame type="UnitStatusUnitStackingDebuffElement" name="GooBar">
+          <Anchor relative="$parent" />
+          <AcceptsMouse val="False" />
+          <AnchorUseDeviceOffset val="True" />
+          <SnapToDevicePixels val="True" />
+          <VisibleToOwner val="True" />
+          <VisibleToAlly val="False" />
+          <VisibleToEnemy val="False" />
+          <BuffBehavior val="MurkyRogueGooToken" />
+          <StackBehavior val="MurkyRogueGooToken" />
+          <DebuffType val="TokenCounter" />
+          <BehaviorStackOffset val="0" />
+          <ShowForOwner val="True" />
+          <ShowForBehaviorOwner val="True" />
+          <Frame type="Image" name="Border">
+            <Anchor relative="$parent" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="7a879a" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Background">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-1" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <Alpha val="200" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="ProgressBar" name="Fill">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-2" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-2" />
+            <AcceptsMouse val="False" />
+            <MinValue val="0" />
+            <MaxValue val="{$parent/@MaxValue}" />
+            <Value val="{$parent/@CurrentValue}" />
+            <Horizontal val="True" />
+            <Frame type="Frame" name="FillImageContainer">
+              <Anchor relative="$parent" />
+              <Frame type="Image" name="FillImage">
+                <Anchor relative="$parent" />
+                <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+                <Color val="6fd23c" />
+              </Frame>
+            </Frame>
+          </Frame>
+        </Frame>
+      </Frame>
+      <Frame type="UnitStatusValidatorAnimElement" name="GooTalentAnims">
+        <Anchor relative="$parent" />
+        <Validator val="MurkyRogueCasterHasSlime" />
+        <Validator val="MurkyRogueCasterLacksSlime" />
+        <Animation name="ShowBar">
+          <Event event="MurkyRogueCasterHasSlime" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/GooHolder">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+        </Animation>
+        <Animation name="HideBar">
+          <Event event="MurkyRogueCasterLacksSlime" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/GooHolder">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+        </Animation>
+      </Frame>
+    </Frame>
+  </Frame>
+</Desc>

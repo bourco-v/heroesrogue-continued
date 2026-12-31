@@ -1,0 +1,1028 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
+
+  <!-- ================================================================== -->
+  <!-- Murky Rogue archetypes: Living Slime (Slime + Basic Attacks, Goo   -->
+  <!-- bar), Puffer Fission (2-charge Pufferfish split by Slime, Hogger's -->
+  <!-- Dense Blasting Powder) and Spawning Season (Eggs hatch lane-pushing -->
+  <!-- small Murklings that copy Slime and Safety Bubble).                -->
+  <!-- New entries are prefixed MurkyRogue. Every new effect hooked into  -->
+  <!-- a base Murky set is gated by its archetype's marker talent (player -->
+  <!-- validator) or carry behavior, so other Murkys keep the base kit.   -->
+  <!-- Galaxy side: HeroTriggers/Murky.galaxy.                            -->
+  <!-- Design: D:\GameDev\Mods\HOTS\Murky_Rogue_Archetypes.md             -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="MurkyRogueSlimeCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRoguePuffCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueSpawnCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueUnstableCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueEngulfCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <!-- Marker talents: read by player validators, so effects cast by fish, -->
+  <!-- Murklings and Murlocs are gated too (their owner has the talent).   -->
+  <CTalent id="MurkyRogueSlimeMarker">
+    <Face value="MurkySlime" />
+  </CTalent>
+  <!-- Puffer Fission: all charges come back together, set the same way as     -->
+  <!-- Zarya's Grenadier talent. Setting this flag from the affix's            -->
+  <!-- CatalogModification did not work in game (2026-12-06).                  -->
+  <CTalent id="MurkyRoguePuffMarker">
+    <Face value="MurkyPufferfish" />
+    <Abil value="MurkyPufferfish" />
+    <AbilityModificationArray>
+      <Modifications>
+        <Type value="FlatModification" />
+        <Catalog value="Abil" />
+        <Entry value="MurkyPufferfish" />
+        <Field value="Cost.Charge.Flags[RestoreAllChargesOnCooldown]" />
+        <Value value="1.000000" />
+      </Modifications>
+    </AbilityModificationArray>
+  </CTalent>
+  <CTalent id="MurkyRogueSpawnMarker">
+    <Face value="MurkySpawnEgg" />
+  </CTalent>
+  <CValidatorPlayerTalent id="MurkyRoguePlayerHasSlime">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="MurkyRogueSlimeMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="MurkyRoguePlayerHasPuff">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="MurkyRoguePuffMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="MurkyRoguePlayerHasSpawn">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="MurkyRogueSpawnMarker" />
+  </CValidatorPlayerTalent>
+
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueCasterHasSlime">
+    <WhichUnit Value="Caster" />
+    <Behavior value="MurkyRogueSlimeCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueCasterLacksSlime">
+    <WhichUnit Value="Caster" />
+    <Behavior value="MurkyRogueSlimeCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitFilters id="MurkyRogueTargetNotStructure">
+    <Filters value="-;Structure" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="MurkyRogueTargetNotHero">
+    <Filters value="-;Heroic" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="MurkyRogueTargetIsBoss">
+    <Filters value="MapBoss;-" />
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="MurkyRogueTargetHeroOrBoss">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="MurkyRogueTargetIsBoss" />
+  </CValidatorCombine>
+  <CValidatorUnitType id="MurkyRogueTargetIsMurky">
+    <Value value="HeroMurky" />
+  </CValidatorUnitType>
+  <CValidatorUnitType id="MurkyRogueCasterIsMurkling">
+    <WhichUnit Value="Caster" />
+    <Value value="MurkyRogueMurkling" />
+  </CValidatorUnitType>
+  <CValidatorUnitType id="MurkyRogueCasterIsMegafin">
+    <WhichUnit Value="Caster" />
+    <Value value="MurkyRogueMegafin" />
+  </CValidatorUnitType>
+  <CValidatorCombine id="MurkyRogueCasterIsCopy">
+    <Type value="Or" />
+    <CombineArray value="MurkyRogueCasterIsMurkling" />
+    <CombineArray value="MurkyRogueCasterIsMegafin" />
+  </CValidatorCombine>
+  <CValidatorCombine id="MurkyRogueMurklingOnStructure">
+    <Type value="And" />
+    <CombineArray value="MurkyRogueCasterIsMurkling" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="MurkyRogueMegafinOnStructure">
+    <Type value="And" />
+    <CombineArray value="MurkyRogueCasterIsMegafin" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+
+  <!-- Repeatable Quests -->
+  <CBehaviorTokenCounter id="MurkyRogueSlimeQuestToken" parent="StormQuestToken">
+    <Face value="MurkyRogueSlimeQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="MurkyRogueSlimeQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_murky_slime.dds" />
+  </CButton>
+  <CBehaviorTokenCounter id="MurkyRoguePuffQuestToken" parent="StormQuestToken">
+    <Face value="MurkyRoguePuffQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="MurkyRoguePuffQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_murky_pufferfish.dds" />
+  </CButton>
+  <CBehaviorTokenCounter id="MurkyRogueSpawnQuestToken" parent="StormQuestToken">
+    <Face value="MurkyRogueSpawnQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="MurkyRogueSpawnQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_murky_trait_spawnegg.dds" />
+  </CButton>
+  <CAccumulatorToken id="MurkyRogueSlimeQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="MurkyRogueSlimeQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CAccumulatorToken id="MurkyRoguePuffQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="MurkyRoguePuffQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+
+  <!-- Slime cast hook. MurkySlime's Effect points at this set for every     -->
+  <!-- Murky. Without a Starter it behaves the same as the base Slime: the  -->
+  <!-- switch falls through to MurkySlimeSearch, the Fission search needs  -->
+  <!-- the Puffer talent, and the dummy only feeds Spawning Season's       -->
+  <!-- trigger. (Swapping the link from a CatalogModification wrote "0":   -->
+  <!-- the affix parser runs every value through StringToFixed.)           -->
+  <!-- Fish Oil and Toxic Buildup reuse MurkySlimeSearch, so they never    -->
+  <!-- reach the dummy (copies) or the Fission search.                     -->
+  <CAbilEffectInstant id="MurkySlime">
+    <Effect value="MurkyRogueSlimeCastSet" />
+  </CAbilEffectInstant>
+  <CEffectSet id="MurkyRogueSlimeCastSet">
+    <EffectArray value="MurkyRogueSlimeCastSwitch" />
+    <EffectArray value="MurkyRogueSlimeCastDummy" />
+    <EffectArray value="MurkyRogueFissionSearch" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueSlimeCastSwitch">
+    <CaseArray Validator="MurkyRogueUnstableReady" Effect="MurkyRogueUnstableSet" />
+    <CaseDefault value="MurkySlimeSearch" />
+  </CEffectSwitch>
+  <CEffectSet id="MurkyRogueSlimeCastDummy" />
+
+  <!-- Visual hooks for the new searches (actor lists are appended) -->
+  <CActorModel id="MurkySlimeCastModel">
+    <On Terms="Effect.MurkyRogueSplatterSearch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueUnstableSearch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueCopySlimeSearch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueMegaSlimeSearch.Start; At Target" Send="Create" />
+  </CActorModel>
+  <CActorModel id="MurkySlimeDamageImpact">
+    <On Terms="Effect.MurkyRogueSplatterDamageSwitch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueUnstableDamageSwitch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueCopySlimeDamageSwitch.Start; At Target" Send="Create" />
+    <On Terms="Effect.MurkyRogueMegaSlimeDamageSwitch.Start; At Target" Send="Create" />
+  </CActorModel>
+  <CActorModel id="Storm_Effect_Murky_Base_PufferFish_Explosion">
+    <On Terms="Effect.MurkyRogueMegaFishSearch.Start; At Effect" Send="Create" />
+    <On Terms="Effect.MurkyRogueMarchFishSearch.Start; At Effect" Send="Create" />
+    <On Terms="Effect.MurkyRoguePopSearch.Start; At Effect" Send="Create" />
+  </CActorModel>
+
+  <!-- ========================= LIVING SLIME =========================== -->
+  <!-- Goo: 0-100 token shown under the Health bar (UI/Layout/UI/MurkyRogue.StormLayout). -->
+  <CBehaviorTokenCounter id="MurkyRogueGooToken" parent="StormGenericToken">
+    <Face value="MurkyRogueGooToken" />
+    <Max value="100" />
+  </CBehaviorTokenCounter>
+  <CButton id="MurkyRogueGooToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_murky_slime.dds" />
+  </CButton>
+  <CEffectModifyTokenCount id="MurkyRogueGooAdd1" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="MurkyRogueGooToken" />
+    <Value value="1" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="MurkyRogueGooAdd2" parent="MurkyRogueGooAdd1">
+    <Value value="2" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="MurkyRogueGooAdd10" parent="MurkyRogueGooAdd1">
+    <Value value="10" />
+  </CEffectModifyTokenCount>
+  <!-- Quest progress: 1 stack per 10 Goo gained -->
+  <CEffectModifyTokenCount id="MurkyRogueSlimeQuestAdd0p1" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <EffectCategory index="Quest" value="1" />
+    <TokenId value="MurkyRogueSlimeQuestToken" />
+    <Value value="0.1" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="MurkyRogueSlimeQuestAdd0p2" parent="MurkyRogueSlimeQuestAdd0p1">
+    <Value value="0.2" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="MurkyRogueSlimeQuestAdd1" parent="MurkyRogueSlimeQuestAdd0p1">
+    <Value value="1" />
+  </CEffectModifyTokenCount>
+  <CEffectSet id="MurkyRogueGooHitSet">
+    <EffectArray value="MurkyRogueGooAdd2" />
+    <EffectArray value="MurkyRogueSlimeQuestAdd0p2" />
+  </CEffectSet>
+  <CEffectSet id="MurkyRogueGooHitHeroSet">
+    <EffectArray value="MurkyRogueGooAdd10" />
+    <EffectArray value="MurkyRogueSlimeQuestAdd1" />
+  </CEffectSet>
+  <!-- Goo comes only from Slime hits (2026-12-06): each enemy hit by a cast (or Toxic Buildup) Slime -->
+  <!-- gives 2 Goo, 10 for Heroes and bosses, none for Structures. (Galaxy: Heroics set it to 100.)    -->
+  <CEffectSwitch id="MurkyRogueGooSlimeSwitch">
+    <ValidatorArray value="MurkyRogueCasterHasSlime" />
+    <ValidatorArray value="MurkyRogueTargetNotStructure" />
+    <CaseArray Validator="MurkyRogueTargetHeroOrBoss" Effect="MurkyRogueGooHitHeroSet" />
+    <CaseDefault value="MurkyRogueGooHitSet" />
+  </CEffectSwitch>
+
+  <!-- Base impact set: the Goo gain is appended. (Slime Time and Toxic Buildup are back to Heroes -->
+  <!-- only since 2026-12-06: the any-enemy overrides of index 4 and MurkyToxicBuildupSwitch are gone.) -->
+  <CEffectSet id="MurkySlimeImpactSet">
+    <EffectArray value="MurkyRogueGooSlimeSwitch" />
+  </CEffectSet>
+  <CEffectSet id="MurkyWeaponPostImpactSet">
+    <EffectArray value="MurkyRogueEngulfDummy" />
+  </CEffectSet>
+
+  <!-- Slime damage: quest (+0.1% per stack) and Acidic Slime (per player). Copies inherit. -->
+  <CEffectDamage id="MurkySlimeDamage">
+    <MultiplicativeModifierArray index="MurkyRogueSlimeQuest" Accumulator="MurkyRogueSlimeQuestAccumulator" />
+    <MultiplicativeModifierArray index="MurkyRogueAcidic" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkySlimeBonusDamage">
+    <MultiplicativeModifierArray index="MurkyRogueSlimeQuest" Accumulator="MurkyRogueSlimeQuestAccumulator" />
+    <MultiplicativeModifierArray index="MurkyRogueAcidic" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Big and slimy: +0.5% Basic Attack damage per Goo -->
+  <CAccumulatorToken id="MurkyRogueGooDamageAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="MurkyRogueGooToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.005" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="0.5" />
+  </CAccumulatorToken>
+  <CEffectDamage id="MurkyWeaponDamage">
+    <MultiplicativeModifierArray index="MurkyRogueGoo" Accumulator="MurkyRogueGooDamageAccumulator" />
+  </CEffectDamage>
+
+  <!-- Quest: +0.1% maximum Health per stack (Galaxy keeps the stack count = Quest stacks) -->
+  <CBehaviorBuff id="MurkyRogueSlimeQuestHealth" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="1000" />
+    <Modification>
+      <VitalMaxFractionArray index="Life" value="0.001" />
+    </Modification>
+  </CBehaviorBuff>
+
+  <!-- Goo is a shield (2026-12-06, replaced the 50 Armor soak): one stack per Goo, each absorbing -->
+  <!-- damage equal to 1% of max Health (Lt. Morales's Blast Shield: a stacking StormShield). Galaxy -->
+  <!-- keeps the stack count equal to the Goo bar; each stack a hit uses up costs 1 Goo.           -->
+  <CBehaviorBuff id="MurkyRogueGooShield" parent="StormShield">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="100" />
+    <DamageResponse>
+      <ModifyLimitVitalMaxFractionArray index="Life" value="0.01" />
+    </DamageResponse>
+  </CBehaviorBuff>
+
+  <!-- Size: one hidden tier behavior per 10 Goo (Galaxy keeps exactly one). -->
+  <CBehaviorBuff id="MurkyRogueGooSize1"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize2"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize3"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize4"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize5"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize6"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize7"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize8"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize9"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueGooSize10"><InfoFlags index="Hidden" value="1" /></CBehaviorBuff>
+  <!-- The Goo scale is its own named layer, so it multiplies with Big Tuna Kahuna's BTKScale. -->
+  <CActorUnit id="HeroMurky">
+    <MaxScale value="2.000000" />
+    <CustomUnitStatusFrame value="MurkyRogue/MurkyRogueUnitStatusFrame" />
+    <On Terms="Behavior.MurkyRogueGooSize1.On" Send="SetScale 1.050000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize2.On" Send="SetScale 1.100000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize3.On" Send="SetScale 1.150000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize4.On" Send="SetScale 1.200000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize5.On" Send="SetScale 1.250000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize6.On" Send="SetScale 1.300000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize7.On" Send="SetScale 1.350000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize8.On" Send="SetScale 1.400000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize9.On" Send="SetScale 1.450000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize10.On" Send="SetScale 1.500000 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize1.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize2.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize3.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize4.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize5.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize6.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize7.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize8.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize9.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+    <On Terms="Behavior.MurkyRogueGooSize10.Off" Send="ClearScale 0.250000 MurkyRogueGooScale" />
+  </CActorUnit>
+
+  <!-- Splatter: a free Slime per 20 Goo lost (Galaxy). No Goo gain, 25% to Structures. -->
+  <CEffectEnumArea id="MurkyRogueSplatterSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueSplatterImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+    <RevealerParams Duration="0.5" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="MurkyRogueSplatterImpactSet">
+    <EffectArray value="SlimeApplyDamageResponse" />
+    <EffectArray value="MurkyRogueSplatterDamageSwitch" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="MurkySlimeApplySlowBehaviorUnnamed" />
+    <EffectArray value="MurkySlimeSlimeTimeModifyTokenCount" />
+    <EffectArray value="SlimeApplyDamageBonusBehavior" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueSplatterDamageSwitch">
+    <ValidatorArray value="TargetNotInvulnerable" />
+    <CaseArray Validator="MurkyTargetIsSlimed" Effect="MurkyRogueSplatterBonusDamage" />
+    <CaseDefault value="MurkyRogueSplatterDamage" />
+  </CEffectSwitch>
+  <CEffectDamage id="MurkyRogueSplatterDamage" parent="MurkySlimeDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.75" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkyRogueSplatterBonusDamage" parent="MurkySlimeBonusDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.75" />
+  </CEffectDamage>
+
+  <!-- Unstable Ooze: at 100 Goo the cast Slime is a 300% explosion in radius 6 that Stuns 0.5s. -->
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueCasterHasUnstable">
+    <WhichUnit Value="Caster" />
+    <Behavior value="MurkyRogueUnstableCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareTokenCount id="MurkyRogueCasterGooFull">
+    <WhichUnit Value="Caster" />
+    <Compare value="GE" />
+    <Value value="100" />
+    <TokenId value="MurkyRogueGooToken" />
+  </CValidatorUnitCompareTokenCount>
+  <CValidatorCombine id="MurkyRogueUnstableReady">
+    <Type value="And" />
+    <CombineArray value="MurkyRogueCasterHasUnstable" />
+    <CombineArray value="MurkyRogueCasterGooFull" />
+  </CValidatorCombine>
+  <CEffectSet id="MurkyRogueUnstableSet">
+    <EffectArray value="MurkyRogueUnstableSearch" />
+    <EffectArray value="MurkyRogueUnstableDummy" />
+  </CEffectSet>
+  <CEffectSet id="MurkyRogueUnstableDummy" />
+  <CEffectEnumArea id="MurkyRogueUnstableSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueUnstableImpactSet">
+      <Radius value="6" />
+    </AreaArray>
+    <RevealerParams Duration="0.5" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="MurkyRogueUnstableImpactSet">
+    <EffectArray value="SlimeApplyDamageResponse" />
+    <EffectArray value="MurkyRogueUnstableDamageSwitch" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="MurkySlimeApplySlowBehaviorUnnamed" />
+    <EffectArray value="MurkyRogueUnstableStunApply" />
+    <EffectArray value="SlimeApplyDamageBonusBehavior" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueUnstableDamageSwitch">
+    <ValidatorArray value="TargetNotInvulnerable" />
+    <CaseArray Validator="MurkyTargetIsSlimed" Effect="MurkyRogueUnstableBonusDamage" />
+    <CaseDefault value="MurkyRogueUnstableDamage" />
+  </CEffectSwitch>
+  <!-- Modifiers add up: 1 + 2 = 300%; on Structures 1 + 2 - 2.25 = 75% (25% of 300%). -->
+  <CEffectDamage id="MurkyRogueUnstableDamage" parent="MurkySlimeDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-2.25" />
+    <MultiplicativeModifierArray index="MurkyRogueUnstable" Modifier="2" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkyRogueUnstableBonusDamage" parent="MurkySlimeBonusDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-2.25" />
+    <MultiplicativeModifierArray index="MurkyRogueUnstable" Modifier="2" />
+  </CEffectDamage>
+  <CBehaviorBuff id="MurkyRogueUnstableStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="MurkyRogueUnstableStunApply">
+    <ValidatorArray value="MurkyRogueTargetNotStructure" />
+    <ValidatorArray value="TargetNotDead" />
+    <Behavior value="MurkyRogueUnstableStun" />
+  </CEffectApplyBehavior>
+
+  <!-- Ooze Trail: at 50+ Goo, Galaxy drops a 3s trail every 0.25s. -->
+  <CEffectCreatePersistent id="MurkyRogueOozeTrailPersistent">
+    <PeriodCount value="12" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicEffectArray value="MurkyRogueOozeTrailSet" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="MurkyRogueOozeTrailSet">
+    <EffectArray value="MurkyRogueOozeTrailSearch" />
+    <EffectArray value="MurkyRogueOozeSpeedSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="MurkyRogueOozeTrailSearch">
+    <SearchFilters value="-;Player,Ally,Structure,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueSlimeOnlySet">
+      <Radius value="1.25" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <!-- Slimed + Slowed, no damage (Ooze Trail, Engulf spit). -->
+  <CEffectSet id="MurkyRogueSlimeOnlySet">
+    <EffectArray value="MurkySlimeApplySlowBehaviorUnnamed" />
+    <EffectArray value="SlimeApplyDamageBonusBehavior" />
+  </CEffectSet>
+  <CEffectEnumArea id="MurkyRogueOozeSpeedSearch">
+    <SearchFilters value="-;Ally,Neutral,Enemy,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="MurkyRogueOozeSpeedApply">
+      <Radius value="1.25" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectApplyBehavior id="MurkyRogueOozeSpeedApply">
+    <ValidatorArray value="MurkyRogueTargetIsMurky" />
+    <Behavior value="MurkyRogueOozeSpeed" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="MurkyRogueOozeSpeed">
+    <Alignment value="Positive" />
+    <InfoIcon value="Assets\Textures\storm_ui_icon_murky_slime.dds" />
+    <Duration value="0.375" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="0.25" />
+    </Modification>
+  </CBehaviorBuff>
+  <CActorModel id="MurkyRogueOozeTrailModel" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.MurkyRogueOozeTrailPersistent.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 0.450000" />
+    <Model value="MurkySlimeLaunch" />
+  </CActorModel>
+
+  <!-- Engulf: every 8s a Basic Attack on a Slimed enemy swallows it (Galaxy holds and spits it). -->
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueCasterHasEngulf">
+    <WhichUnit Value="Caster" />
+    <Behavior value="MurkyRogueEngulfCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueCasterEngulfReady">
+    <WhichUnit Value="Caster" />
+    <Behavior value="MurkyRogueEngulfCooldown" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="MurkyRogueEngulfDummy">
+    <ValidatorArray value="MurkyRogueCasterHasEngulf" />
+    <ValidatorArray value="MurkyRogueCasterEngulfReady" />
+    <ValidatorArray value="MurkyTargetIsSlimed" />
+    <ValidatorArray value="TargetNotDead" />
+  </CEffectSet>
+  <CBehaviorBuff id="MurkyRogueEngulfCooldown">
+    <Alignment value="Negative" />
+    <InfoIcon value="Assets\Textures\storm_ui_icon_Murky_OctoGrab.dds" />
+    <Duration value="8" />
+    <DisplayDuration index="Self" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueEngulfed" parent="StormStun">
+    <Duration value="2" />
+    <Period value="0.5" />
+    <PeriodCount value="4" />
+    <PeriodicEffect value="MurkyRogueEngulfDamage" />
+    <Modification>
+      <StateFlags index="SuppressCollision" value="1" />
+    </Modification>
+  </CBehaviorBuff>
+  <!-- Bosses and Structures: the damage where they stand. -->
+  <CBehaviorBuff id="MurkyRogueEngulfBurn" parent="StormDot">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_Murky_OctoGrab.dds" />
+    <Duration value="2" />
+    <Period value="0.5" />
+    <PeriodCount value="4" />
+    <PeriodicEffect value="MurkyRogueEngulfDamage" />
+  </CBehaviorBuff>
+  <CEffectDamage id="MurkyRogueEngulfDamage" parent="StormSpell">
+    <Amount value="105" />
+    <SourceButtonFace value="MurkySlime" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+  </CEffectDamage>
+  <CEffectEnumArea id="MurkyRogueEngulfSpitSearch">
+    <SearchFilters value="-;Player,Ally,Structure,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueSlimeOnlySet">
+      <Radius value="2.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+
+  <!-- ========================= PUFFER FISSION ========================= -->
+  <!-- Fission: a cast Slime splits each of Murky's Pufferfish within 3 into 2 (Hogger's Dense Blasting Powder). -->
+  <!-- Split fish are MurkyPufferfish units with MurkyRogueSplitMarker, which blocks a second split.             -->
+  <CEffectEnumArea id="MurkyRogueFissionSearch">
+    <ValidatorArray value="MurkyRoguePlayerHasPuff" />
+    <SearchFilters value="-;Ally,Neutral,Enemy,User1,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="MurkyRogueFissionHitSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CValidatorUnitType id="MurkyRogueTargetIsPufferfish">
+    <Value value="MurkyPufferfish" />
+  </CValidatorUnitType>
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueTargetIsMega">
+    <Behavior value="MurkyRogueMegaMarker" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <!-- Split fish are real MurkyPufferfish (so they look and sound like one, in every skin); -->
+  <!-- this hidden marker, applied when they spawn, is what stops them from splitting again. -->
+  <CBehaviorBuff id="MurkyRogueSplitMarker">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="MurkyRogueSplitMarkerApply">
+    <Behavior value="MurkyRogueSplitMarker" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="MurkyRogueTargetNotSplit">
+    <Behavior value="MurkyRogueSplitMarker" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="MurkyRogueFissionHitSet">
+    <ValidatorArray value="MurkyRogueTargetIsPufferfish" />
+    <ValidatorArray value="MurkyRogueTargetNotSplit" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="MurkyRogueFissionSwitch" />
+    <EffectArray value="MurkyRogueFishRemoveTimedLife" />
+    <EffectArray value="Kill" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueFissionSwitch">
+    <CaseArray Validator="MurkyRogueTargetIsMega" Effect="MurkyRogueFissionPersistent5" />
+    <CaseDefault value="MurkyRogueFissionPersistent3" />
+  </CEffectSwitch>
+  <CEffectRemoveBehavior id="MurkyRogueFishRemoveTimedLife">
+    <BehaviorLink value="MurkyPufferfishTimedLife" />
+    <Count value="1" />
+  </CEffectRemoveBehavior>
+  <!-- Normal split (the id still says 3, but since 2026-12-07 it makes 2 fish): 2 fish at +-30 degrees, -->
+  <!-- 5.25 away (negative Y = away from Murky). Bigger School (legendary, unique) adds a 3rd straight     -->
+  <!-- ahead. The last 2 offsets only matter for an old saved run that still holds 2 Bigger Schools.      -->
+  <CEffectCreatePersistent id="MurkyRogueFissionPersistent3">
+    <PeriodCount value="2" />
+    <PeriodicEffectArray value="MurkyRogueFissionCreateUnit" />
+    <PeriodicOffsetArray X="2.63" Y="-4.55" />
+    <PeriodicOffsetArray X="-2.63" Y="-4.55" />
+    <PeriodicOffsetArray Y="-5.25" />
+    <PeriodicOffsetArray X="4.55" Y="-2.63" />
+    <PeriodicOffsetArray X="-4.55" Y="-2.63" />
+    <PeriodicPeriodArray value="0" />
+  </CEffectCreatePersistent>
+  <!-- Mega Puffer: 5 fish 30 degrees apart. Bigger School adds a 6th at +90 (+-90 with 2 old stacks). -->
+  <CEffectCreatePersistent id="MurkyRogueFissionPersistent5">
+    <PeriodCount value="5" />
+    <PeriodicEffectArray value="MurkyRogueFissionCreateUnit" />
+    <PeriodicOffsetArray X="4.55" Y="-2.63" />
+    <PeriodicOffsetArray X="2.63" Y="-4.55" />
+    <PeriodicOffsetArray Y="-5.25" />
+    <PeriodicOffsetArray X="-2.63" Y="-4.55" />
+    <PeriodicOffsetArray X="-4.55" Y="-2.63" />
+    <PeriodicOffsetArray X="5.25" />
+    <PeriodicOffsetArray X="-5.25" />
+    <PeriodicPeriodArray value="0" />
+  </CEffectCreatePersistent>
+  <CEffectCreateUnit id="MurkyRogueFissionCreateUnit">
+    <WhichLocation Value="TargetPoint" />
+    <CreateFlags index="OffsetByRadius" value="0" />
+    <CreateFlags index="SetFacing" value="1" />
+    <CreateFlags index="NormalizeSpawnOffset" value="0" />
+    <SpawnEffect value="MurkyRogueFissionLaunchSet" />
+    <SpawnUnit value="MurkyPufferfish" />
+    <SpawnRange value="1" />
+  </CEffectCreateUnit>
+  <CEffectSet id="MurkyRogueFissionLaunchSet">
+    <EffectArray value="MurkyRogueSplitMarkerApply" />
+    <EffectArray value="MakePrecursor" />
+    <EffectArray value="MurkyRogueFissionLaunchMissile" />
+  </CEffectSet>
+  <CEffectLaunchMissile id="MurkyRogueFissionLaunchMissile">
+    <LaunchLocation Effect="MurkyRogueFissionHitSet" Value="TargetPoint" />
+    <ImpactEffect value="MurkyRogueFissionLandSet" />
+    <AmmoUnit value="MurkyPufferfishMissile" />
+    <Movers Link="MurkyPufferfishMissile" />
+  </CEffectLaunchMissile>
+  <!-- Fish Oil (Chance set per player by the talent) Slimes around each split fish too. -->
+  <CEffectSet id="MurkyRogueFissionLandSet">
+    <EffectArray value="MurkyPufferfishSlimeMasterySet" />
+    <EffectArray value="MinionKillerApplySummonedUnitBehavior" />
+    <EffectArray value="MurkyRogueSplitTimedLifeApply" />
+    <EffectArray value="RemovePrecursor" />
+    <EffectArray value="MurkyRogueFishLandDummy" />
+  </CEffectSet>
+  <CEffectSet id="MurkyRogueFishLandDummy" />
+  <CEffectSet id="MurkyPufferfishLMImpact">
+    <EffectArray value="MurkyRogueFishLandDummy" />
+  </CEffectSet>
+  <CBehaviorBuff id="MurkyRogueSplitTimedLife" parent="MurkyPufferfishTimedLife">
+    <Duration value="1.5" />
+    <Period value="1.625" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="MurkyRogueSplitTimedLifeApply">
+    <Behavior value="MurkyRogueSplitTimedLife" />
+  </CEffectApplyBehavior>
+  <!-- Split fish used to be a separate unit type (MurkyRoguePufferfishSplit), but in game it  -->
+  <!-- didn't look like a Pufferfish (2026-12-06). They now spawn as MurkyPufferfish with the -->
+  <!-- MurkyRogueSplitMarker; their fuse animation and sound are on the actor below.          -->
+
+  <!-- Siege fish: Puffed Up starts at 200 (Galaxy fires this while the token is below 200). -->
+  <CEffectModifyTokenCount id="MurkyRoguePuffedUpStart" parent="BaseEffectModifyTokenCount">
+    <ValidatorArray value="MurkyHasLT200PuffedUpTalentTokens" />
+    <WhichUnit Value="Caster" />
+    <EffectCategory index="Quest" value="1" />
+    <TokenId value="MurkyPuffedUpTokenCounter" />
+    <Value value="200" />
+  </CEffectModifyTokenCount>
+
+  <!-- Siege fish: explosions Disable Structures (Mei's Slushball / StormStructureDisable). -->
+  <CBehaviorBuff id="MurkyRogueFishDisable" parent="StormStructureDisable">
+    <Duration value="2" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="MurkyRogueMegaDisable" parent="StormStructureDisable">
+    <Duration value="4" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="MurkyRogueFishDisableApply">
+    <ValidatorArray value="MurkyRoguePlayerHasPuff" />
+    <ValidatorArray value="IsStructureTarget" />
+    <Behavior value="MurkyRogueFishDisable" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="MurkyRogueMegaDisableApply">
+    <ValidatorArray value="IsStructureTarget" />
+    <Behavior value="MurkyRogueMegaDisable" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="MurkyPufferfishExplosionImpactSet">
+    <EffectArray value="MurkyRogueFishDisableApply" />
+  </CEffectSet>
+
+  <!-- Pufferfish damage: quest, Blowfish, and the Murkling/Megafin copy factors. -->
+  <!-- Murkling: 1 - 0.5 = 50%; on Structures 1 - 0.5 - 0.5 (base: no Puffed Up) + 0.125 = 12.5%. -->
+  <!-- Megafin: 1 + 0.5 = 150%; on Structures 1 + 0.5 - 0.5 - 0.625 = 37.5%.                       -->
+  <CEffectDamage id="MurkyPufferfishDamage">
+    <MultiplicativeModifierArray index="MurkyRoguePuffQuest" Accumulator="MurkyRoguePuffQuestAccumulator" />
+    <MultiplicativeModifierArray index="MurkyRogueBlowfish" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueCopyFish" Validator="MurkyRogueCasterIsMurkling" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="MurkyRogueMegafinFish" Validator="MurkyRogueCasterIsMegafin" Modifier="0.5" />
+    <MultiplicativeModifierArray index="MurkyRogueCopyFishStructure" Validator="MurkyRogueMurklingOnStructure" Modifier="0.125" />
+    <MultiplicativeModifierArray index="MurkyRogueMegafinFishStructure" Validator="MurkyRogueMegafinOnStructure" Modifier="-0.625" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleaderFish" Validator="MurkyRogueCasterIsCopy" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuestFish" Validator="MurkyRogueCasterIsCopy" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Mega Puffer: the last charge before a refill (Galaxy marks the fish). -->
+  <CBehaviorBuff id="MurkyRogueMegaMarker">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CActorUnit id="MurkyPufferfish">
+    <On Terms="Behavior.MurkyRogueMegaMarker.On" Send="SetScale 2.000000 0.250000 MurkyRogueMega" />
+    <On Terms="Behavior.MurkyRogueSplitTimedLife.On" Send="AnimPlay Work Stand,Work PlayForever -1.000000 -1.000000 2.800000 AsTimeScaleAbsolute" />
+    <On Terms="Behavior.MurkyRogueSplitTimedLife.On" Send="AnimClear Spell" />
+    <On Terms="Behavior.MurkyRogueSplitTimedLife.On" Send="Create Murky_Pufferfish_Impact" />
+  </CActorUnit>
+  <!-- Explosion radius on the ground for split fish. The base warning circle is created only by -->
+  <!-- Behavior.MurkyPufferfishTimedLife; actor events don't fire for a child behavior, so split    -->
+  <!-- fish (MurkyRogueSplitTimedLife) showed no radius (reported 2026-12-07).                      -->
+  <CActorModel id="MurkyPufferfishWarningSplat">
+    <On Terms="Behavior.MurkyRogueSplitTimedLife.On" Send="Create" />
+    <On Terms="Behavior.MurkyRogueSplitTimedLife.Off" Send="AnimBracketStop BSD" />
+  </CActorModel>
+  <CEffectSet id="MurkyPufferfishExplodeSet">
+    <EffectArray index="1" value="MurkyRogueExplodeSwitch" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueExplodeSwitch">
+    <CaseArray Validator="MurkyRogueTargetIsMega" Effect="MurkyRogueMegaFishSearch" />
+    <CaseDefault value="MurkyPufferfishSearchAreaUnnamed" />
+  </CEffectSwitch>
+  <CEffectEnumArea id="MurkyRogueMegaFishSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueMegaImpactSet">
+      <Radius value="7" />
+    </AreaArray>
+    <RevealerParams Duration="0.5" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="MurkyRogueMegaImpactSet">
+    <EffectArray value="MurkyPufferfishPuffedUpModifyTokenCount" />
+    <EffectArray value="MurkyPufferfishPuffedUpModifyTokenCountHeroStructure" />
+    <EffectArray value="MurkyAFishyDealApplyMinionDebuff" />
+    <EffectArray value="MurkyRogueMegaDamage" />
+    <EffectArray value="PufferfishWrathofCodTalentApplyDoT" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="MurkyRogueMegaDisableApply" />
+  </CEffectSet>
+  <CEffectDamage id="MurkyRogueMegaDamage" parent="MurkyPufferfishDamage">
+    <MultiplicativeModifierArray index="MurkyRogueMega" Modifier="1.5" />
+  </CEffectDamage>
+
+  <!-- March of the Murlocs: each leap drops a 25% fish (radius 2.5) after 0.5s. -->
+  <CEffectSet id="MarchoftheMurlocsLeapImpactSet">
+    <EffectArray value="MurkyRogueMarchFishPersistent" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="MurkyRogueMarchFishPersistent">
+    <ValidatorArray value="MurkyRoguePlayerHasPuff" />
+    <WhichLocation Value="TargetUnit" />
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="0.5" />
+    <PeriodicEffectArray value="MurkyRogueMarchFishSearch" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="MurkyRogueMarchFishSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueMarchFishDamage">
+      <Radius value="2.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <!-- 25%: 1 - 0.75; on Structures 25% of that: 1 - 0.75 - 0.1875. -->
+  <CEffectDamage id="MurkyRogueMarchFishDamage" parent="MurkyPufferfishDamage">
+    <MultiplicativeModifierArray index="2" Validator="IsStructureTarget" Modifier="-0.1875" />
+    <MultiplicativeModifierArray index="MurkyRogueSmallFish" Modifier="-0.75" />
+  </CEffectDamage>
+
+  <!-- A Fishy Deal counts any non-Hero enemy a Pufferfish kills. -->
+  <CValidatorCombine id="MurkyRogueFishyPuffTarget">
+    <Type value="And" />
+    <CombineArray value="MurkyRoguePlayerHasPuff" />
+    <CombineArray value="MurkyRogueTargetNotHero" />
+    <CombineArray value="MurkyRogueTargetNotStructure" />
+  </CValidatorCombine>
+  <CValidatorCombine id="MurkyRogueFishyTargetOk">
+    <Type value="Or" />
+    <CombineArray value="TargetMinion" />
+    <CombineArray value="MurkyRogueFishyPuffTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="MurkyRogueFishyMonsterOk">
+    <Type value="Or" />
+    <CombineArray value="TargetIsNotAMonster" />
+    <CombineArray value="MurkyRoguePlayerHasPuff" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="MurkyAFishyDealApplyMinionDebuff">
+    <ValidatorArray index="1" value="MurkyRogueFishyTargetOk" />
+    <ValidatorArray index="2" value="MurkyRogueFishyMonsterOk" />
+  </CEffectApplyBehavior>
+
+  <!-- ======================== SPAWNING SEASON ========================= -->
+  <!-- Spawn Egg prep hook (per player PrepEffect): Galaxy turns the oldest -->
+  <!-- respawn Egg into a hatchery Egg so the base script doesn't kill it.  -->
+  <!-- Egg prep hook, set for every Murky (same reason as MurkySlime above). -->
+  <!-- The dummy does nothing unless Spawning Season's trigger is listening. -->
+  <CAbilEffectTarget id="MurkyRespawnEgg">
+    <PrepEffect value="MurkyRogueEggPrepSet" />
+  </CAbilEffectTarget>
+  <CEffectSet id="MurkyRogueEggPrepSet">
+    <EffectArray value="DismountDecloakCasterSet" />
+    <EffectArray value="MurkyRogueEggPrepDummy" />
+  </CEffectSet>
+  <CEffectSet id="MurkyRogueEggPrepDummy" />
+  <!-- Hatchery Egg: same Egg, but not a respawn point (base script only tracks MurkyRespawnEgg). -->
+  <CUnit id="MurkyRogueEgg" parent="MurkyRespawnEgg" />
+  <!-- Its actor comes from the StormMinionStandard template, like the base game's fake and      -->
+  <!-- placement Eggs. Inheriting from the MurkyRespawnEgg actor (first build) gave a placeholder -->
+  <!-- model in game: the birth event that creates the actor is tied to the parent's unit name.  -->
+  <!-- Fields copied from the base MurkyRespawnEgg actor, minus the respawn (ressing) events.     -->
+  <CActorUnit id="MurkyRogueEgg" parent="StormMinionStandard" unitName="MurkyRogueEgg">
+    <Aliases value="_Hero" />
+    <On Terms="UnitBirth" Send="Create MurkyRespawnEggBirthSound" />
+    <Model value="MurkyRespawnEgg" />
+    <BuildModel value="MurkyRespawnEgg" />
+    <PlacementModel value="MurkyRespawnEgg" />
+    <ModelFlags index="OutlineEmitter" value="1" />
+    <DeathArray index="Normal" ModelLink="MurkyRespawnEggDeath" SoundLink="Murky_RespawnEgg_Death" />
+    <DeathArray index="Timeout" AnimProps="Birth" ModelLink="MurkyRespawnEggReplacementDeath" />
+    <PlacementActorModel value="MurkyRespawnEggPlacement" />
+    <PlaceholderActorModel value="MurkyRespawnEggPlacement" />
+    <CustomUnitStatusFrame value="UnitStatus/LargeMinionUnitStatusFrameTemplate" />
+    <HeroIcon value="Assets\Textures\storm_temp_btn-techupgrade-terran-extramines.dds" />
+    <MinimapIcon value="Assets\Textures\storm_ui_minimapicon_murkyegg.dds" />
+    <MinimapIconType value="Hidden" />
+    <MinimapIconIsTeamColored value="1" />
+    <MinimapIconScale value="0.575000" />
+    <NameOffset value="10" />
+    <GroupIcon>
+      <Image value="Assets\Textures\Storm_UI_InGame_TargetInfoPanel_Unit_Murky_Egg.dds" />
+    </GroupIcon>
+  </CActorUnit>
+
+  <!-- Murkling: lane summon (Arthas's Army of the Dead ghoul setup), 60% of Murky. -->
+  <CUnit id="MurkyRogueMurkling" parent="StormSummonActive">
+    <LifeStart value="292" />
+    <LifeMax value="292" />
+    <Speed value="4.5" />
+    <Sight value="7" />
+    <AbilArray Link="stop" />
+    <AbilArray Link="attack" />
+    <AbilArray Link="move" />
+    <BehaviorArray Link="StormSummonedUnitTargetTracker" />
+    <BehaviorArray Link="StormSummonedUnitDamagedUnitTracker" />
+    <!-- Soaks XP like Murky standing there (base EarnsXP, as Abathur's Symbiote; GameLib credits the owner). Megafin inherits it. -->
+    <BehaviorArray Link="EarnsXP" />
+    <WeaponArray Link="MurkyRogueMurklingWeapon" />
+    <CardLayouts>
+      <LayoutButtons Face="Move" Type="AbilCmd" AbilCmd="move,Move" Slot="Stop" />
+      <LayoutButtons Face="Stop" Type="AbilCmd" AbilCmd="stop,Stop" Slot="Stop" />
+      <LayoutButtons Face="MoveHoldPosition" Type="AbilCmd" AbilCmd="move,HoldPos" Slot="Hold" />
+      <LayoutButtons Face="Attack" Type="AbilCmd" AbilCmd="attack,Execute" Slot="Cancel" />
+      <LayoutButtons Face="MovePatrol" Type="AbilCmd" AbilCmd="move,Patrol" Slot="Hearth" />
+    </CardLayouts>
+    <Radius value="0.5" />
+    <InnerRadius value="0.5" />
+    <AIThinkTree value="AI/SummonedMinion.aitree" />
+  </CUnit>
+  <CUnit id="MurkyRogueMegafin" parent="MurkyRogueMurkling">
+    <LifeStart value="876" />
+    <LifeMax value="876" />
+    <WeaponArray index="0" Link="MurkyRogueMegafinWeapon" />
+    <Radius value="0.9" />
+    <InnerRadius value="0.9" />
+  </CUnit>
+  <CWeaponLegacy id="MurkyRogueMurklingWeapon">
+    <Options index="Melee" value="1" />
+    <Icon value="Assets\Textures\storm_temp_btn-upgrade-zerg-meleeattacks-level0.dds" />
+    <DisplayEffect value="MurkyRogueMurklingWeaponDamage" />
+    <TargetFilters value="Visible;Player,Ally,Neutral,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AcquireFilters value="Visible;Player,Ally,Neutral,Creep,Merc,NoMinionAggro,Heroic,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <MinScanRange value="13" />
+    <Range value="1.25" />
+    <Period value="0.8" />
+    <DamagePoint value="0.25" />
+    <Backswing value="0" />
+    <Effect value="MurkyRogueMurklingWeaponSet" />
+  </CWeaponLegacy>
+  <CWeaponLegacy id="MurkyRogueMegafinWeapon" parent="MurkyRogueMurklingWeapon">
+    <DisplayEffect value="MurkyRogueMegafinWeaponDamage" />
+    <Range value="1.5" />
+    <Effect value="MurkyRogueMegafinWeaponSet" />
+  </CWeaponLegacy>
+  <CEffectSet id="MurkyRogueMurklingWeaponSet">
+    <EffectArray value="MurkyRogueMurklingWeaponDamage" />
+    <EffectArray value="MurkyTimetoKrillApplyBehaviorsSet" />
+  </CEffectSet>
+  <CEffectSet id="MurkyRogueMegafinWeaponSet">
+    <EffectArray value="MurkyRogueMegafinWeaponDamage" />
+    <EffectArray value="MurkyTimetoKrillApplyBehaviorsSet" />
+  </CEffectSet>
+  <!-- 25% of Murky's 60 (full damage to Structures; 50% before 2026-12-06); Warleader and the quest are set per player. -->
+  <CEffectDamage id="MurkyRogueMurklingWeaponDamage" parent="StormSummonedUnitWeapon">
+    <Amount value="15" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleader" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuest" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkyRogueMegafinWeaponDamage" parent="MurkyRogueMurklingWeaponDamage">
+    <Amount value="45" />
+  </CEffectDamage>
+  <CActorUnit id="MurkyRogueMurkling" parent="StormMinionStandard" unitName="MurkyRogueMurkling">
+    <Model value="HeroMurky" />
+    <On Terms="ActorCreation" Send="SetScale 0.625000" />
+    <CustomUnitStatusFrame value="UnitStatus/MinionUnitStatusFrameWithDurationBars" />
+    <UnitIcon value="Assets\Textures\UI_targetportrait_Hero_Murky.dds" />
+    <GroupIcon>
+      <Image value="Assets\Textures\storm_ui_ingame_partyframe_murky.dds" />
+    </GroupIcon>
+  </CActorUnit>
+  <!-- Megafin: its own actor from the template too (inheriting from the Murkling actor would hit -->
+  <!-- the same placeholder-model problem as the hatchery Egg).                                   -->
+  <CActorUnit id="MurkyRogueMegafin" parent="StormMinionStandard" unitName="MurkyRogueMegafin">
+    <Model value="HeroMurky" />
+    <On Terms="ActorCreation" Send="SetScale 1.200000" />
+    <CustomUnitStatusFrame value="UnitStatus/MinionUnitStatusFrameWithDurationBars" />
+    <UnitIcon value="Assets\Textures\UI_targetportrait_Hero_Murky.dds" />
+    <GroupIcon>
+      <Image value="Assets\Textures\storm_ui_ingame_partyframe_murky.dds" />
+    </GroupIcon>
+  </CActorUnit>
+  <CActorAction id="MurkyRogueMurklingAttack" parent="GenericAttackStorm" effectAttack="MurkyRogueMurklingWeaponDamage">
+    <LaunchAssets Sound="" />
+    <ImpactMap index="None" Sound="Murky_AttackImpact" />
+    <ActionFlags index="ImpactSuppressUnitSound" value="1" />
+  </CActorAction>
+  <CActorAction id="MurkyRogueMegafinAttack" parent="GenericAttackStorm" effectAttack="MurkyRogueMegafinWeaponDamage">
+    <LaunchAssets Sound="" />
+    <ImpactMap index="None" Sound="Murky_AttackImpact" />
+    <ActionFlags index="ImpactSuppressUnitSound" value="1" />
+  </CActorAction>
+
+  <!-- Murky see, Murky do: copied Slime (Galaxy fires these from each Murkling). -->
+  <!-- Murkling: 1 - 0.75 = 25%; on Structures 1 - 0.75 - 0.1875 = 6.25% (25% of 25%).   -->
+  <!-- Megafin:  1 - 0.25 = 75% in radius 6; on Structures 1 - 0.25 - 0.5625 = 18.75%.     -->
+  <!-- (Halved on 2026-12-06: they were 50% and 150%.)                                   -->
+  <CEffectEnumArea id="MurkyRogueCopySlimeSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueCopySlimeImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="MurkyRogueCopySlimeImpactSet">
+    <EffectArray value="SlimeApplyDamageResponse" />
+    <EffectArray value="MurkyRogueCopySlimeDamageSwitch" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="MurkySlimeApplySlowBehaviorUnnamed" />
+    <EffectArray value="SlimeApplyDamageBonusBehavior" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueCopySlimeDamageSwitch">
+    <ValidatorArray value="TargetNotInvulnerable" />
+    <CaseArray Validator="MurkyTargetIsSlimed" Effect="MurkyRogueCopySlimeBonusDamage" />
+    <CaseDefault value="MurkyRogueCopySlimeDamage" />
+  </CEffectSwitch>
+  <CEffectDamage id="MurkyRogueCopySlimeDamage" parent="MurkySlimeDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.1875" />
+    <MultiplicativeModifierArray index="MurkyRogueCopy" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleader" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuest" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkyRogueCopySlimeBonusDamage" parent="MurkySlimeBonusDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.1875" />
+    <MultiplicativeModifierArray index="MurkyRogueCopy" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleader" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuest" Modifier="0" />
+  </CEffectDamage>
+  <CEffectEnumArea id="MurkyRogueMegaSlimeSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRogueMegaSlimeImpactSet">
+      <Radius value="6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="MurkyRogueMegaSlimeImpactSet">
+    <EffectArray value="SlimeApplyDamageResponse" />
+    <EffectArray value="MurkyRogueMegaSlimeDamageSwitch" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="MurkySlimeApplySlowBehaviorUnnamed" />
+    <EffectArray value="SlimeApplyDamageBonusBehavior" />
+  </CEffectSet>
+  <CEffectSwitch id="MurkyRogueMegaSlimeDamageSwitch">
+    <ValidatorArray value="TargetNotInvulnerable" />
+    <CaseArray Validator="MurkyTargetIsSlimed" Effect="MurkyRogueMegaSlimeBonusDamage" />
+    <CaseDefault value="MurkyRogueMegaSlimeDamage" />
+  </CEffectSwitch>
+  <CEffectDamage id="MurkyRogueMegaSlimeDamage" parent="MurkySlimeDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.5625" />
+    <MultiplicativeModifierArray index="MurkyRogueCopy" Modifier="-0.25" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleader" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuest" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="MurkyRogueMegaSlimeBonusDamage" parent="MurkySlimeBonusDamage">
+    <MultiplicativeModifierArray index="0" Validator="IsStructureTarget" Modifier="-0.5625" />
+    <MultiplicativeModifierArray index="MurkyRogueCopy" Modifier="-0.25" />
+    <MultiplicativeModifierArray index="MurkyRogueWarleader" Modifier="0" />
+    <MultiplicativeModifierArray index="MurkyRogueSpawnQuest" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Time to Krill on any enemy; Murklings apply it too (their owner has the talent). -->
+  <CValidatorCombine id="MurkyRogueKrillTargetOk">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="MurkyRoguePlayerHasSpawn" />
+  </CValidatorCombine>
+  <CEffectSet id="MurkyTimetoKrillApplyBehaviorsSet">
+    <ValidatorArray index="1" value="MurkyRogueKrillTargetOk" />
+  </CEffectSet>
+  <CEffectLaunchMissile id="MurkyTimetoKrillLaunchMissile">
+    <ValidatorArray index="1" value="MurkyRogueKrillTargetOk" />
+  </CEffectLaunchMissile>
+
+  <!-- March of the Murlocs copies from Murklings deal 50% (150% from Megafin). -->
+  <CEffectDamage id="MurkyMarchoftheMurlocsImpactDamage">
+    <MultiplicativeModifierArray index="MurkyRogueCopyMarch" Validator="MurkyRogueCasterIsMurkling" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="MurkyRogueMegafinMarch" Validator="MurkyRogueCasterIsMegafin" Modifier="0.5" />
+  </CEffectDamage>
+
+  <!-- Stand-in (a fatal hit cancelled while a Murkling lived, then a swap) was removed on 2026-12-06. -->
+
+  <!-- Pop Goes the Murk: a dying Murkling bursts for 330 in radius 4.5 (25% to Structures). -->
+  <CEffectEnumArea id="MurkyRoguePopSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="MurkyRoguePopDamage">
+      <Radius value="4.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="MurkyRoguePopDamage" parent="StormSpell">
+    <Amount value="330" />
+    <SourceButtonFace value="MurkyPufferfish" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+  </CEffectDamage>
+</Catalog>

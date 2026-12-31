@@ -21,7 +21,7 @@ const int libAffx_maxAffixBehaviors = 1000;
 const int libAffx_maxTriggers = 10;
 const int libAffx_maxQuests = 10;
 const int libAffx_maxFilters = 100;
-const int libAffx_maxAffixes = 500;
+const int libAffx_maxAffixes = 500; // Loaded at once: generic affixes + the player's hero only (libAffx_LoadHeroAffixes), not every hero's. 600 broke launching (engine limit), 500 is tested.
 const int libAffx_maxOwnedAffixesPerPage = 90;
 const int libAffx_maxQueue = 100;
 const int libAffx_maxRequirements = 20;
@@ -729,6 +729,9 @@ int[libCore_gv_bALMaxTeams + 1][libAffx_maxHeroes + 1] libAffx_heroCounter;
 int libAffx_goldenHeroesIndex;
 string[libAffx_maxHeroes + 1] libAffx_goldenHeroes;
 
+int libAffx_heroAffixesHero; // Hero index whose hero-specific affixes are loaded (0 = none yet). See libAffx_LoadHeroAffixes.
+bool libAffx_bankAffixesRead; // libAffx_LoadBank has read the saved values of the loaded affixes.
+
 // ============================================================
 // Dialog IDs
 // ============================================================
@@ -1053,4 +1056,7 @@ void libAffx_InitFilters();
 void libAffx_InitLibraries();
 void libAffx_InitVariables();
 void libAffx_InitAffixes();
+void libAffx_LoadAffix (int i, string affixInstance); // Load one Affix instance into slot i.
+void libAffx_LoadHeroAffixes (int heroIndex); // Load the hero-specific affixes of the player's hero (once).
+void libAffx_LoadBankAffix(int i); // Read one affix's saved values from the loaded bank.
 void libAffx_InitTriggers();

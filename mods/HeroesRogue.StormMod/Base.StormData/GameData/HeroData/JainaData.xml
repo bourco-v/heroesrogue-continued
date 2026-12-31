@@ -1,0 +1,938 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
+
+  <!-- ================================================================== -->
+  <!-- Jaina Rogue archetypes: Frost Volley (Q), Frost Nova (W),            -->
+  <!-- Eternal Winter (E). New entries are prefixed JainaRogue. Every new   -->
+  <!-- effect hooked into a base set either has Chance 0 (switched on per   -->
+  <!-- player by its affix) or is gated by the archetype's carry behavior,  -->
+  <!-- so other Jainas (AI or enemy) keep the base behavior.                -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="JainaRogueFrostVolleyCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <!-- Frost Nova's carry also gives +40% maximum Health (Orphea's Abyssal Beast pattern). -->
+  <CBehaviorBuff id="JainaRogueNovaCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <VitalMaxFractionArray index="Life" value="0.4" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="JainaRogueWinterCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueCasterHasFrostVolley">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueFrostVolleyCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueCasterHasWinter">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueWinterCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <CEffectSet id="JainaRogueDummySet" />
+
+  <!-- ======================= Frost Volley (Q) ========================= -->
+  <!-- Frostbolt fires 3 bolts in a narrow fan (centre, +/- 8 degrees). Bolt A -->
+  <!-- is the base launch down the middle (keeps its actors and every talent  -->
+  <!-- change). Bolts B and C are copies with their own marker, search and    -->
+  <!-- impact set, so every bolt can hit the same target. B and C are hard-set -->
+  <!-- to Winter's Reach range and speed (the Starter always grants it) and   -->
+  <!-- Frost Shards' 3 hits per scan. The Starter also adds 2s to Frostbolt's -->
+  <!-- cooldown (catalog modification in AffixData).                          -->
+  <CEffectSet id="JainaFrostboltInitialSet">
+    <EffectArray index="0" value="JainaRogueFrostboltLaunchSwitch" />
+  </CEffectSet>
+  <CEffectSwitch id="JainaRogueFrostboltLaunchSwitch">
+    <CaseArray Validator="JainaRogueCasterHasFrostVolley" Effect="JainaRogueVolleyCastSet" />
+    <CaseDefault value="JainaFrostboltLaunchMissile" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSet id="JainaRogueVolleyCastSet">
+    <EffectArray value="JainaRogueVolleyPersistent" />
+    <EffectArray value="JainaRogueGlacialSpikeSwitch" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="JainaRogueVolleyPersistent">
+    <WhichLocation Value="CasterPoint" />
+    <PeriodCount value="3" />
+    <PeriodicEffectArray value="JainaFrostboltLaunchMissile" />
+    <PeriodicEffectArray value="JainaRogueFrostboltLaunchMissileB" />
+    <PeriodicEffectArray value="JainaRogueFrostboltLaunchMissileC" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray value="0,-10,0" />
+    <PeriodicOffsetArray value="1.4,-10,0" />
+    <PeriodicOffsetArray value="-1.4,-10,0" />
+  </CEffectCreatePersistent>
+
+  <!-- Bolt A: markers also match by link, so the bolts don't block each other. -->
+  <CEffectLaunchMissile id="JainaFrostboltLaunchMissile">
+    <Marker>
+      <MatchFlags index="Link" value="1" />
+    </Marker>
+    <ImpactEffect value="JainaRogueBoltMissSet" />
+  </CEffectLaunchMissile>
+  <CEffectLaunchMissile id="JainaRogueFrostboltLaunchMissileB" parent="JainaFrostboltLaunchMissile">
+    <Marker Link="Effect/JainaRogueFrostboltLaunchMissileB">
+      <MatchFlags index="Id" value="1" />
+      <MatchFlags index="Link" value="1" />
+    </Marker>
+    <ImpactLocation>
+      <ProjectionDistanceScale value="14.3" />
+    </ImpactLocation>
+    <Movers index="0" Link="JainaFrostboltWintersReachMissile" />
+    <SearchEffect value="JainaRogueFrostboltMissileSearchB" />
+    <ImpactEffect value="JainaRogueBoltMissSet" />
+  </CEffectLaunchMissile>
+  <CEffectEnumArea id="JainaRogueFrostboltMissileSearchB" parent="JainaFrostboltMissileSearch">
+    <AreaArray index="0" MaxCount="3" Effect="JainaRogueFrostboltImpactSetB">
+      <RectangleWidth value="1" />
+      <RectangleHeight value="1.6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueFrostboltImpactSetB">
+    <ValidatorArray value="noMarkers" />
+    <ValidatorArray value="SourceNotDead" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="JainaFrostboltDamageSwitch" />
+    <EffectArray value="JainaFrostbiteApplyChilledBehaviorSet" />
+    <EffectArray value="JainaFrostboltSuicide" />
+    <EffectArray value="JainaFrostboltReducePierceCounter" />
+    <EffectArray value="JainaRogueApplyWintersChill" />
+    <EffectArray value="JainaRogueBoltApplyHitMarker" />
+  </CEffectSet>
+  <CEffectSet id="JainaFrostboltImpactSet">
+    <EffectArray value="JainaRogueApplyWintersChill" />
+    <EffectArray value="JainaRogueBoltApplyHitMarker" />
+  </CEffectSet>
+  <CActorAction id="JainaRogueFrostboltImpactActionB" parent="RangedHeroAttack" effectAttack="JainaRogueFrostboltImpactSetB">
+    <ImpactMap index="None" Model="JainaFrostboltImpact" Sound="Jaina_Frostbolt_Volley_Impact" />
+  </CActorAction>
+  <!-- Bolt C: same as B, with its own marker, search and impact set. -->
+  <CEffectLaunchMissile id="JainaRogueFrostboltLaunchMissileC" parent="JainaRogueFrostboltLaunchMissileB">
+    <Marker Link="Effect/JainaRogueFrostboltLaunchMissileC">
+      <MatchFlags index="Id" value="1" />
+      <MatchFlags index="Link" value="1" />
+    </Marker>
+    <SearchEffect value="JainaRogueFrostboltMissileSearchC" />
+  </CEffectLaunchMissile>
+  <CEffectEnumArea id="JainaRogueFrostboltMissileSearchC" parent="JainaRogueFrostboltMissileSearchB">
+    <AreaArray index="0" MaxCount="3" Effect="JainaRogueFrostboltImpactSetC">
+      <RectangleWidth value="1" />
+      <RectangleHeight value="1.6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueFrostboltImpactSetC" parent="JainaRogueFrostboltImpactSetB" />
+  <CActorAction id="JainaRogueFrostboltImpactActionC" parent="RangedHeroAttack" effectAttack="JainaRogueFrostboltImpactSetC">
+    <ImpactMap index="None" Model="JainaFrostboltImpact" Sound="Jaina_Frostbolt_Volley_Impact" />
+  </CActorAction>
+
+  <!-- Each bolt pierces 1 more target (on top of Frost Shards' 2). -->
+  <CEffectModifyTokenCount id="JainaRogueVolleyAddPierce" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <WhichUnit Value="Source" />
+    <CollationId value="" />
+    <TokenId value="JainaFrostboltPierceCounter" />
+    <Value value="1" />
+  </CEffectModifyTokenCount>
+  <CEffectSet id="JainaFrostboltLaunchMissileSet">
+    <EffectArray value="JainaRogueVolleyAddPierce" />
+  </CEffectSet>
+
+  <!-- Ice Lance: once per cast, never once per bolt. Base Jaina already limits -->
+  <!-- it with noMarkersCaster; Frost Volley also puts a 2s lockout on Jaina   -->
+  <!-- when it triggers, so the other bolts of the same cast can't trigger it  -->
+  <!-- again. (Frostbolt's cooldown is at least 4s after Ice Lance, so the     -->
+  <!-- lockout is always gone by the next cast.)                               -->
+  <CBehaviorBuff id="JainaRogueIceLanceLockout">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="2" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueApplyIceLanceLockout">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueIceLanceLockout" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueCasterNoIceLanceLockout">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueIceLanceLockout" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="JainaFrostBoltIceLanceImpactSet">
+    <ValidatorArray value="JainaRogueCasterNoIceLanceLockout" />
+    <EffectArray value="JainaRogueApplyIceLanceLockout" />
+  </CEffectSet>
+
+  <!-- Every Chilled Hero hit counts for the quest. -->
+  <CEffectSet id="JainaFrostboltChilledImpactSet">
+    <EffectArray value="JainaRogueVolleyQuestAdd" />
+  </CEffectSet>
+
+  <!-- Frost Volley quest: +0.1% Frostbolt damage per Chilled Hero hit. -->
+  <!-- 50% retained, -50 stacks on death (HeroTriggers/Jaina).         -->
+  <CBehaviorTokenCounter id="JainaRogueFrostVolleyQuestToken" parent="StormQuestToken">
+    <Face value="JainaRogueFrostVolleyQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="JainaRogueFrostVolleyQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_jaina_frostbolt.dds" />
+  </CButton>
+  <CAccumulatorToken id="JainaRogueFrostVolleyQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="JainaRogueFrostVolleyQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CEffectModifyTokenCount id="JainaRogueVolleyQuestAdd" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <ValidatorArray value="TargetIsHero" />
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="JainaRogueFrostVolleyQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Frostbolt damage entries: quest, Sharpened Ice, Winter's Chill -->
+  <CEffectDamage id="JainaFrostboltDamage">
+    <MultiplicativeModifierArray index="JainaRogueFrostVolleyQuest" Accumulator="JainaRogueFrostVolleyQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueSharpenedIce" Modifier="0" />
+    <MultiplicativeModifierArray index="JainaRogueWintersChill" Validator="JainaRogueTargetHasWintersChill" Modifier="0.25" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaFrostboltDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueFrostVolleyQuest" Accumulator="JainaRogueFrostVolleyQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueSharpenedIce" Modifier="0" />
+    <MultiplicativeModifierArray index="JainaRogueWintersChill" Validator="JainaRogueTargetHasWintersChill" Modifier="0.25" />
+  </CEffectDamage>
+
+  <!-- Winter's Chill (Rare): +25% damage taken from Frostbolt for 4s -->
+  <CBehaviorBuff id="JainaRogueWintersChill">
+    <Alignment value="Negative" />
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="4" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueApplyWintersChill">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotDead" />
+    <Behavior value="JainaRogueWintersChill" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueTargetHasWintersChill">
+    <WhichUnit Value="Target" />
+    <Behavior value="JainaRogueWintersChill" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- Glacial Spike (Legendary): every 5th cast also fires a spike down the  -->
+  <!-- middle: 250% damage, hits up to 6 enemies, Stuns 1s.                   -->
+  <CBehaviorBuff id="JainaRogueGlacialSpikeCounter">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <MaxStackCount value="4" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueGlacialSpikeCounterGE4">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueGlacialSpikeCounter" />
+    <Compare value="GE" />
+    <Value value="4" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSwitch id="JainaRogueGlacialSpikeSwitch">
+    <Chance value="0" />
+    <CaseArray Validator="JainaRogueGlacialSpikeCounterGE4" Effect="JainaRogueGlacialSpikeFireSet" />
+    <CaseDefault value="JainaRogueGlacialSpikeAddCounter" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectApplyBehavior id="JainaRogueGlacialSpikeAddCounter">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueGlacialSpikeCounter" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="JainaRogueGlacialSpikeResetCounter">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="JainaRogueGlacialSpikeCounter" />
+    <Count value="4" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="JainaRogueGlacialSpikeFireSet">
+    <EffectArray value="JainaRogueGlacialSpikeResetCounter" />
+    <EffectArray value="JainaRogueGlacialSpikeLaunchMissile" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectLaunchMissile id="JainaRogueGlacialSpikeLaunchMissile" parent="JainaFrostboltLaunchMissile">
+    <Marker Link="Effect/JainaRogueGlacialSpikeLaunchMissile">
+      <MatchFlags index="Id" value="1" />
+      <MatchFlags index="Link" value="1" />
+    </Marker>
+    <ImpactLocation>
+      <ProjectionDistanceScale value="14.3" />
+    </ImpactLocation>
+    <Movers index="0" Link="JainaFrostboltWintersReachMissile" />
+    <AmmoUnit value="JainaRogueGlacialSpikeMissile" />
+    <LaunchEffect value="JainaRogueDummySet" />
+    <SearchEffect value="JainaRogueGlacialSpikeSearch" />
+    <ImpactEffect value="JainaRogueDummySet" />
+  </CEffectLaunchMissile>
+  <CEffectEnumArea id="JainaRogueGlacialSpikeSearch" parent="JainaFrostboltMissileSearch">
+    <AreaArray index="0" MaxCount="6" Effect="JainaRogueGlacialSpikeImpactSet">
+      <RectangleWidth value="1.4" />
+      <RectangleHeight value="1.6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueGlacialSpikeImpactSet">
+    <ValidatorArray value="noMarkers" />
+    <ValidatorArray value="SourceNotDead" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="JainaRogueGlacialSpikeChilledSwitch" />
+    <EffectArray value="JainaRogueGlacialSpikeDamage" />
+    <EffectArray value="JainaRogueGlacialSpikeApplyStun" />
+    <EffectArray value="JainaFrostbiteApplyChilledBehaviorSet" />
+    <EffectArray value="JainaRogueApplyWintersChill" />
+  </CEffectSet>
+  <CEffectSwitch id="JainaRogueGlacialSpikeChilledSwitch">
+    <CaseArray Validator="JainaTargetHasChilledDamageBonus" Effect="JainaRogueGlacialSpikeChilledSet" />
+    <CaseDefault value="JainaRogueDummySet" />
+  </CEffectSwitch>
+  <CEffectSet id="JainaRogueGlacialSpikeChilledSet">
+    <EffectArray value="JainaRogueVolleyQuestAdd" />
+  </CEffectSet>
+  <CEffectDamage id="JainaRogueGlacialSpikeDamage" parent="JainaFrostboltDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueGlacialSpike" Modifier="1.5" />
+    <MultiplicativeModifierArray index="JainaRogueFrostVolleyQuest" Accumulator="JainaRogueFrostVolleyQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueSharpenedIce" Modifier="0" />
+    <MultiplicativeModifierArray index="JainaRogueWintersChill" Validator="JainaRogueTargetHasWintersChill" Modifier="0.25" />
+    <SourceButtonFace value="JainaFrostbolt" />
+  </CEffectDamage>
+  <CBehaviorBuff id="JainaRogueGlacialSpikeStun" parent="StormStun">
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueGlacialSpikeApplyStun">
+    <ValidatorArray value="TargetNotDead" />
+    <Behavior value="JainaRogueGlacialSpikeStun" />
+  </CEffectApplyBehavior>
+  <CUnit id="JainaRogueGlacialSpikeMissile" parent="MISSILE_INVULNERABLE" />
+  <CActorMissile id="JainaRogueGlacialSpikeMissile" parent="StormMissileWithDeathEarly" unitName="JainaRogueGlacialSpikeMissile">
+    <Model value="JainaFrostboltMissile" />
+    <Scale value="2" />
+  </CActorMissile>
+
+  <!-- Shattered Focus (curse): a bolt that reaches the end of its path without -->
+  <!-- hitting anything adds 2s to Frostbolt's cooldown. Bolts that use up their -->
+  <!-- pierce die early and never get here.                                      -->
+  <CBehaviorBuff id="JainaRogueBoltHitMarker">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="3" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueBoltApplyHitMarker">
+    <Chance value="0" />
+    <WhichUnit Value="Source" />
+    <Behavior value="JainaRogueBoltHitMarker" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueBoltMissed">
+    <WhichUnit Value="Source" />
+    <Behavior value="JainaRogueBoltHitMarker" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectModifyUnit id="JainaRogueBoltMissSet">
+    <Chance value="0" />
+    <ValidatorArray value="JainaRogueCasterHasFrostVolley" />
+    <ValidatorArray value="JainaRogueBoltMissed" />
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="JainaFrostbolt,Execute" CooldownOperation="Add" CooldownTimeUse="2" />
+  </CEffectModifyUnit>
+
+  <!-- ========================= Frost Nova (W) ========================= -->
+  <!-- Cone of Cold also fires to both sides and behind (4 cones, 90 degrees  -->
+  <!-- apart). Each extra cone runs the base talent searches and the base     -->
+  <!-- cone search, so every Cone of Cold talent and upgrade applies to it.   -->
+  <!-- The base Wintermute copy only runs once per cast (it lives in the base -->
+  <!-- search set, which the extra cones don't use).                          -->
+  <!-- The cones come from a persistent at Jaina whose frame points at the    -->
+  <!-- cast target (-Y = forward), so the offsets give right, left and back.  -->
+  <CEffectCreatePersistent id="JainaRogueNovaPersistent">
+    <Chance value="0" />
+    <WhichLocation Value="CasterPoint" />
+    <OffsetVectorStartLocation Value="CasterPoint" />
+    <OffsetVectorEndLocation Value="TargetPoint" />
+    <PeriodCount value="3" />
+    <PeriodicEffectArray value="JainaRogueNovaConeSet" />
+    <PeriodicEffectArray value="JainaRogueNovaConeSet" />
+    <PeriodicEffectArray value="JainaRogueNovaConeSet" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray value="5,0,0" />
+    <PeriodicOffsetArray value="-5,0,0" />
+    <PeriodicOffsetArray value="0,5,0" />
+  </CEffectCreatePersistent>
+  <!-- Frozen Star (Epic): 4 more cones on the diagonals. With 45-degree    -->
+  <!-- cones, the 8 together cover the full circle.                          -->
+  <CEffectCreatePersistent id="JainaRogueNovaDiagonalPersistent" parent="JainaRogueNovaPersistent">
+    <PeriodCount value="4" />
+    <PeriodicEffectArray index="3" value="JainaRogueNovaConeSet" />
+    <PeriodicPeriodArray index="3" value="0" />
+    <PeriodicOffsetArray index="0" value="3.54,-3.54,0" />
+    <PeriodicOffsetArray index="1" value="-3.54,-3.54,0" />
+    <PeriodicOffsetArray index="2" value="3.54,3.54,0" />
+    <PeriodicOffsetArray index="3" value="-3.54,3.54,0" />
+  </CEffectCreatePersistent>
+  <!-- One extra cone, aimed from Jaina at this effect's target point. -->
+  <CEffectSet id="JainaRogueNovaConeSet">
+    <EffectArray value="JainaRogueNovaConeVisual" />
+    <EffectArray value="JainaConeOfColdArcaneIntellectSearch" />
+    <EffectArray value="JainaConeOfColdIceFloesTalentSearch" />
+    <EffectArray value="JainaConeOfColdSearch" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="JainaRogueNovaConeVisual" />
+  <CActorModel id="JainaRogueNovaConeModel" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.JainaRogueNovaConeVisual.Start; At Caster; ValidatePlayer JainaNoConeOfColdIceFloes" Send="Create" />
+    <HostSiteOps Ops="SOpAttachCenterStationary SOpForwardTargetPoint SOp2DRotation JainaConeOfColdOffset" />
+    <Model value="JainaConeOfColdModel" />
+  </CActorModel>
+  <CActorModel id="JainaRogueNovaConeIceFloesModel" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.JainaRogueNovaConeVisual.Start; At Caster; ValidatePlayer JainaHasConeOfColdIceFloes" Send="Create" />
+    <HostSiteOps Ops="SOpAttachCenterStationary SOpForwardTargetPoint SOp2DRotation JainaConeOfColdOffset" />
+    <Model value="JainaConeOfColdIceFloesModel" />
+  </CActorModel>
+
+  <!-- The last entry is Eternal Elemental's Heroic mimic (below). -->
+  <CEffectSet id="JainaConeOfColdSearchSet">
+    <EffectArray value="JainaRogueNovaPersistent" />
+    <EffectArray value="JainaRogueNovaDiagonalPersistent" />
+    <EffectArray value="JainaRogueEternalEnumCone" />
+  </CEffectSet>
+  <CEffectSet id="JainaConeOfColdPrepSet">
+    <EffectArray value="JainaRogueEternalEnumConePrep" />
+  </CEffectSet>
+
+  <!-- Every Cone of Cold hit on a Chilled enemy (checked before this cone's -->
+  <!-- own Chill lands): a 10% max Health shield stack for Jaina, and a quest -->
+  <!-- stack if the enemy is a Hero or a structure.                           -->
+  <CEffectSet id="JainaRogueNovaImpactSet">
+    <Chance value="0" />
+    <ValidatorArray value="JainaTargetHasChilledDamageBonus" />
+    <EffectArray value="JainaRogueNovaApplyShield" />
+    <EffectArray value="JainaRogueNovaQuestAdd" />
+  </CEffectSet>
+  <CEffectSet id="JainaConeOfColdImpactSet">
+    <EffectArray index="0" value="JainaRogueNovaImpactSet" />
+    <EffectArray index="1" value="JainaConeOfColdDamageSwitch" />
+    <EffectArray index="2" value="JainaConeOfColdNumbingBlastApplyRoot" />
+    <EffectArray index="3" value="JainaFrostbiteApplyChilledBehaviorSet" />
+    <EffectArray index="4" value="JainaConeofColdNorthernExposureApplyVulnerable" />
+    <EffectArray index="5" value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+
+  <!-- Shield: each stack is its own 10% max Health shield (4s), up to 3     -->
+  <!-- stacks = 30% (Lt. Morales' Blast Shield pattern). StormShield refreshes -->
+  <!-- every stack's duration when a new one lands. Ice Barrier (Uncommon)    -->
+  <!-- adds stacks; Shattering Barrier (Rare) switches on the FinalEffect.    -->
+  <CBehaviorBuff id="JainaRogueNovaShield" parent="StormShield">
+    <Duration value="4" />
+    <MaxStackCount value="3" />
+    <MaxStackCountPerCaster value="3" />
+    <FinalEffect value="JainaRogueNovaShatterSearch" />
+    <DamageResponse>
+      <ModifyLimitVitalMaxFractionArray index="Life" value="0.1" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueNovaApplyShield">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueNovaShield" />
+  </CEffectApplyBehavior>
+
+  <!-- Frost Nova quest: +0.5% Cone of Cold damage per Chilled Hero or -->
+  <!-- structure hit. 50% retained.                                    -->
+  <CBehaviorTokenCounter id="JainaRogueNovaQuestToken" parent="StormQuestToken">
+    <Face value="JainaRogueNovaQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="JainaRogueNovaQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_jaina_coneofcold.dds" />
+  </CButton>
+  <CAccumulatorToken id="JainaRogueNovaQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="JainaRogueNovaQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.005" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CValidatorCombine id="JainaRogueTargetIsHeroOrStructure">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+  <CEffectModifyTokenCount id="JainaRogueNovaQuestAdd" parent="BaseEffectModifyTokenCount">
+    <ValidatorArray value="JainaRogueTargetIsHeroOrStructure" />
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="JainaRogueNovaQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Cone of Cold damage entries: quest and Bitter Cold. The Heroic Water  -->
+  <!-- Elemental's cones only get Bitter Cold (the quest stacks are on Jaina). -->
+  <CEffectDamage id="JainaConeOfColdDamage">
+    <MultiplicativeModifierArray index="JainaRogueNovaQuest" Accumulator="JainaRogueNovaQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitterCold" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaConeOfColdDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueNovaQuest" Accumulator="JainaRogueNovaQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitterCold" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaWaterElementalConeOfColdDamage">
+    <MultiplicativeModifierArray index="JainaRogueBitterCold" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaWaterElementalConeOfColdDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueBitterCold" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Shattering Barrier (Rare): each shield stack bursts when it breaks or -->
+  <!-- expires: 50% of Cone of Cold to enemies within 3, and Chills them.    -->
+  <!-- (Caster = Jaina in the behavior's FinalEffect.)                       -->
+  <CEffectEnumArea id="JainaRogueNovaShatterSearch">
+    <Chance value="0" />
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Effect="JainaRogueNovaShatterImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueNovaShatterImpactSet">
+    <EffectArray value="JainaRogueNovaShatterDamage" />
+    <EffectArray value="JainaFrostbiteApplyChilledBehaviorSet" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <!-- Chill bonus only if the target was already Chilled -->
+  <CEffectDamage id="JainaRogueNovaShatterDamage" parent="JainaConeOfColdDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueNovaShatter" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="JainaRogueNovaQuest" Accumulator="JainaRogueNovaQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitterCold" Modifier="0" />
+    <SourceButtonFace value="JainaConeOfCold" />
+  </CEffectDamage>
+  <CActorModel id="JainaBlizzardVisualEffect">
+    <On Terms="Effect.JainaRogueNovaShatterSearch.Start" Send="Create" />
+    <On Terms="Effect.JainaRogueHailstoneSearch.Start" Send="Create" />
+  </CActorModel>
+
+  <!-- Eternal Elemental (Legendary): grants the Summon Water Elemental Heroic -->
+  <!-- (Ring of Frost is disabled and level 10 shows DoNothing10, like Orphea's -->
+  <!-- Endless Feast). The Heroic elemental stops decaying (it lives until it's -->
+  <!-- killed) and, without Wintermute, still casts Cone of Cold with Jaina.    -->
+  <CHero id="Jaina">
+    <TalentTreeArray index="21" Talent="DoNothing10" Tier="4" Column="3" />
+  </CHero>
+  <CBehaviorBuff id="JainaRogueEternalElemental">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <Modification>
+      <VitalRegenMultiplier index="Life" value="-1" />
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueEternalElementalApply">
+    <Chance value="0" />
+    <Behavior value="JainaRogueEternalElemental" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="JainaSummonWaterElementalSpawnSet">
+    <EffectArray value="JainaRogueEternalElementalApply" />
+  </CEffectSet>
+  <CValidatorPlayerTalent id="JainaRogueNoWintermute">
+    <WhichPlayer Value="Caster" />
+    <Find value="0" />
+    <Value value="JainaSummonWaterElementalWintermute" />
+  </CValidatorPlayerTalent>
+  <CEffectEnumTrackedUnits id="JainaRogueEternalEnumCone">
+    <Chance value="0" />
+    <ValidatorArray value="JainaRogueNoWintermute" />
+    <ValidatorArray value="JainaHasWaterElementalTrackedNotCCd" />
+    <BehaviorLink value="JainaWaterElementalUnitTracker" />
+    <Effect value="JainaConeOfColdWintermuteEnumerateTrackedUnitsSet" />
+  </CEffectEnumTrackedUnits>
+  <CEffectEnumTrackedUnits id="JainaRogueEternalEnumConePrep">
+    <Chance value="0" />
+    <ValidatorArray value="JainaRogueNoWintermute" />
+    <ValidatorArray value="JainaHasWaterElementalTrackedNotCCd" />
+    <BehaviorLink value="JainaWaterElementalUnitTracker" />
+    <Effect value="JainaWaterElementalEnumWaterElementalConeOfColdPrepSet" />
+  </CEffectEnumTrackedUnits>
+
+  <!-- ======================= Eternal Winter (E) ======================= -->
+  <!-- 5 waves (waves 4-5 reuse wave 3's set, so they get Snowstorm's +100%). -->
+  <!-- Base Jaina keeps PeriodCount 3; the Starter adds 2 for its player.     -->
+  <CEffectCreatePersistent id="JainaBlizzardBasePersistent">
+    <PeriodicEffectArray index="3" value="JainaBlizzardSet3" />
+    <PeriodicEffectArray index="4" value="JainaBlizzardSet3" />
+    <PeriodicPeriodArray index="4" value="1.25" />
+  </CEffectCreatePersistent>
+
+  <!-- Every wave: center search (+50%, Roots, disables structures), Ice Storm, -->
+  <!-- then the main search. The main search is swapped for a radius 3.875    -->
+  <!-- copy (2.5 + Storm Front 0.75 + Starter 0.625, i.e. +25% of the base    -->
+  <!-- size on top of the talent), so the base search stays untouched.        -->
+  <CEffectSet id="JainaBlizzardDelayPersistentSet">
+    <EffectArray index="2" value="JainaRogueBlizzardPreWaveSet" />
+    <EffectArray index="3" value="JainaRogueBlizzardSearchSwitch" />
+  </CEffectSet>
+  <CEffectSet id="JainaBlizzardDelayPersistentSet2">
+    <EffectArray index="2" value="JainaRogueBlizzardPreWaveSet" />
+    <EffectArray index="3" value="JainaRogueBlizzardSearchSwitch" />
+  </CEffectSet>
+  <CEffectSet id="JainaBlizzardDelayPersistentSet3">
+    <EffectArray index="2" value="JainaRogueBlizzardPreWaveSet" />
+    <EffectArray index="3" value="JainaRogueBlizzardSearchSwitch" />
+  </CEffectSet>
+  <CEffectSwitch id="JainaRogueBlizzardSearchSwitch">
+    <CaseArray Validator="JainaRogueCasterHasWinter" Effect="JainaRogueBlizzardSearch" />
+    <CaseDefault value="JainaBlizzardSearch" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectEnumArea id="JainaRogueBlizzardSearch" parent="JainaBlizzardSearch">
+    <AreaArray index="0" Effect="JainaBlizzardImpactSet">
+      <Radius value="3.875" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueBlizzardPreWaveSet">
+    <ValidatorArray value="JainaRogueCasterHasWinter" />
+    <EffectArray value="JainaRogueBlizzardCenterSearch" />
+    <EffectArray value="JainaRogueIceStormSearch" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorSound id="JainaBlizzardImpactSound">
+    <On Terms="Effect.JainaRogueBlizzardSearch.Start" Send="Create" />
+  </CActorSound>
+
+  <!-- Center zone: an extra hit for 50% of the wave on enemies within 1.75.  -->
+  <!-- Every center hit also Roots for 0.5s and disables structures for 3s, -->
+  <!-- and adds 1 quest stack.                                              -->
+  <CEffectEnumArea id="JainaRogueBlizzardCenterSearch">
+    <SearchFilters value="-;Self,Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="JainaRogueBlizzardCenterImpactSet">
+      <Radius value="1.75" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueBlizzardCenterImpactSet">
+    <EffectArray value="JainaRogueBlizzardCenterDamageSwitch" />
+    <EffectArray value="JainaRogueBlizzardApplyRoot" />
+    <EffectArray value="JainaRogueBlizzardApplyStructureDisable" />
+    <EffectArray value="JainaRogueWinterQuestAdd" />
+  </CEffectSet>
+  <CEffectSwitch id="JainaRogueBlizzardCenterDamageSwitch">
+    <CaseArray Validator="JainaTargetHasChilledDamageBonus" Effect="JainaRogueBlizzardCenterDamageChilled" />
+    <CaseDefault value="JainaRogueBlizzardCenterDamage" />
+  </CEffectSwitch>
+  <CEffectDamage id="JainaRogueBlizzardCenterDamage" parent="JainaBlizzardDamage">
+    <MultiplicativeModifierArray index="JainaRogueBlizzardCenter" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="JainaRogueWinterQuest" Accumulator="JainaRogueWinterQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitingFrost" Modifier="0" />
+    <SourceButtonFace value="JainaBlizzard" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaRogueBlizzardCenterDamageChilled" parent="JainaBlizzardDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueBlizzardCenter" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="JainaRogueWinterQuest" Accumulator="JainaRogueWinterQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitingFrost" Modifier="0" />
+    <SourceButtonFace value="JainaBlizzard" />
+  </CEffectDamage>
+
+  <!-- Center visual: a smaller copy of the Blizzard ground splat -->
+  <CEffectCreatePersistent id="JainaRogueBlizzardCenterPersistent">
+    <ValidatorArray value="JainaRogueCasterHasWinter" />
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="JainaRogueDummySet" />
+    <PeriodicPeriodArray value="5.75" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="JainaRogueTempestCenterPersistent" parent="JainaRogueBlizzardCenterPersistent">
+    <PeriodicPeriodArray index="0" value="9.5" />
+  </CEffectCreatePersistent>
+  <CActorModel id="JainaRogueBlizzardCenterSplat" parent="StormModelAnimationStyleContinuous">
+    <On Terms="Effect.JainaRogueBlizzardCenterPersistent.Start" Send="Create" />
+    <On Terms="Effect.JainaRogueBlizzardCenterPersistent.Stop" Send="AnimBracketStop BSD 0 1.000000 AsTimeScale" />
+    <On Terms="Effect.JainaRogueTempestCenterPersistent.Start" Send="Create" />
+    <On Terms="Effect.JainaRogueTempestCenterPersistent.Stop" Send="AnimBracketStop BSD 0 1.000000 AsTimeScale" />
+    <Model value="JainaBlizzardZoneSplat" />
+    <Scale value="0.7" />
+  </CActorModel>
+
+  <!-- Wave visuals: a ring of wave models sized for radius 3.875 -->
+  <CEffectSwitch id="JainaBlizzardIceRingPersistentSwitch">
+    <CaseArray index="0" Validator="JainaRogueCasterHasWinter" Effect="JainaRogueBlizzardIceRingPersistent" />
+    <CaseArray index="1" Validator="JainaHasBlizzardStormFront" Effect="JainaBlizzardIceRingPersistentStormFront" />
+  </CEffectSwitch>
+  <CEffectCreatePersistent id="JainaRogueBlizzardIceRingPersistent">
+    <Flags index="RandomOffset" value="1" />
+    <InitialDelay value="0.1625" />
+    <PeriodCount value="16" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardDummySearch" />
+    <PeriodicEffectArray value="JainaBlizzardBiggerDummySearch" />
+    <PeriodicOffsetArray X="3.1" />
+    <PeriodicOffsetArray X="2.508" Y="1.822" />
+    <PeriodicOffsetArray X="0.958" Y="2.948" />
+    <PeriodicOffsetArray X="-0.958" Y="2.948" />
+    <PeriodicOffsetArray X="-2.508" Y="1.822" />
+    <PeriodicOffsetArray X="-3.1" />
+    <PeriodicOffsetArray X="-2.508" Y="-1.822" />
+    <PeriodicOffsetArray X="-0.958" Y="-2.948" />
+    <PeriodicOffsetArray X="0.958" Y="-2.948" />
+    <PeriodicOffsetArray X="2.508" Y="-1.822" />
+    <PeriodicOffsetArray X="1.556" Y="0.505" />
+    <PeriodicOffsetArray Y="1.636" />
+    <PeriodicOffsetArray X="-1.556" Y="0.505" />
+    <PeriodicOffsetArray X="-0.962" Y="-1.324" />
+    <PeriodicOffsetArray X="0.962" Y="-1.324" />
+    <PeriodicOffsetArray />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0.0625" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0.0625" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0.0625" />
+    <OffsetRandMode value="Shuffle" />
+  </CEffectCreatePersistent>
+
+  <!-- Root (center hits only) -->
+  <CBehaviorBuff id="JainaRogueBlizzardRoot" parent="StormRoot">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueBlizzardApplyRoot" parent="StormRootApply">
+    <ValidatorArray value="NotStructure" />
+    <Behavior value="JainaRogueBlizzardRoot" />
+  </CEffectApplyBehavior>
+  <CActorModel id="JainaRogueBlizzardRootModel" parent="StormModelRoot" behavior="JainaRogueBlizzardRoot" effect="JainaRogueBlizzardApplyRoot">
+    <HostSiteOps Ops="SOpAttachOriginSoft SOpRotationRandomDisc" HoldRotation="1" />
+    <AutoScaleFactor value="1.000000" />
+    <Model value="NumbingBlastRoot" />
+  </CActorModel>
+
+  <!-- Structures hit by the center are disabled for 3s (Mei's Slushball) -->
+  <CBehaviorBuff id="JainaRogueBlizzardStructureDisable" parent="StormStructureDisable">
+    <Duration value="3" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueBlizzardApplyStructureDisable">
+    <ValidatorArray value="IsStructureTarget" />
+    <ValidatorArray value="NotCore" />
+    <ValidatorArray value="TargetNotNoMinionAggroOrIsAndCanBeDisabled" />
+    <Behavior value="JainaRogueBlizzardStructureDisable" />
+  </CEffectApplyBehavior>
+  <CActorModelMaterial id="JainaRogueBlizzardStructureGlaze" parent="ModelAnimationStyleContinuous">
+    <On Terms="Behavior.JainaRogueBlizzardStructureDisable.On" Send="Create" />
+    <On Terms="Behavior.JainaRogueBlizzardStructureDisable.Off" Send="Destroy" />
+    <On Terms="ActorCreation" Send="ModelMaterialApplyTo ::Main" />
+    <ModelFlags index="AutomateGlobalLoops" value="1" />
+    <Model value="GlazeSnowWorldSpace" />
+  </CActorModelMaterial>
+
+  <!-- Basic Attacks against Chilled enemies restore 10 Mana; Hailstones (Rare) -->
+  <CEffectModifyUnit id="JainaRogueWinterAttackMana">
+    <Chance value="0" />
+    <ValidatorArray value="JainaTargetHasChilledDamageBonus" />
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="10" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectEnumArea id="JainaRogueHailstoneSearch">
+    <Chance value="0" />
+    <ValidatorArray value="JainaTargetHasChilledDamageBonus" />
+    <ImpactLocation Value="TargetUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="JainaRogueHailstoneImpactSet">
+      <Radius value="1.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="JainaRogueHailstoneImpactSet">
+    <EffectArray value="JainaRogueHailstoneDamage" />
+    <EffectArray value="JainaFrostbiteApplyChilledBehaviorSet" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <!-- 40% of a wave; Snowstorm's per-wave bonus doesn't apply to Hailstones -->
+  <CEffectDamage id="JainaRogueHailstoneDamage" parent="JainaBlizzardDamageChilled">
+    <MultiplicativeModifierArray index="Snowstorm1Token" Modifier="0" />
+    <MultiplicativeModifierArray index="Snowstorm2Tokens" Modifier="0" />
+    <MultiplicativeModifierArray index="JainaRogueHailstone" Modifier="-0.6" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="JainaRogueWinterQuest" Accumulator="JainaRogueWinterQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitingFrost" Modifier="0" />
+    <SourceButtonFace value="JainaBlizzard" />
+  </CEffectDamage>
+  <CEffectSet id="JainaWeaponPostImpactSet">
+    <EffectArray value="JainaRogueWinterAttackMana" />
+    <EffectArray value="JainaRogueHailstoneSearch" />
+  </CEffectSet>
+
+  <!-- Eternal Winter quest: +0.1% Blizzard damage per enemy hit by the center -->
+  <!-- (every center hit counts, on every wave).                             -->
+  <CBehaviorTokenCounter id="JainaRogueWinterQuestToken" parent="StormQuestToken">
+    <Face value="JainaRogueWinterQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="JainaRogueWinterQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_jaina_blizzard.dds" />
+  </CButton>
+  <CAccumulatorToken id="JainaRogueWinterQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="JainaRogueWinterQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="10000" />
+  </CAccumulatorToken>
+  <CEffectModifyTokenCount id="JainaRogueWinterQuestAdd" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="JainaRogueWinterQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Blizzard damage entries: quest, Biting Frost -->
+  <CEffectDamage id="JainaBlizzardDamage">
+    <MultiplicativeModifierArray index="JainaRogueWinterQuest" Accumulator="JainaRogueWinterQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitingFrost" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="JainaBlizzardDamageChilled">
+    <MultiplicativeModifierArray index="JainaRogueWinterQuest" Accumulator="JainaRogueWinterQuestAccumulator" />
+    <MultiplicativeModifierArray index="JainaRogueBitingFrost" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Ice Storm (Epic): -0.25s Blizzard cooldown per enemy hit, max 1s per wave -->
+  <CEffectEnumArea id="JainaRogueIceStormSearch">
+    <Chance value="0" />
+    <SearchFilters value="-;Self,Player,Ally,Neutral,ImmuneToAOE,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="4" Effect="JainaRogueIceStormModifyCooldown">
+      <Radius value="3.875" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectModifyUnit id="JainaRogueIceStormModifyCooldown">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="JainaBlizzard,Execute" CooldownOperation="Add" CooldownTimeUse="-0.25" />
+  </CEffectModifyUnit>
+
+  <!-- Cast: normal storm, or every 3rd cast a Frozen Tempest (Legendary) -->
+  <CEffectSet id="JainaBlizzardBasePersistentSet">
+    <EffectArray index="0" value="JainaRogueBlizzardCastSwitch" />
+  </CEffectSet>
+  <CEffectSwitch id="JainaRogueBlizzardCastSwitch">
+    <CaseArray Validator="JainaRogueTempestReady" Effect="JainaRogueTempestCastSet" />
+    <CaseDefault value="JainaRogueBlizzardNormalCastSet" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSet id="JainaRogueBlizzardNormalCastSet">
+    <EffectArray value="JainaBlizzardBasePersistent" />
+    <EffectArray value="JainaRogueBlizzardCenterPersistent" />
+    <EffectArray value="JainaRogueTempestAddCounter" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+
+  <!-- Frozen Tempest (Legendary): every 3rd Blizzard has 3 more waves (8) and -->
+  <!-- its last wave Stuns every enemy inside for 1s.                          -->
+  <CBehaviorBuff id="JainaRogueTempestCounter">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <MaxStackCount value="2" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="JainaRogueTempestReady">
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueTempestCounter" />
+    <Compare value="GE" />
+    <Value value="2" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="JainaRogueTempestAddCounter">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="JainaRogueTempestCounter" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="JainaRogueTempestResetCounter">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="JainaRogueTempestCounter" />
+    <Count value="2" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="JainaRogueTempestCastSet">
+    <EffectArray value="JainaRogueTempestResetCounter" />
+    <EffectArray value="JainaRogueFrozenTempestPersistent" />
+    <EffectArray value="JainaRogueTempestCenterPersistent" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="JainaRogueFrozenTempestPersistent" parent="JainaBlizzardBasePersistent">
+    <PeriodCount value="8" />
+    <PeriodicEffectArray index="5" value="JainaBlizzardSet3" />
+    <PeriodicEffectArray index="6" value="JainaBlizzardSet3" />
+    <PeriodicEffectArray index="7" value="JainaRogueTempestFinalWaveSet" />
+    <PeriodicPeriodArray index="5" value="1.25" />
+    <PeriodicPeriodArray index="6" value="1.25" />
+    <PeriodicPeriodArray index="7" value="1.25" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="JainaRogueTempestFinalWaveSet">
+    <EffectArray value="JainaBlizzardIceRingPersistentSwitch" />
+    <EffectArray value="JainaBlizzardDamageDelayPersistent3" />
+    <EffectArray value="JainaRogueTempestStunDelay" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="JainaRogueTempestStunDelay">
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="JainaRogueTempestStunSearch" />
+    <PeriodicPeriodArray value="0.5" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="JainaRogueTempestStunSearch">
+    <SearchFilters value="-;Self,Player,Ally,Neutral,ImmuneToAOE,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="JainaRogueTempestApplyStun">
+      <Radius value="3.875" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CBehaviorBuff id="JainaRogueTempestStun" parent="StormStun">
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="JainaRogueTempestApplyStun">
+    <ValidatorArray value="TargetNotDead" />
+    <Behavior value="JainaRogueTempestStun" />
+  </CEffectApplyBehavior>
+  <CActorModel id="JainaBlizzardZoneSplat">
+    <On Terms="Effect.JainaRogueFrozenTempestPersistent.Start" Send="Create" />
+    <On Terms="Effect.JainaRogueFrozenTempestPersistent.Stop" Send="AnimBracketStop BSD 0 1.000000 AsTimeScale" />
+  </CActorModel>
+  <CActorSound id="JainaBlizzardLoopSound">
+    <On Terms="Effect.JainaRogueFrozenTempestPersistent.Start" Send="Create" />
+    <On Terms="Effect.JainaRogueFrozenTempestPersistent.Stop" Send="Destroy" />
+  </CActorSound>
+  <CActorSound id="JainaBlizzardLaunchSound">
+    <On Terms="Effect.JainaRogueFrozenTempestPersistent.Start" Send="Create" />
+  </CActorSound>
+
+</Catalog>

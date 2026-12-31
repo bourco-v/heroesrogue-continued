@@ -1,0 +1,907 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
+
+  <!-- ================================================================== -->
+  <!-- Kael'thas Rogue archetypes: Verdant Magister (D), Sun King's Wrath   -->
+  <!-- (Q), Wildfire (W). New entries are prefixed KaelthasRogue. Every new -->
+  <!-- effect hooked into a base set has Chance 0 and is switched on per    -->
+  <!-- player by its affix (CatalogModification "Set ...,Chance 1").        -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="KaelthasRogueWildfireCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterHasWildfire">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueWildfireCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterNoWildfire">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueWildfireCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <!-- Kael'thas with Wildfire, or one of his Phoenixes (From the Ashes) -->
+  <CValidatorCombine id="KaelthasRogueWildfireCaster">
+    <Type value="Or" />
+    <CombineArray value="KaelthasRogueCasterHasWildfire" />
+    <CombineArray value="CasterIsKaelthasPhoenix" />
+  </CValidatorCombine>
+
+  <!-- ===================== Verdant Magister (D) ======================= -->
+  <!-- The Starter grants Twin Spheres, which already gives every Level 7     -->
+  <!-- talent, so the Level 7 tier shows a "do nothing" choice instead.       -->
+  <CHero id="Kaelthas">
+    <TalentTreeArray index="21" Talent="DoNothing7" Tier="3" Column="4" />
+  </CHero>
+
+  <!-- Empowered Flamestrike: radius 3 -> 4 (+100% instead of +50%). The search -->
+  <!-- radii are set per player by the Starter's CatalogModification. Visuals  -->
+  <!-- can't be resized that way, so the Starter also grants a hidden marker   -->
+  <!-- talent and the warning/impact actors scale themselves when it's owned   -->
+  <!-- (same pattern as OrpheaChompGuideModel and the base game's Falstad).    -->
+  <CTalent id="KaelthasRogueVerdantMagisterMarker">
+    <Face value="KaelthasVerdantSpheres" />
+  </CTalent>
+  <CValidatorPlayerTalent id="KaelthasRogueHasVerdantMagisterMarker">
+    <Find value="1" />
+    <Value value="KaelthasRogueVerdantMagisterMarker" />
+  </CValidatorPlayerTalent>
+  <CActorModel id="KaelthasFlamestrikeVerdantSpheresWarning">
+    <On Terms="ActorCreation; ValidatePlayer KaelthasRogueHasVerdantMagisterMarker" Send="SetScale 1.333333" />
+  </CActorModel>
+  <CActorModel id="KaelthasFlamestrikeVerdantSpheresGroundImpact">
+    <On Terms="ActorCreation; ValidatePlayer KaelthasRogueHasVerdantMagisterMarker" Send="SetScale 1.333333" />
+  </CActorModel>
+  <!-- Radius-4 doodad push on top of the base radius-3 one (cosmetic) -->
+  <CActorForceCylinder id="KaelthasRogueVerdantMagisterFlamestrikeCylinder">
+    <HostSiteOps Ops="SOpTargetPoint" />
+    <HostEndSiteOps Ops="SOpTargetPoint SOpHigherBy3" />
+    <Magnitude value="55.000000" />
+    <Radius value="4.000000" />
+    <On Terms="Effect.KaelthasFlamestrikeVerdantSpheresSearchArea.Start; ValidatePlayer KaelthasRogueHasVerdantMagisterMarker" Send="Create" />
+    <Duration value="0.150000" />
+  </CActorForceCylinder>
+
+  <!-- Empowered Living Bomb: also explodes once right after it's applied.    -->
+  <!-- Delay is past the 0.125s bomb-apply persistent, so the bomb is already -->
+  <!-- on the target (Master of Flames can't chain-bomb the main target).     -->
+  <CEffectCreatePersistent id="KaelthasRogueEmpoweredBombBurst">
+    <Chance value="0" />
+    <WhichLocation Value="TargetUnit" />
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="KaelthasLivingBombExplosionSearchAreaTarget" />
+    <PeriodicPeriodArray value="0.1875" />
+  </CEffectCreatePersistent>
+
+  <!-- Empowered Gravity Lapse: a normal Flamestrike under each stunned Hero -->
+  <CEffectSet id="KaelthasRogueEmpoweredGravityLapseFlamestrike">
+    <Chance value="0" />
+    <ValidatorArray value="GravityLapseHasVerdantSphereDummyBehavior" />
+    <ValidatorArray value="TargetIsHero" />
+    <EffectArray value="KaelthasFlamestrikeCreatePersistent" />
+  </CEffectSet>
+
+  <CEffectSet id="KaelthasGravityLapseImpactSet">
+    <EffectArray value="KaelthasRogueEmpoweredGravityLapseFlamestrike" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasLivingBombVerdantSpheresPopSet">
+    <EffectArray value="KaelthasRogueEmpoweredBombBurst" />
+    <EffectArray value="KaelthasRogueRemoveSphereW" />
+  </CEffectSet>
+
+  <!-- Arcane Potency (Common) adds a KaelthasArcanePotency modifier to the Flamestrike and Living Bomb damage entries below. -->
+
+  <!-- Verdant Nova (Epic): 25% of max Mana around Kael'thas on Spheres activation -->
+  <CAccumulatorVitals id="KaelthasRogueVerdantNovaAccumulator" parent="BaseVitalAccumulator">
+    <VitalType value="Energy" />
+    <UnitSource Value="Caster" />
+    <ModificationType value="PerUnitMaxVital" />
+    <Ratio value="0.25" />
+    <ApplicationRule value="Add" />
+    <MaxAccumulation value="100000" />
+  </CAccumulatorVitals>
+  <CEffectEnumArea id="KaelthasRogueVerdantNovaSearch">
+    <Chance value="0" />
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Effect="KaelthasRogueVerdantNovaImpactSet">
+      <Radius value="4" />
+    </AreaArray>
+    <RevealerParams HeightMap="Ground" Duration="0.5" ShapeExpansion="0.5">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="KaelthasRogueVerdantNovaImpactSet">
+    <EffectArray value="KaelthasRogueVerdantNovaDamage" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="KaelthasRogueVerdantNovaDamage" parent="StormSpell">
+    <Amount value="0">
+      <AccumulatorArray value="KaelthasRogueVerdantNovaAccumulator" />
+    </Amount>
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <SourceButtonFace value="KaelthasVerdantSpheres" />
+  </CEffectDamage>
+
+  <!-- Verdant Shackles (Rare): activating Verdant Spheres makes the next Basic Attack stun for 0.5s -->
+  <CBehaviorBuff id="KaelthasRogueShacklesReady">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueApplyShacklesReady">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueShacklesReady" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterHasShacklesReady">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueShacklesReady" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CBehaviorBuff id="KaelthasRogueShacklesStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueShacklesApplyStun">
+    <Behavior value="KaelthasRogueShacklesStun" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueShacklesConsume">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueShacklesReady" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="KaelthasRogueShacklesAttackSet">
+    <ValidatorArray value="KaelthasRogueCasterHasShacklesReady" />
+    <EffectArray value="KaelthasRogueShacklesApplyStun" />
+    <EffectArray value="KaelthasRogueShacklesConsume" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasWeaponPostImpactSet">
+    <EffectArray value="KaelthasRogueShacklesAttackSet" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasSunfireEnchantmentWeaponPostImpactSet">
+    <EffectArray value="KaelthasRogueShacklesAttackSet" />
+  </CEffectSet>
+
+  <!-- The Three Spheres (Legendary): one sphere per Basic Ability -->
+  <CBehaviorBuff id="KaelthasRogueSphereQ">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KaelthasRogueSphereW">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KaelthasRogueSphereE">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueApplySphereQ">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereQ" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="KaelthasRogueApplySphereW">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereW" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="KaelthasRogueApplySphereE">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereE" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueRemoveSphereQ">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueSphereQ" />
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueRemoveSphereW">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueSphereW" />
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueRemoveSphereE">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueSphereE" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="KaelthasRogueThreeSpheresApplySet">
+    <Chance value="0" />
+    <EffectArray value="KaelthasRogueApplySphereQ" />
+    <EffectArray value="KaelthasRogueApplySphereW" />
+    <EffectArray value="KaelthasRogueApplySphereE" />
+  </CEffectSet>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterHasSphereQ">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereQ" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterHasSphereW">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereW" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterHasSphereE">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueSphereE" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="KaelthasRogueFlamestrikeEmpowered">
+    <Type value="Or" />
+    <CombineArray value="KaelthasCasterVerdantSpheresActive" />
+    <CombineArray value="KaelthasRogueCasterHasSphereQ" />
+  </CValidatorCombine>
+  <CValidatorCombine id="KaelthasRogueGravityLapseEmpowered">
+    <Type value="Or" />
+    <CombineArray value="KaelthasCasterVerdantSpheresActive" />
+    <CombineArray value="KaelthasRogueCasterHasSphereE" />
+  </CValidatorCombine>
+  <!-- Living Bomb cast with only the W sphere left: free cast + empowered burst -->
+  <CEffectModifyUnit id="KaelthasRogueSphereWRefund">
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="50" />
+    </VitalArray>
+    <Cost Abil="KaelthasLivingBomb,Execute" CooldownOperation="Set" CooldownTimeUse="0" />
+  </CEffectModifyUnit>
+  <CEffectSet id="KaelthasRogueSphereWCastSet">
+    <ValidatorArray value="KaelthasRogueCasterHasSphereW" />
+    <EffectArray value="KaelthasRogueEmpoweredBombBurst" />
+    <EffectArray value="KaelthasRogueSphereWRefund" />
+    <EffectArray value="KaelthasRogueRemoveSphereW" />
+  </CEffectSet>
+
+  <CEffectSet id="KaelthasVerdantSpheresCastSet">
+    <EffectArray value="KaelthasRogueVerdantNovaSearch" />
+    <EffectArray value="KaelthasRogueThreeSpheresApplySet" />
+    <EffectArray value="KaelthasRogueApplyShacklesReady" />
+  </CEffectSet>
+  <CEffectSwitch id="KaelthasFlamestrikeCastSwitch">
+    <CaseArray index="0" Validator="KaelthasRogueFlamestrikeEmpowered" />
+  </CEffectSwitch>
+  <CEffectSet id="KaelthasFlamestrikeVerdantSpheresInitialSet">
+    <EffectArray value="KaelthasRogueRemoveSphereQ" />
+    <EffectArray value="KaelthasRogueWithdrawalRefundFlamestrike" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="KaelthasGravityLapseVerdantSpheresLaunchPersistent">
+    <ValidatorArray index="0" value="KaelthasRogueGravityLapseEmpowered" />
+  </CEffectCreatePersistent>
+  <CEffectSwitch id="KaelthasGravityLapseEnhancedMissileSwitch">
+    <CaseArray index="0" Validator="KaelthasRogueGravityLapseEmpowered" />
+  </CEffectSwitch>
+  <CEffectSwitch id="KaelthasGravityLapseApplyBehaviorSourceSwitch">
+    <CaseArray index="0" Validator="KaelthasRogueGravityLapseEmpowered" />
+  </CEffectSwitch>
+  <CEffectSet id="KaelthasGravityLapseLaunchEffectsSet">
+    <EffectArray value="KaelthasRogueRemoveSphereE" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasGravityLapseVerdantSpheresLaunchMissileSet">
+    <EffectArray value="KaelthasRogueWithdrawalRefundGravityLapse" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasLivingBombCastSet">
+    <EffectArray value="KaelthasRogueSphereWCastSet" />
+    <EffectArray value="KaelthasRogueApplyCastBombMarker" />
+  </CEffectSet>
+
+  <!-- Withdrawal (curse): empowered Flamestrike / Gravity Lapse refund the extra 50% -->
+  <CEffectModifyUnit id="KaelthasRogueWithdrawalRefundFlamestrike">
+    <Chance value="0" />
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="35" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectModifyUnit id="KaelthasRogueWithdrawalRefundGravityLapse">
+    <Chance value="0" />
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="45" />
+    </VitalArray>
+  </CEffectModifyUnit>
+
+  <!-- ===================== Sun King's Wrath (Q) ======================= -->
+  <!-- Convection: 10 non-Hero hits count as 1 Hero hit -->
+  <CBehaviorTokenCounter id="KaelthasRogueConvectionPvEToken" parent="StormGenericToken">
+    <Max value="65535" />
+    <DeltaEvents Delta="10" OnlyIncrease="1" FireForEachDelta="1">
+      <Event Effect="KaelthasRogueConvectionPvEConvert" />
+    </DeltaEvents>
+  </CBehaviorTokenCounter>
+  <CEffectModifyTokenCount id="KaelthasRogueConvectionPvEAdd" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <CollationId value="" />
+    <TokenId value="KaelthasRogueConvectionPvEToken" />
+    <ValidatorArray value="TargetNotHero" />
+    <ValidatorArray value="KaelthasHasFlamestrikeConvection" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="KaelthasRogueConvectionPvEConvert" parent="BaseEffectModifyTokenCount">
+    <ContextUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="KaelthasFlamestrikeConvectionQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+  <!-- Burned Flesh: non-Heroes count toward the 2-target condition -->
+  <CEffectApplyBehavior id="KaelthasRogueBurnedFleshCounterPvE">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotHero" />
+    <ValidatorArray value="KaelthasHasBurnedFleshTalentorTwinSpheresTalent" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasFlamestrikeBurnedFleshHeroHitCounter" />
+  </CEffectApplyBehavior>
+  <!-- Flamethrower: any 2 enemies (first explosion only) -->
+  <CEffectEnumArea id="KaelthasRogueFlamethrowerPvESearch">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasHasFlamethrower" />
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Structure,Missile,Stasis,Dead,Invulnerable" />
+    <AreaArray MaxCount="1" Effect="KaelthasFlamestrikeFlamethrowerTalentModifyCooldown">
+      <Radius value="2" />
+    </AreaArray>
+    <MinCount value="2" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="KaelthasRogueFlamethrowerPvEVerdantSearch" parent="KaelthasRogueFlamethrowerPvESearch">
+    <AreaArray index="0" MaxCount="1" Effect="KaelthasFlamestrikeFlamethrowerTalentModifyCooldown">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <!-- Mana refund: 10 per enemy hit, up to 70 (first explosion only) -->
+  <CEffectEnumArea id="KaelthasRogueFlamestrikeRefundSearch">
+    <Chance value="0" />
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="7" Effect="KaelthasRogueFlamestrikeManaRefund">
+      <Radius value="2" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="KaelthasRogueFlamestrikeRefundVerdantSearch" parent="KaelthasRogueFlamestrikeRefundSearch">
+    <AreaArray index="0" MaxCount="7" Effect="KaelthasRogueFlamestrikeManaRefund">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectModifyUnit id="KaelthasRogueFlamestrikeManaRefund">
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="10" />
+    </VitalArray>
+  </CEffectModifyUnit>
+
+  <CEffectSet id="KaelthasFlamestrikeImpactSet">
+    <EffectArray value="KaelthasRogueConvectionPvEAdd" />
+    <EffectArray value="KaelthasRogueBurnedFleshCounterPvE" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasFlamestrikeVerdantSpheresImpactSet">
+    <EffectArray value="KaelthasRogueConvectionPvEAdd" />
+    <EffectArray value="KaelthasRogueBurnedFleshCounterPvE" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasFlamestrikeSearchSet">
+    <EffectArray value="KaelthasRogueFlamethrowerPvESearch" />
+    <EffectArray value="KaelthasRogueFlamestrikeRefundSearch" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasFlamestrikeVerdantSpheresSearchSet">
+    <EffectArray value="KaelthasRogueFlamethrowerPvEVerdantSearch" />
+    <EffectArray value="KaelthasRogueFlamestrikeRefundVerdantSearch" />
+  </CEffectSet>
+
+  <!-- Searing Flames (Common) -->
+  <CEffectDamage id="KaelthasFlamestrikeDamage">
+    <MultiplicativeModifierArray index="KaelthasSearingFlames" Modifier="0" />
+    <MultiplicativeModifierArray index="KaelthasArcanePotency" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Scorched Earth (Rare): 3s burning ground, 50 dps, 20% slow, no stacking -->
+  <CEffectCreatePersistent id="KaelthasRogueScorchedEarthPersistent">
+    <Chance value="0" />
+    <WhichLocation Value="TargetPoint" />
+    <PeriodCount value="6" />
+    <PeriodicEffectArray value="KaelthasRogueScorchedEarthSearch" />
+    <PeriodicPeriodArray value="0.5" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="KaelthasRogueScorchedEarthVerdantPersistent" parent="KaelthasRogueScorchedEarthPersistent">
+    <PeriodicEffectArray index="0" value="KaelthasRogueScorchedEarthVerdantSearch" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="KaelthasRogueScorchedEarthSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="KaelthasRogueScorchedEarthImpactSet">
+      <Radius value="2" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="KaelthasRogueScorchedEarthVerdantSearch" parent="KaelthasRogueScorchedEarthSearch">
+    <AreaArray index="0" Effect="KaelthasRogueScorchedEarthImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="KaelthasRogueScorchedEarthImpactSet">
+    <EffectArray value="KaelthasRogueScorchedEarthTick" />
+    <EffectArray value="KaelthasRogueScorchedEarthApplySlow" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasRogueScorchedEarthTick">
+    <ValidatorArray value="KaelthasRogueTargetNoScorchedMarker" />
+    <EffectArray value="KaelthasRogueScorchedEarthDamage" />
+    <EffectArray value="KaelthasRogueScorchedEarthApplyMarker" />
+  </CEffectSet>
+  <CEffectDamage id="KaelthasRogueScorchedEarthDamage" parent="StormSpell">
+    <Amount value="25" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <SourceButtonFace value="KaelthasFlamestrike" />
+  </CEffectDamage>
+  <CBehaviorBuff id="KaelthasRogueScorchedEarthMarker">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.4375" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueScorchedEarthApplyMarker">
+    <Behavior value="KaelthasRogueScorchedEarthMarker" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueTargetNoScorchedMarker">
+    <WhichUnit Value="Target" />
+    <Behavior value="KaelthasRogueScorchedEarthMarker" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CBehaviorBuff id="KaelthasRogueScorchedEarthSlow" parent="StormSlowParent">
+    <Duration value="0.75" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="-0.2" />
+    </Modification>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueScorchedEarthApplySlow">
+    <Behavior value="KaelthasRogueScorchedEarthSlow" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="KaelthasFlamestrikeSearchAreaSet">
+    <EffectArray value="KaelthasRogueScorchedEarthPersistent" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasFlamestrikeVerdantSpheresSearchAreaWithBurnedFleshSet">
+    <EffectArray value="KaelthasRogueScorchedEarthVerdantPersistent" />
+  </CEffectSet>
+
+  <!-- Sunfall (Epic): 3 more explosions around the edge after Fury of the Sunwell -->
+  <CEffectCreatePersistent id="KaelthasFlamestrikeFuryOfTheSunwellCreatePersistent">
+    <FinalEffect value="KaelthasRogueSunfallPersistent" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="KaelthasFlamestrikeFuryOfTheSunwellVerdantSpheresCreatePersistent">
+    <FinalEffect value="KaelthasRogueSunfallVerdantPersistent" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="KaelthasRogueSunfallPersistent">
+    <Chance value="0" />
+    <WhichLocation Value="TargetPoint" />
+    <PeriodCount value="3" />
+    <PeriodicEffectArray value="KaelthasRogueSunfallSearch" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicOffsetArray value="0,2,0" />
+    <PeriodicOffsetArray value="1.73,-1,0" />
+    <PeriodicOffsetArray value="-1.73,-1,0" />
+  </CEffectCreatePersistent>
+  <CEffectCreatePersistent id="KaelthasRogueSunfallVerdantPersistent" parent="KaelthasRogueSunfallPersistent">
+    <PeriodicEffectArray index="0" value="KaelthasRogueSunfallVerdantSearch" />
+    <PeriodicOffsetArray index="0" value="0,3,0" />
+    <PeriodicOffsetArray index="1" value="2.6,-1.5,0" />
+    <PeriodicOffsetArray index="2" value="-2.6,-1.5,0" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="KaelthasRogueSunfallSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Effect="KaelthasRogueSunfallImpactSet">
+      <Radius value="2" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="KaelthasRogueSunfallVerdantSearch" parent="KaelthasRogueSunfallSearch">
+    <AreaArray index="0" Effect="KaelthasRogueSunfallImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="KaelthasRogueSunfallImpactSet">
+    <EffectArray value="KaelthasRogueSunfallDamage" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="KaelthasRogueSunfallDamage" parent="KaelthasFlamestrikeDamage">
+    <MultiplicativeModifierArray index="KaelthasRogueSunfall" Modifier="-0.5" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+  </CEffectDamage>
+  <CActorModel id="KaelthasFlamestrikeGroundImpact">
+    <On Terms="Effect.KaelthasRogueSunfallSearch.Start; At Effect" Send="Create" />
+    <On Terms="Effect.KaelthasRogueSunfallVerdantSearch.Start; At Effect" Send="Create" />
+  </CActorModel>
+  <CActorSound id="KaelthasFlamestrikeImpactSound">
+    <On Terms="Effect.KaelthasRogueSunfallSearch.Start; At Effect" Send="Create" />
+    <On Terms="Effect.KaelthasRogueSunfallVerdantSearch.Start; At Effect" Send="Create" />
+  </CActorSound>
+
+  <!-- Sun King's Judgment (Legendary): every 3rd Flamestrike drops a Pyroblast -->
+  <CBehaviorBuff id="KaelthasRogueJudgmentCounter">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <MaxStackCount value="2" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueJudgmentCounterGE2">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueJudgmentCounter" />
+    <Compare value="GE" />
+    <Value value="2" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSwitch id="KaelthasRogueJudgmentSwitch">
+    <Chance value="0" />
+    <CaseArray Validator="KaelthasRogueJudgmentCounterGE2" Effect="KaelthasRogueJudgmentTriggerSet" />
+    <CaseDefault value="KaelthasRogueJudgmentAddCounter" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectApplyBehavior id="KaelthasRogueJudgmentAddCounter">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueJudgmentCounter" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueJudgmentRemoveCounter">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueJudgmentCounter" />
+    <Count value="2" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="KaelthasRogueJudgmentTriggerSet">
+    <EffectArray value="KaelthasRogueJudgmentRemoveCounter" />
+    <EffectArray value="KaelthasRogueJudgmentDelayPersistent" />
+    <EffectArray value="KaelthasRogueJudgmentPyroblastCooldown" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="KaelthasRogueJudgmentDelayPersistent">
+    <WhichLocation Value="TargetPoint" />
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="KaelthasRogueJudgmentTargetSearch" />
+    <PeriodicPeriodArray value="1.0625" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="KaelthasRogueJudgmentTargetSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Structure,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <TargetSorts RequestCount="1">
+      <SortArray value="TSDistanceToTarget" />
+    </TargetSorts>
+    <AreaArray MaxCount="1" Effect="KaelthasRogueJudgmentLaunchMissile">
+      <Radius value="2.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectLaunchMissile id="KaelthasRogueJudgmentLaunchMissile" parent="KaelthasPyroblastLaunchMissile">
+    <ImpactEffect value="KaelthasRogueJudgmentImpactSet" />
+  </CEffectLaunchMissile>
+  <CEffectSet id="KaelthasRogueJudgmentImpactSet">
+    <ValidatorArray value="TargetNotSpecialDeathState" />
+    <EffectArray value="KaelthasPyroblastDamage" />
+    <EffectArray value="KaelthasPyroblastImpactSearch" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectModifyUnit id="KaelthasRogueJudgmentPyroblastCooldown">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="KaelthasPyroblast,Execute" CooldownOperation="Add" CooldownTimeUse="-10" />
+  </CEffectModifyUnit>
+  <CEffectSet id="KaelthasFlamestrikeInitialSet">
+    <EffectArray value="KaelthasRogueJudgmentSwitch" />
+  </CEffectSet>
+
+  <!-- ========================= Wildfire (W) =========================== -->
+  <!-- Living Bomb spreads to any enemy. Non-Hero enemies can't be re-bombed -->
+  <!-- by a spread for 4s after a bomb explodes on them (Wildfire only).     -->
+  <!-- Heroes are never locked out, so other builds keep the base behavior.  -->
+  <CValidatorCombine id="KaelthasRogueChainBombTargetValid">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="KaelthasRogueWildfireCaster" />
+  </CValidatorCombine>
+  <CBehaviorBuff id="KaelthasRogueRecentlyExploded">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="4" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueTargetNotRecentlyExploded">
+    <WhichUnit Value="Target" />
+    <Behavior value="KaelthasRogueRecentlyExploded" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="KaelthasRogueSpreadLockoutPasses">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="KaelthasRogueTargetNotRecentlyExploded" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="KaelthasRogueApplyRecentlyExploded">
+    <ValidatorArray value="KaelthasRogueWildfireCaster" />
+    <ValidatorArray value="TargetNotHero" />
+    <Behavior value="KaelthasRogueRecentlyExploded" />
+  </CEffectApplyBehavior>
+
+  <!-- DelayPersistent has no parent: its only validator (index 0) is TargetIsHero. -->
+  <CEffectCreatePersistent id="KaelthasLivingBombChainBombApplyTargetBehaviorDelayPersistent">
+    <ValidatorArray index="0" value="KaelthasRogueChainBombTargetValid" />
+    <ValidatorArray value="KaelthasRogueSpreadLockoutPasses" />
+  </CEffectCreatePersistent>
+  <CEffectApplyBehavior id="KaelthasLivingBombChainBombApplyTargetBehavior">
+    <ValidatorArray value="KaelthasRogueSpreadLockoutPasses" />
+  </CEffectApplyBehavior>
+  <!-- The spread bomb inherits 3 remove validators from StormDot, so its own  -->
+  <!-- TargetIsHero sits at index 3. The whole list is restated so the result  -->
+  <!-- is the same whether inherited entries come first or get overwritten.    -->
+  <CBehaviorBuff id="KaelthasLivingBombChainBombTarget">
+    <RemoveValidatorArray index="0" value="TargetNotSpecialDeathState" />
+    <RemoveValidatorArray index="1" value="TargetNotDead" />
+    <RemoveValidatorArray index="2" value="TargetDoesNotHaveImmuneToDoTBehavior" />
+    <RemoveValidatorArray index="3" value="KaelthasRogueChainBombTargetValid" />
+  </CBehaviorBuff>
+
+  <!-- Runs once per explosion of any bomb (primary or spread) -->
+  <CBehaviorBuff id="KaelthasLivingBombFinalSetSourceExploded">
+    <InitialEffect value="KaelthasRogueBombExplodedSet" />
+  </CBehaviorBuff>
+  <CEffectSet id="KaelthasRogueBombExplodedSet">
+    <EffectArray value="KaelthasRogueApplyRecentlyExploded" />
+    <EffectArray value="KaelthasRogueCriticalMassAddStack" />
+    <EffectArray value="KaelthasRogueAshesSwitch" />
+    <EffectArray value="KaelthasRogueWildfireQuestAdd" />
+  </CEffectSet>
+
+  <!-- Wildfire quest: each explosion of your bombs adds 1 stack = +0.1% explosion -->
+  <!-- damage. 50% retained between games (QuestRetain), -20 stacks on death     -->
+  <!-- (HeroTriggers/Kaelthas.galaxy).                                            -->
+  <CBehaviorTokenCounter id="KaelthasRogueWildfireQuestToken" parent="StormQuestToken">
+    <Face value="KaelthasRogueWildfireQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="KaelthasRogueWildfireQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_kaelthas_livingbomb.dds" />
+  </CButton>
+  <CAccumulatorToken id="KaelthasRogueWildfireQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="KaelthasRogueWildfireQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CEffectModifyTokenCount id="KaelthasRogueWildfireQuestAdd" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="KaelthasRogueWildfireQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Pyromaniac: at most 1 second of cooldown reduction per second -->
+  <CBehaviorBuff id="KaelthasRoguePyromaniacLockout">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCasterNoPyromaniacLockout">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRoguePyromaniacLockout" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="KaelthasRoguePyromaniacReady">
+    <Type value="Or" />
+    <CombineArray value="KaelthasRogueCasterNoWildfire" />
+    <CombineArray value="KaelthasRogueCasterNoPyromaniacLockout" />
+  </CValidatorCombine>
+  <CEffectModifyUnit id="KaelthasLivingBombPyromaniacModifyCooldowns">
+    <ValidatorArray value="KaelthasRoguePyromaniacReady" />
+  </CEffectModifyUnit>
+  <CEffectApplyBehavior id="KaelthasRogueApplyPyromaniacLockout">
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <ValidatorArray value="KaelthasHasLivingBombPyromaniac" />
+    <ValidatorArray value="KaelthasRogueCasterNoPyromaniacLockout" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRoguePyromaniacLockout" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="KaelthasLivingBombTicSet">
+    <EffectArray value="KaelthasRogueApplyPyromaniacLockout" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasLivingBombImpactSet">
+    <EffectArray value="KaelthasRogueApplyPyromaniacLockout" />
+  </CEffectSet>
+
+  <!-- Volatile Bombs (Common) -->
+  <CEffectDamage id="KaelthasLivingBombImpactDamage">
+    <MultiplicativeModifierArray index="KaelthasVolatileBombs" Modifier="0" />
+    <MultiplicativeModifierArray index="KaelthasArcanePotency" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="KaelthasLivingBombDoTDamage">
+    <MultiplicativeModifierArray index="KaelthasVolatileBombs" Modifier="0" />
+    <MultiplicativeModifierArray index="KaelthasArcanePotency" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="KaelthasLivingBombExplosionDamage">
+    <MultiplicativeModifierArray index="KaelthasRogueWildfireQuest" Accumulator="KaelthasRogueWildfireQuestAccumulator" />
+    <MultiplicativeModifierArray index="KaelthasVolatileBombs" Modifier="0" />
+    <MultiplicativeModifierArray index="KaelthasArcanePotency" Modifier="0" />
+    <!-- Critical Mass: values chosen so the product is linear (+10% per other explosion, max +100%) -->
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass2" Validator="KaelthasRogueCriticalMassGE2" Modifier="0.1" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass3" Validator="KaelthasRogueCriticalMassGE3" Modifier="0.0909" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass4" Validator="KaelthasRogueCriticalMassGE4" Modifier="0.0833" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass5" Validator="KaelthasRogueCriticalMassGE5" Modifier="0.0769" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass6" Validator="KaelthasRogueCriticalMassGE6" Modifier="0.0714" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass7" Validator="KaelthasRogueCriticalMassGE7" Modifier="0.0667" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass8" Validator="KaelthasRogueCriticalMassGE8" Modifier="0.0625" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass9" Validator="KaelthasRogueCriticalMassGE9" Modifier="0.0588" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass10" Validator="KaelthasRogueCriticalMassGE10" Modifier="0.0556" />
+    <MultiplicativeModifierArray index="KaelthasRogueCriticalMass11" Validator="KaelthasRogueCriticalMassGE11" Modifier="0.0526" />
+  </CEffectDamage>
+
+  <!-- Critical Mass (Epic). The current explosion adds its own stack first, so -->
+  <!-- N stacks = N-1 other explosions in the last second.                    -->
+  <CBehaviorBuff id="KaelthasRogueCriticalMassStack">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="1" />
+    <MaxStackCount value="11" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueCriticalMassAddStack">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueCriticalMassStack" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE2">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueCriticalMassStack" />
+    <Compare value="GE" />
+    <Value value="2" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE3" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="3" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE4" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="4" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE5" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="5" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE6" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="6" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE7" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="7" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE8" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="8" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE9" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="9" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE10" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="10" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueCriticalMassGE11" parent="KaelthasRogueCriticalMassGE2">
+    <Value value="11" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- From the Ashes (Legendary): every 12 explosions summon a 5s Phoenix (max 3) -->
+  <CBehaviorBuff id="KaelthasRogueAshesCounter">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <MaxStackCount value="11" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="KaelthasRogueAshesPhoenixAlive">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <Duration value="5" />
+    <MaxStackCount value="3" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueAshesCounterGE11">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueAshesCounter" />
+    <Compare value="GE" />
+    <Value value="11" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueAshesAliveLT3">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueAshesPhoenixAlive" />
+    <Compare value="LT" />
+    <Value value="3" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSwitch id="KaelthasRogueAshesSwitch">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <CaseArray Validator="KaelthasRogueAshesCounterGE11" Effect="KaelthasRogueAshesSpawnSet" />
+    <CaseDefault value="KaelthasRogueAshesAddCounter" />
+  </CEffectSwitch>
+  <CEffectApplyBehavior id="KaelthasRogueAshesAddCounter">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueAshesCounter" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueAshesResetCounter">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="KaelthasRogueAshesCounter" />
+    <Count value="11" />
+  </CEffectRemoveBehavior>
+  <CEffectApplyBehavior id="KaelthasRogueAshesAddAlive">
+    <WhichUnit Value="Caster" />
+    <Behavior value="KaelthasRogueAshesPhoenixAlive" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="KaelthasRogueAshesSpawnSet">
+    <ValidatorArray value="KaelthasRogueAshesAliveLT3" />
+    <EffectArray value="KaelthasRogueAshesResetCounter" />
+    <EffectArray value="KaelthasRogueAshesAddAlive" />
+    <EffectArray value="KaelthasRogueAshesCreatePhoenix" />
+  </CEffectSet>
+  <CEffectCreateUnit id="KaelthasRogueAshesCreatePhoenix">
+    <WhichLocation Value="TargetPoint" />
+    <CreateFlags index="PlacementIgnoreBlockers" value="1" />
+    <SpawnUnit value="KaelthasPhoenix" />
+    <SpawnEffect value="KaelthasRogueAshesPhoenixSpawnSet" />
+  </CEffectCreateUnit>
+  <CEffectSet id="KaelthasRogueAshesPhoenixSpawnSet">
+    <EffectArray value="KaelthasRogueAshesApplyTimedLife" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="KaelthasRogueAshesApplyTimedLife">
+    <WhichUnit Value="Target" />
+    <Behavior value="KaelthasRogueAshesTimedLife" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="KaelthasRogueAshesTimedLife" parent="KaelthasPhoenixTimedLife">
+    <Duration value="5" />
+  </CBehaviorBuff>
+  <!-- Phoenix attacks plant bombs (also the Heroic Phoenix) -->
+  <CEffectSet id="KaelthasRoguePhoenixApplyBomb">
+    <Chance value="0" />
+    <EffectArray value="KaelthasLivingBombApplyTargetBehavior" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasPhoenixWeaponImpactSet">
+    <EffectArray value="KaelthasRoguePhoenixApplyBomb" />
+  </CEffectSet>
+
+  <!-- "Cast" marker: put on the target by the Living Bomb cast itself, so bombs -->
+  <!-- from Ignite, Phoenixes or a second launch don't count as cast bombs.     -->
+  <CBehaviorBuff id="KaelthasRogueCastBombMarker">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <BehaviorFlags index="EnabledWhileDead" value="1" />
+    <Duration value="3.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="KaelthasRogueApplyCastBombMarker">
+    <Behavior value="KaelthasRogueCastBombMarker" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="KaelthasRogueRemoveCastBombMarker">
+    <WhichUnit Value="Target" />
+    <BehaviorLink value="KaelthasRogueCastBombMarker" />
+  </CEffectRemoveBehavior>
+  <CValidatorUnitCompareBehaviorCount id="KaelthasRogueTargetHasCastBombMarker">
+    <WhichUnit Value="Target" />
+    <Behavior value="KaelthasRogueCastBombMarker" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <!-- No other enemy in spread range of the exploding unit (it counts itself while alive) -->
+  <CValidatorLocationEnumArea id="KaelthasRogueBombNoNeighbors">
+    <WhichLocation Value="SourcePoint" />
+    <AreaArray Compare="LE" Count="1">
+      <Radius value="3.3" />
+    </AreaArray>
+    <SearchFilters value="-;Player,Ally,Neutral,Missile,Stasis,Dead,Hidden,Invulnerable" />
+  </CValidatorLocationEnumArea>
+
+  <!-- Wildfire: a cast bomb that doesn't spread is applied again to the same target. -->
+  <!-- The cast marker is removed first, so the second bomb can't relaunch.           -->
+  <CEffectSet id="KaelthasRogueBombRelaunchSet">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <ValidatorArray value="KaelthasRogueTargetHasCastBombMarker" />
+    <ValidatorArray value="KaelthasRogueBombNoNeighbors" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="KaelthasRogueRemoveCastBombMarker" />
+    <EffectArray value="KaelthasRogueBombRelaunchDelay" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="KaelthasRogueBombRelaunchDelay">
+    <WhichLocation Value="TargetUnit" />
+    <PeriodCount value="1" />
+    <PeriodicEffectArray value="KaelthasLivingBombApplyTargetBehavior" />
+    <PeriodicPeriodArray value="0.25" />
+  </CEffectCreatePersistent>
+
+  <!-- Dud (curse): a cast bomb that hits no other enemy adds 3s to Living Bomb's cooldown -->
+  <CEffectModifyUnit id="KaelthasRogueDudModifyCooldown">
+    <Chance value="0" />
+    <ValidatorArray value="KaelthasRogueCasterHasWildfire" />
+    <ValidatorArray value="KaelthasRogueTargetHasCastBombMarker" />
+    <ValidatorArray value="KaelthasRogueBombNoNeighbors" />
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="KaelthasLivingBomb,Execute" CooldownOperation="Add" CooldownTimeUse="3" />
+  </CEffectModifyUnit>
+  <!-- Order matters: Dud reads the cast marker before the relaunch removes it. -->
+  <CEffectSet id="KaelthasLivingBombFinalSetSource">
+    <EffectArray value="KaelthasRogueDudModifyCooldown" />
+    <EffectArray value="KaelthasRogueBombRelaunchSet" />
+  </CEffectSet>
+  <CEffectSet id="KaelthasLivingBombFatalSetSource">
+    <EffectArray value="KaelthasRogueDudModifyCooldown" />
+  </CEffectSet>
+
+</Catalog>

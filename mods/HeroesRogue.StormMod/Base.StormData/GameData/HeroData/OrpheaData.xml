@@ -1,0 +1,2199 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog>
+  <!-- ===================================================================
+       Orphea - Rogue mode archetypes
+         Danse Macabre   (Shadow Waltz)
+         Abyssal Beast   (Chomp)
+         Herald of Dread (Dread)
+       New effects default to Chance 0 and are turned on per player by the
+       affixes in AffixData.xml ("Set ...,Chance 1"). Size changes use the
+       hidden marker talents below (granted by the affixes), so Orphea plays
+       exactly like the base hero without them.
+       =================================================================== -->
+
+  <!-- Empty heroic tier when Endless Feast grants Eternal Feast and disables Crushing Jaws -->
+  <CHero id="Orphea">
+    <TalentTreeArray index="21" Talent="DoNothing10" Tier="4" Column="3" />
+  </CHero>
+
+  <!-- ===================================================================
+       Marker talents (not in the talent tree). Granted by the affixes
+       (TalentsAdd for Starters, the galaxy trigger for stacking boons) and
+       read by effect switches and actor events.
+       =================================================================== -->
+  <CTalent id="OrpheaLongStridesMarker1">
+    <Face value="OrpheaShadowWaltz" />
+  </CTalent>
+  <CTalent id="OrpheaLongStridesMarker2">
+    <Face value="OrpheaShadowWaltz" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasLongStridesMarker1">
+    <Find value="1" />
+    <Value value="OrpheaLongStridesMarker1" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaLacksLongStridesMarker2">
+    <Find value="0" />
+    <Value value="OrpheaLongStridesMarker2" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaHasLongStridesMarker2">
+    <Find value="1" />
+    <Value value="OrpheaLongStridesMarker2" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaAbyssalBeastMarker">
+    <Face value="OrpheaChomp" />
+  </CTalent>
+  <CTalent id="OrpheaWideMawMarker1">
+    <Face value="OrpheaChomp" />
+  </CTalent>
+  <CTalent id="OrpheaWideMawMarker2">
+    <Face value="OrpheaChomp" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasAbyssalBeastMarker">
+    <Find value="1" />
+    <Value value="OrpheaAbyssalBeastMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaHasWideMawMarker1">
+    <Find value="1" />
+    <Value value="OrpheaWideMawMarker1" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaLacksWideMawMarker1">
+    <Find value="0" />
+    <Value value="OrpheaWideMawMarker1" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaHasWideMawMarker2">
+    <Find value="1" />
+    <Value value="OrpheaWideMawMarker2" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="OrpheaLacksWideMawMarker2">
+    <Find value="0" />
+    <Value value="OrpheaWideMawMarker2" />
+  </CValidatorPlayerTalent>
+
+  <!-- ===================================================================
+       Hooks into base Orphea entries (appended array entries / one index)
+       =================================================================== -->
+  <!-- Shadow Waltz: Long Strides sets the base persistent to Chance 0 and turns on a bigger copy;
+       Danse Macabre turns on the echo (a second strike 0.25s later) of the matching size.
+       All per-player Chance toggles. -->
+  <CEffectSet id="OrpheaShadowWaltzInitialSet">
+    <EffectArray value="OrpheaDMWaltzPersistent115" />
+    <EffectArray value="OrpheaDMWaltzPersistent130" />
+    <EffectArray value="OrpheaDMEchoPersistent100" />
+    <EffectArray value="OrpheaDMEchoPersistent115" />
+    <EffectArray value="OrpheaDMEchoPersistent130" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaShadowWaltzImpactSet">
+    <EffectArray value="OrpheaDanseMacabreAnyEnemySet" />
+    <EffectArray value="OrpheaWaltzMissCheckRemove" />
+    <EffectArray value="OrpheaTempoGainSet" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaEnPointeImpactSet">
+    <EffectArray value="OrpheaDanseMacabreAnyEnemySet" />
+    <EffectArray value="OrpheaWaltzMissCheckRemove" />
+    <EffectArray value="OrpheaTempoGainSet" />
+    <EffectArray value="OrpheaDanseMacabreQuestAddToken" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaShadowWaltzFXSet">
+    <EffectArray value="OrpheaWaltzMissCheckApply" />
+    <EffectArray value="OrpheaDMWaltzFX115" />
+    <EffectArray value="OrpheaDMWaltzFX130" />
+    <EffectArray value="OrpheaDMEchoFXPersistent100" />
+    <EffectArray value="OrpheaDMEchoFXPersistent115" />
+    <EffectArray value="OrpheaDMEchoFXPersistent130" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaShadowWaltzDashTalentSet">
+    <EffectArray value="OrpheaPasDeDeuxApply" />
+  </CEffectSet>
+  <CEffectDamage id="OrpheaShadowWaltzDamage">
+    <MultiplicativeModifierArray index="OrpheaDanseMacabreQuest" Accumulator="OrpheaDanseMacabreQuestAccumulator" />
+    <MultiplicativeModifierArray index="OrpheaSharpSteps" Modifier="0" />
+    <MultiplicativeModifierArray index="OrpheaTempo" Accumulator="OrpheaTempoDamageAccumulator" />
+    <MultiplicativeModifierArray index="OrpheaPasDeDeux" Validator="OrpheaCasterHasPasDeDeux" Modifier="0.2" />
+    <MultiplicativeModifierArray index="OrpheaEncore" Validator="OrpheaHasFinalToccataActiveBuff" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="OrpheaEnPointeDamage">
+    <MultiplicativeModifierArray index="OrpheaDanseMacabreQuest" Accumulator="OrpheaDanseMacabreQuestAccumulator" />
+    <MultiplicativeModifierArray index="OrpheaSharpSteps" Modifier="0" />
+    <MultiplicativeModifierArray index="OrpheaTempo" Accumulator="OrpheaTempoDamageAccumulator" />
+    <MultiplicativeModifierArray index="OrpheaPasDeDeux" Validator="OrpheaCasterHasPasDeDeux" Modifier="0.2" />
+    <MultiplicativeModifierArray index="OrpheaEncore" Validator="OrpheaHasFinalToccataActiveBuff" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Chomp: Abyssal Beast lunges, then bites with a bigger area -->
+  <CEffectSet id="OrpheaChompInitialSet">
+    <EffectArray index="2" value="OrpheaChompSearchSwitch" />
+  </CEffectSet>
+  <CEffectSwitch id="OrpheaChompSearchSwitch">
+    <CaseArray Validator="OrpheaHasAbyssalBeastMarker" Effect="OrpheaBeastChompSet" />
+    <CaseDefault value="OrpheaChompSearchArea" />
+  </CEffectSwitch>
+  <CEffectSet id="OrpheaChompSearchImpactSet">
+    <EffectArray value="OrpheaBeastAnyEnemySet" />
+  </CEffectSet>
+  <CEffectDamage id="OrpheaChompDamage">
+    <MultiplicativeModifierArray index="OrpheaSharpFangs" Modifier="0" />
+  </CEffectDamage>
+  <!-- Abyssal Beast basic attack damage (+35% set per player by the affix) -->
+  <CEffectDamage id="OrpheaWeaponDamage">
+    <MultiplicativeModifierArray index="OrpheaAbyssalBeast" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="OrpheaWeaponOverflowingChaosDamage">
+    <MultiplicativeModifierArray index="OrpheaAbyssalBeast" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="OrpheaWeaponOverflowingChaosDeadMagicDamage">
+    <MultiplicativeModifierArray index="OrpheaAbyssalBeast" Modifier="0" />
+  </CEffectDamage>
+  <CEffectSet id="OrpheaWeaponOverflowingChaosPreImpactSet">
+    <EffectArray value="OrpheaFeralChaosConsumeSet" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaOverflowingChaosInitialSet">
+    <EffectArray value="OrpheaFeralChaosModifyToken" />
+  </CEffectSet>
+  <!-- Feral Chaos: Chaos attacks may target non-Heroes while the caster has OrpheaFeralChaosCarry.
+       Without that behavior both validators behave exactly like the originals. -->
+  <CValidatorCombine id="OrpheaOverflowingChaosAttackCombine">
+    <CombineArray index="1" value="OrpheaFeralChaosAttackTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="OrpheaWeaponNormalAttackValidator">
+    <CombineArray index="1" value="OrpheaFeralNormalAttackTarget" />
+  </CValidatorCombine>
+  <CEffectSet id="OrpheaEternalFeastImpactSet">
+    <EffectArray value="OrpheaEndlessFeastAnySet" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaEternalFeastExpireSet">
+    <EffectArray value="OrpheaEndlessFeastCountIncrement" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaEternalFeastLaunchSet">
+    <EffectArray value="OrpheaEndlessFeastCountReset" />
+  </CEffectSet>
+
+  <CEffectSet id="OrpheaDreadFinalSet">
+    <EffectArray value="OrpheaHeraldRiftPersistent" />
+    <EffectArray value="OrpheaHeraldReEruptPersistent" />
+    <EffectArray value="OrpheaAftershocksPersistent" />
+    <EffectArray value="OrpheaMawSet" />
+    <EffectArray value="OrpheaHeraldQuestSearch" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaDreadFinalImpactSet">
+    <EffectArray value="OrpheaNightTerrorsStunApply" />
+  </CEffectSet>
+  <CEffectDamage id="OrpheaDreadLineDamage">
+    <MultiplicativeModifierArray index="OrpheaDeepeningDread" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="OrpheaDreadFinalDamage">
+    <MultiplicativeModifierArray index="OrpheaDeepeningDread" Modifier="0" />
+  </CEffectDamage>
+  <CEffectSet id="OrpheaMindDevourerCDRSet">
+    <EffectArray value="OrpheaHeraldMindDevourerChargeSet" />
+  </CEffectSet>
+
+  <!-- ===================================================================
+       DANSE MACABRE (Shadow Waltz)
+       =================================================================== -->
+  <!-- Shadow Waltz hit effects against non-Heroic enemies, Structures included -->
+  <CEffectSet id="OrpheaDanseMacabreAnyEnemySet">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotHero" />
+    <EffectArray value="OrpheaDanseMacabreDashAllowedApply" />
+    <EffectArray value="OrpheaDanseMacabreModifyCooldown" />
+    <EffectArray value="OrpheaDanseMacabreRefundManaCancel" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="OrpheaDanseMacabreDashAllowedApply">
+    <Behavior value="OrpheaShadowWaltzDashAllowed" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CEffectModifyUnit id="OrpheaDanseMacabreModifyCooldown">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaShadowWaltz,Execute" CooldownOperation="Min" CooldownTimeUse="2" />
+  </CEffectModifyUnit>
+  <CEffectRemoveBehavior id="OrpheaDanseMacabreRefundManaCancel">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaShadowWaltzRefundController" />
+    <CancelBehavior value="1" />
+  </CEffectRemoveBehavior>
+
+  <!-- Danse Macabre repeatable quest: +1% Shadow Waltz damage per enemy Hero hit by the tip (En Pointe area).
+       50% retained between games through the affix's QuestRetain. -->
+  <CBehaviorTokenCounter id="OrpheaDanseMacabreQuestToken" parent="StormQuestToken">
+    <Face value="OrpheaDanseMacabreQuestToken" />
+    <Max value="15000" />
+  </CBehaviorTokenCounter>
+  <CButton id="OrpheaDanseMacabreQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_orphea_q.dds" />
+  </CButton>
+  <CAccumulatorToken id="OrpheaDanseMacabreQuestAccumulator" parent="BaseAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="OrpheaDanseMacabreQuestToken" />
+    <Scale value="0.01" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <CEffectModifyTokenCount id="OrpheaDanseMacabreQuestAddToken" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <ValidatorArray value="TargetIsHero" />
+    <TokenId value="OrpheaDanseMacabreQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Pas de Deux: after a dash, +20% Shadow Waltz damage and +15% Movement Speed for 2.5s -->
+  <CEffectApplyBehavior id="OrpheaPasDeDeuxApply">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaPasDeDeux" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="OrpheaPasDeDeux">
+    <Alignment value="Positive" />
+    <InfoIcon value="Assets\Textures\storm_ui_icon_orphea_q.dds" />
+    <BuffFlags index="RefreshStack" value="1" />
+    <Duration value="2.5" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="0.15" />
+    </Modification>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="OrpheaCasterHasPasDeDeux">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaPasDeDeux" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- Waltz miss detection (Tempo, Missed Step): applied when the cast starts,
+       removed by any hit, expires (= missed) shortly after the cast resolves -->
+  <CEffectApplyBehavior id="OrpheaWaltzMissCheckApply">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaWaltzMissCheck" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="OrpheaWaltzMissCheckRemove">
+    <Chance value="0" />
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaWaltzMissCheck" />
+  </CEffectRemoveBehavior>
+  <CBehaviorBuff id="OrpheaWaltzMissCheck">
+    <Duration value="0.75" />
+    <ExpireEffect value="OrpheaWaltzMissSet" />
+  </CBehaviorBuff>
+  <CEffectSet id="OrpheaWaltzMissSet">
+    <EffectArray value="OrpheaTempoMissResetSet" />
+    <EffectArray value="OrpheaMissedStepPenalty" />
+  </CEffectSet>
+  <CEffectModifyUnit id="OrpheaMissedStepPenalty">
+    <Chance value="0" />
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaShadowWaltz,Execute" CooldownOperation="Add" CooldownTimeUse="3" />
+  </CEffectModifyUnit>
+
+  <!-- Tempo -->
+  <CBehaviorTokenCounter id="OrpheaTempoToken" parent="StormGenericToken">
+    <InfoFlags index="Hidden" value="1" />
+    <Max value="10" />
+  </CBehaviorTokenCounter>
+  <CAccumulatorToken id="OrpheaTempoDamageAccumulator" parent="BaseAccumulator">
+    <TokenId value="OrpheaTempoToken" />
+    <Scale value="0.04" />
+  </CAccumulatorToken>
+  <CBehaviorBuff id="OrpheaTempoSpeed">
+    <Alignment value="Positive" />
+    <InfoIcon value="Assets\Textures\storm_ui_icon_orphea_q.dds" />
+    <MaxStackCount value="10" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="0.03" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="OrpheaTempoTimer">
+    <BuffFlags index="RefreshStack" value="1" />
+    <Duration value="4" />
+    <ExpireEffect value="OrpheaTempoResetSet" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="OrpheaTempoCastLock">
+    <Duration value="0.25" />
+  </CBehaviorBuff>
+  <CEffectSet id="OrpheaTempoGainSet">
+    <Chance value="0" />
+    <ValidatorArray value="OrpheaCasterLacksTempoCastLock" />
+    <EffectArray value="OrpheaTempoCastLockApply" />
+    <EffectArray value="OrpheaTempoAddToken" />
+    <EffectArray value="OrpheaTempoSpeedApply" />
+    <EffectArray value="OrpheaTempoTimerApply" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="OrpheaTempoCastLockApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaTempoCastLock" />
+  </CEffectApplyBehavior>
+  <CEffectModifyTokenCount id="OrpheaTempoAddToken" parent="BaseEffectModifyTokenCount">
+    <TokenId value="OrpheaTempoToken" />
+  </CEffectModifyTokenCount>
+  <CEffectApplyBehavior id="OrpheaTempoSpeedApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaTempoSpeed" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="OrpheaTempoTimerApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaTempoTimer" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="OrpheaTempoMissResetSet">
+    <Chance value="0" />
+    <EffectArray value="OrpheaTempoResetSet" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaTempoResetSet">
+    <EffectArray value="OrpheaTempoResetToken" />
+    <EffectArray value="OrpheaTempoSpeedRemove" />
+    <EffectArray value="OrpheaTempoTimerRemove" />
+  </CEffectSet>
+  <CEffectModifyTokenCount id="OrpheaTempoResetToken" parent="BaseEffectModifyTokenCount">
+    <TokenId value="OrpheaTempoToken" />
+    <Operation value="Set" />
+    <Value value="0" />
+  </CEffectModifyTokenCount>
+  <CEffectRemoveBehavior id="OrpheaTempoSpeedRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaTempoSpeed" />
+    <Count value="10" />
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="OrpheaTempoTimerRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaTempoTimer" />
+  </CEffectRemoveBehavior>
+  <CValidatorUnitCompareBehaviorCount id="OrpheaCasterLacksTempoCastLock">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaTempoCastLock" />
+    <Compare value="LT" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- ===================================================================
+       ABYSSAL BEAST (Chomp)
+       =================================================================== -->
+  <CBehaviorBuff id="OrpheaAbyssalBeastBehavior" parent="CarryBehaviorParent">
+    <Modification>
+      <VitalMaxFractionArray index="Life" value="0.3" />
+    </Modification>
+  </CBehaviorBuff>
+
+  <!-- Lunge then bite: the bite fires 0.1875s later, centered on Orphea after the lunge
+       (the affix shortens Chomp's cast by the same 0.1875s so the total timing is unchanged) -->
+  <CEffectSet id="OrpheaBeastChompSet">
+    <EffectArray value="OrpheaBeastLungeApplySet" />
+    <EffectArray value="OrpheaBeastChompBitePersistent" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="OrpheaBeastChompBitePersistent">
+    <WhichLocation Value="CasterUnit" />
+    <ExpireDelay value="0.1875" />
+    <ExpireEffect value="OrpheaBeastChompSizeSwitch" />
+  </CEffectCreatePersistent>
+  <CEffectSwitch id="OrpheaBeastChompSizeSwitch">
+    <CaseArray Validator="OrpheaHasWideMawMarker2" Effect="OrpheaBeastChompSearch195" />
+    <CaseArray Validator="OrpheaHasWideMawMarker1" Effect="OrpheaBeastChompSearch172" />
+    <CaseDefault value="OrpheaBeastChompSearch150" />
+  </CEffectSwitch>
+
+  <!-- Lunge movement: Backbiter's knockback (OrpheaChompKnockback) pointed forward.
+       Same speed (22) and duration (0.1875s), so about 4 distance. -->
+  <!-- (Backbiter also strips Roots first; not done here, so a Rooted Orphea just bites in place) -->
+  <CEffectSet id="OrpheaBeastLungeApplySet">
+    <EffectArray value="OrpheaBeastLungeProbeApply" />
+    <EffectArray value="OrpheaBeastLungeApply" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="OrpheaBeastLungeApply">
+    <Behavior value="OrpheaBeastLunge" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="OrpheaBeastLungeProbeApply">
+    <Behavior value="OrpheaBeastLungePathable" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="OrpheaBeastLunge" parent="PushPullParent">
+    <Duration value="0.1875" />
+    <Period value="0.0625" />
+    <Modification>
+      <ModifyFlags index="SuppressTurning" value="1" />
+      <MoveSpeedMaximum value="22" />
+      <MoveSpeedMinimum value="22" />
+    </Modification>
+    <InitialEffect value="OrpheaBeastLungeTickSet" />
+    <PeriodicEffect value="OrpheaBeastLungeTickSet" />
+    <FinalEffect value="OrpheaBeastLungeProbeRemove" />
+  </CBehaviorBuff>
+  <!-- Each tick: stop once an enemy is right in melee (its edge within 1 of Orphea's center),
+       otherwise keep pushing forward -->
+  <CEffectSet id="OrpheaBeastLungeTickSet">
+    <EffectArray value="OrpheaBeastLungeStopSearch" />
+    <EffectArray value="OrpheaBeastLungePushSet" />
+  </CEffectSet>
+  <CEffectEnumArea id="OrpheaBeastLungeStopSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="1" Effect="OrpheaBeastLungeRemoveSet">
+      <Radius value="1" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaBeastLungePushSet">
+    <ValidatorArray value="OrpheaCasterIsLunging" />
+    <EffectArray value="OrpheaBeastLungeForce" />
+  </CEffectSet>
+  <CValidatorUnitCompareBehaviorCount id="OrpheaCasterIsLunging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaBeastLunge" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyForce id="OrpheaBeastLungeForce">
+    <WhichLocation>
+      <Value value="OriginPoint" />
+      <Effect value="OrpheaChompInitialSet" />
+      <ProjectionMultiplier value="1" />
+      <ProjectionSourceEffect value="OrpheaChompInitialSet" />
+      <ProjectionSourceValue value="OriginPoint" />
+      <ProjectionTargetEffect value="OrpheaChompInitialSet" />
+      <ProjectionTargetValue value="TargetPoint" />
+      <UsesLineDash value="1" />
+      <LineDashType value="AllowedInUnpathable" />
+      <ProjectionDistanceScale value="8" />
+    </WhichLocation>
+    <WhichUnit Value="Caster" />
+    <Amount value="-5" />
+  </CEffectApplyForce>
+  <CBehaviorPathingTypeProbes id="OrpheaBeastLungePathable">
+    <Offsets RelativeFacing="Unit">
+      <OffsetVector Y="-1" />
+    </Offsets>
+    <HitMask index="Unpathable" value="1" />
+    <HitMask index="Building" value="1" />
+    <HitMask index="Cliff" value="1" />
+    <HitsChangedEffect value="OrpheaBeastLungeRemoveSet" />
+  </CBehaviorPathingTypeProbes>
+  <CEffectSet id="OrpheaBeastLungeRemoveSet">
+    <EffectArray value="OrpheaBeastLungeRemove" />
+    <EffectArray value="OrpheaBeastLungeProbeRemove" />
+  </CEffectSet>
+  <CEffectRemoveBehavior id="OrpheaBeastLungeRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaBeastLunge" />
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="OrpheaBeastLungeProbeRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="OrpheaBeastLungePathable" />
+  </CEffectRemoveBehavior>
+
+  <!-- Abyssal Symbiosis against non-Heroic enemies (Insatiable stays Hero-only) -->
+  <CEffectSet id="OrpheaBeastAnyEnemySet">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotHero" />
+    <EffectArray value="OrpheaBeastSymbiosisSet" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaBeastSymbiosisSet">
+    <ValidatorArray value="OrpheaHasAbyssalSymbiosisTalent" />
+    <EffectArray value="OrpheaBeastSymbiosisChaosToken" />
+    <EffectArray value="OrpheaBeastSymbiosisShieldApply" />
+  </CEffectSet>
+  <CEffectModifyTokenCount id="OrpheaBeastSymbiosisChaosToken" parent="BaseEffectModifyTokenCount">
+    <TokenId value="OrpheaOverflowingChaosToken" />
+    <Value value="3" />
+  </CEffectModifyTokenCount>
+  <CEffectApplyBehavior id="OrpheaBeastSymbiosisShieldApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaBeastSymbiosisShield" />
+  </CEffectApplyBehavior>
+  <!-- Half of Abyssal Symbiosis' 170 Shield; amount set by the Scaling trigger -->
+  <CBehaviorBuff id="OrpheaBeastSymbiosisShield" parent="StormShield">
+    <Duration value="3" />
+    <DamageResponse ModifyLimit="85" />
+  </CBehaviorBuff>
+
+  <!-- Feral Chaos -->
+  <CBehaviorBuff id="OrpheaFeralChaosCarry" parent="CarryBehaviorParent" />
+  <CValidatorUnitCompareBehaviorCount id="OrpheaCasterHasFeralChaos">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaFeralChaosCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="OrpheaCasterLacksFeralChaos">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaFeralChaosCarry" />
+    <Compare value="LT" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="OrpheaFeralChaosAttackTarget">
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="OrpheaCasterHasFeralChaos" />
+    <Type value="Or" />
+  </CValidatorCombine>
+  <CValidatorCombine id="OrpheaFeralNormalAttackTarget">
+    <CombineArray value="TargetNotHero" />
+    <CombineArray value="OrpheaCasterLacksFeralChaos" />
+    <Type value="And" />
+  </CValidatorCombine>
+  <CEffectModifyTokenCount id="OrpheaFeralChaosModifyToken" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotHero" />
+    <TokenId value="OrpheaOverflowingChaosToken" />
+  </CEffectModifyTokenCount>
+  <CEffectSet id="OrpheaFeralChaosConsumeSet">
+    <Chance value="0" />
+    <EffectArray value="OrpheaFeralChaosChompCDR1" />
+    <EffectArray value="OrpheaFeralChaosChompCDR2" />
+    <EffectArray value="OrpheaFeralChaosChompCDR3" />
+  </CEffectSet>
+  <CEffectModifyUnit id="OrpheaFeralChaosChompCDR1">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaChomp,Execute" CooldownOperation="Add" CooldownTimeUse="-0.5" />
+    <ValidatorArray value="OrpheaFeralChaosGE1" />
+  </CEffectModifyUnit>
+  <CEffectModifyUnit id="OrpheaFeralChaosChompCDR2">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaChomp,Execute" CooldownOperation="Add" CooldownTimeUse="-0.5" />
+    <ValidatorArray value="OrpheaFeralChaosGE2" />
+  </CEffectModifyUnit>
+  <CEffectModifyUnit id="OrpheaFeralChaosChompCDR3">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaChomp,Execute" CooldownOperation="Add" CooldownTimeUse="-0.5" />
+    <ValidatorArray value="OrpheaFeralChaosGE3" />
+  </CEffectModifyUnit>
+  <CValidatorUnitCompareTokenCount id="OrpheaFeralChaosGE1">
+    <WhichUnit Value="Caster" />
+    <TokenId value="OrpheaOverflowingChaosToken" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareTokenCount>
+  <CValidatorUnitCompareTokenCount id="OrpheaFeralChaosGE2">
+    <WhichUnit Value="Caster" />
+    <TokenId value="OrpheaOverflowingChaosToken" />
+    <Compare value="GE" />
+    <Value value="2" />
+  </CValidatorUnitCompareTokenCount>
+  <CValidatorUnitCompareTokenCount id="OrpheaFeralChaosGE3">
+    <WhichUnit Value="Caster" />
+    <TokenId value="OrpheaOverflowingChaosToken" />
+    <Compare value="GE" />
+    <Value value="3" />
+  </CValidatorUnitCompareTokenCount>
+
+  <!-- Endless Feast: Eternal Feast keeps repeating on any enemy, up to 8 repeats -->
+  <CBehaviorTokenCounter id="OrpheaEndlessFeastCounter" parent="StormGenericToken">
+    <InfoFlags index="Hidden" value="1" />
+    <Max value="99" />
+  </CBehaviorTokenCounter>
+  <CEffectSet id="OrpheaEndlessFeastAnySet">
+    <Chance value="0" />
+    <ValidatorArray value="TargetNotHero" />
+    <ValidatorArray value="OrpheaEndlessFeastBelowCap" />
+    <EffectArray value="OrpheaEndlessFeastModifyToken" />
+    <EffectArray value="OrpheaEndlessFeastApplyCasterBehavior" />
+  </CEffectSet>
+  <CEffectModifyTokenCount id="OrpheaEndlessFeastModifyToken" parent="BaseEffectModifyTokenCount">
+    <Operation value="Set" />
+    <TokenId value="OrpheaEternalFeastToken" />
+  </CEffectModifyTokenCount>
+  <CEffectApplyBehavior id="OrpheaEndlessFeastApplyCasterBehavior">
+    <Behavior value="OrpheaEternalFeastCasterBehavior" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CEffectModifyTokenCount id="OrpheaEndlessFeastCountIncrement" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <TokenId value="OrpheaEndlessFeastCounter" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="OrpheaEndlessFeastCountReset" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <TokenId value="OrpheaEndlessFeastCounter" />
+    <Operation value="Set" />
+    <Value value="0" />
+  </CEffectModifyTokenCount>
+  <CValidatorUnitCompareTokenCount id="OrpheaEndlessFeastBelowCap">
+    <WhichUnit Value="Caster" />
+    <TokenId value="OrpheaEndlessFeastCounter" />
+    <Compare value="LT" />
+    <Value value="8" />
+  </CValidatorUnitCompareTokenCount>
+
+  <!-- ===================================================================
+       HERALD OF DREAD (Dread)
+       =================================================================== -->
+  <!-- Nightmare Rift: 3 seconds, 25% Slow, no damage -->
+  <CEffectCreatePersistent id="OrpheaHeraldRiftPersistent">
+    <Chance value="0" />
+    <PeriodCount value="6" />
+    <PeriodicPeriodArray value="0.5" />
+    <PeriodicEffectArray value="OrpheaHeraldRiftSearch" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaHeraldRiftSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaHeraldRiftImpactSet">
+      <Radius value="2.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaHeraldRiftImpactSet">
+    <EffectArray value="OrpheaHeraldRiftSlowApply" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="OrpheaHeraldRiftSlowApply" parent="StormSlowApply">
+    <Behavior value="OrpheaHeraldRiftSlow" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="OrpheaHeraldRiftSlow" parent="StormSlowParent">
+    <Duration value="0.75" />
+    <Modification>
+      <UnifiedMoveSpeedFactor value="-0.25" />
+    </Modification>
+  </CBehaviorBuff>
+  <!-- Re-eruptions: the eruption spot erupts again 1s, 2s and 3s after the eruption, for 25% damage.
+       OrpheaHeraldReEruptDamage is a quarter of the eruption's damage, with the same bonuses (Ancestral Strength,
+       Growing Nightmare, Deepening Dread, a quarter of Mind Devourer's bonus), hit visuals, sounds and Chaos,
+       but no Mind Devourer quest stacks / charge refund and no Growing Nightmare quest.
+       Each re-eruption also runs the Herald quest search (1 stack if it hits an enemy Hero). -->
+  <CEffectCreatePersistent id="OrpheaHeraldReEruptPersistent">
+    <Chance value="0" />
+    <PeriodCount value="3" />
+    <PeriodicPeriodArray value="1" />
+    <PeriodicPeriodArray value="1" />
+    <PeriodicPeriodArray value="1" />
+    <PeriodicEffectArray value="OrpheaHeraldReEruptSet" />
+    <PeriodicEffectArray value="OrpheaHeraldReEruptSet" />
+    <PeriodicEffectArray value="OrpheaHeraldReEruptSet" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="OrpheaHeraldReEruptSet">
+    <TargetLocationType value="Point" />
+    <EffectArray value="OrpheaHeraldReEruptSearch" />
+    <EffectArray value="OrpheaHeraldQuestSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="OrpheaHeraldReEruptSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaHeraldReEruptImpactSet">
+      <Radius value="2.5" />
+    </AreaArray>
+    <RevealerParams Duration="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaHeraldReEruptImpactSet">
+    <EffectArray value="OrpheaHeraldReEruptDamage" />
+    <EffectArray value="OrpheaDreadApplyFinalSlow" />
+    <EffectArray value="OrpheaNightTerrorsStunApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CAccumulatorToken id="OrpheaHeraldReEruptMindDevourerAccumulator" parent="BaseAccumulator">
+    <TokenId value="OrpheaMindDevourerToken" />
+    <Scale value="1.25" />
+    <ApplicationRule value="Add" />
+    <MaxAccumulation value="37.5" />
+  </CAccumulatorToken>
+  <CEffectDamage id="OrpheaHeraldReEruptDamage" parent="StormSpell">
+    <Amount value="43.75">
+      <AccumulatorArray value="OrpheaHeraldReEruptMindDevourerAccumulator" />
+    </Amount>
+    <MultiplicativeModifierArray index="0" Validator="OrpheaAncestralStrengthDamageValidator" Modifier="0.15" Crit="1" />
+    <MultiplicativeModifierArray index="GrowingNightmareQuestComplete" Validator="OrpheaDreadHasMaxGrowingNightmareTokens" Modifier="0.5" />
+    <MultiplicativeModifierArray index="GrowingNightmarePassive" Validator="OrpheaHasGrowingNightmareTalent" Modifier="0.5" />
+    <MultiplicativeModifierArray index="OrpheaDeepeningDread" Modifier="0" />
+    <SourceButtonFace value="OrpheaDread" />
+  </CEffectDamage>
+  <!-- the eruption's hit visual and sounds, and Overflowing Chaos, for the re-eruption damage -->
+  <CActorModel id="OrpheaDreadImpactFX">
+    <On Terms="Effect.OrpheaHeraldReEruptDamage.Start; At Target" Send="Create" />
+  </CActorModel>
+  <CActorSound id="Orphea_Dread_Impact_Final">
+    <On Terms="Effect.OrpheaHeraldReEruptDamage.Start; At Target; !ValidateUnit TargetIsHero" Send="Create" />
+  </CActorSound>
+  <CActorSound id="Orphea_Dread_Impact_Final_Hero">
+    <On Terms="Effect.OrpheaHeraldReEruptDamage.Start; At Target; ValidateUnit TargetIsHero" Send="Create" />
+  </CActorSound>
+  <CBehaviorBuff id="OrpheaOverflowingChaosController">
+    <DamageResponse>
+      <RequireEffectArray value="OrpheaHeraldReEruptDamage" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CActorModel id="OrpheaHeraldReEruptFX" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaDreadSearchFX" />
+    <On Terms="Effect.OrpheaHeraldReEruptSearch.Start; At Effect" Send="Create" />
+    <HostSiteOps Ops="SOpTargetPointStationary SOpForwardOriginPoint" HoldPosition="1" HoldRotation="1" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+  <CActorSound id="Orphea_Dread_End">
+    <On Terms="Effect.OrpheaHeraldReEruptSearch.Start; At Effect" Send="Create" />
+    <On Terms="Effect.OrpheaAftershockSearch.Start; At Effect" Send="Create" />
+  </CActorSound>
+
+  <!-- Herald repeatable quest: +1% eruption radius per stack; each eruption (main + 3 re-eruptions)
+       that hits at least one enemy Hero grants 1 stack (search with MaxCount 1).
+       50% retained between games; the radius itself is set by the galaxy trigger. -->
+  <CEffectEnumArea id="OrpheaHeraldQuestSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="Heroic;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="1" Effect="OrpheaHeraldQuestAddToken">
+      <Radius value="2.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CBehaviorTokenCounter id="OrpheaHeraldQuestToken" parent="StormQuestToken">
+    <Face value="OrpheaHeraldQuestToken" />
+    <Max value="15000" />
+  </CBehaviorTokenCounter>
+  <CButton id="OrpheaHeraldQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_orphea_e.dds" />
+  </CButton>
+  <CEffectModifyTokenCount id="OrpheaHeraldQuestAddToken" parent="BaseEffectModifyTokenCount">
+    <Chance value="0" />
+    <ValidatorArray value="TargetIsHero" />
+    <TokenId value="OrpheaHeraldQuestToken" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+
+  <!-- Night Terrors (Rare): every eruption (main, Rift re-eruptions, Aftershocks) Stuns for 0.5s -->
+  <CEffectApplyBehavior id="OrpheaNightTerrorsStunApply">
+    <Chance value="0" />
+    <Behavior value="OrpheaNightTerrorsStun" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="OrpheaNightTerrorsStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+
+  <CActorModel id="OrpheaHeraldRiftFX" parent="StormModelAnimationStyleContinuous">
+    <Model value="OrpheaDreadSearchPersistentFX" />
+    <On Terms="Effect.OrpheaHeraldRiftPersistent.Start" Send="Create" />
+    <On Terms="Effect.OrpheaHeraldRiftPersistent.Stop" Send="AnimBracketStop BSD" />
+    <HostSiteOps Ops="SOpTargetPoint SOpForwardCasterPoint" HoldPosition="1" HoldRotation="1" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+
+  <!-- Mind Devourer reward with charges: once per eruption, 8s off the recharging charge
+       (the base effect sets a 6s cooldown, which would lock out the second charge) -->
+  <CEffectSet id="OrpheaHeraldMindDevourerChargeSet">
+    <Chance value="0" />
+    <ValidatorArray value="OrpheaHeraldCasterLacksMindDevourerLock" />
+    <EffectArray value="OrpheaHeraldMindDevourerLockApply" />
+    <EffectArray value="OrpheaHeraldMindDevourerChargeCDR" />
+  </CEffectSet>
+  <CEffectModifyUnit id="OrpheaHeraldMindDevourerChargeCDR">
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="OrpheaDread,Execute" CooldownOperation="Add" CooldownTimeUse="0" ChargeTimeUse="-8" />
+  </CEffectModifyUnit>
+  <CEffectApplyBehavior id="OrpheaHeraldMindDevourerLockApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaHeraldMindDevourerLock" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="OrpheaHeraldMindDevourerLock">
+    <Duration value="0.125" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="OrpheaHeraldCasterLacksMindDevourerLock">
+    <WhichUnit Value="Caster" />
+    <Behavior value="OrpheaHeraldMindDevourerLock" />
+    <Compare value="LT" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <!-- Aftershocks: 2 extra eruptions rolling back toward the cast origin -->
+  <CEffectCreatePersistent id="OrpheaAftershocksPersistent">
+    <Chance value="0" />
+    <OffsetVectorStartLocation Value="OriginPoint" />
+    <OffsetVectorEndLocation Value="TargetPoint" />
+    <PeriodCount value="2" />
+    <PeriodicEffectArray value="OrpheaAftershockSearch" />
+    <PeriodicEffectArray value="OrpheaAftershockSearch" />
+    <PeriodicPeriodArray value="0.4" />
+    <PeriodicPeriodArray value="0.4" />
+    <PeriodicOffsetArray Y="3.5" />
+    <PeriodicOffsetArray Y="7" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaAftershockSearch">
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaAftershockImpactSet">
+      <Radius value="2.5" />
+    </AreaArray>
+    <RevealerParams Duration="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaAftershockImpactSet">
+    <EffectArray value="OrpheaAftershockDamage" />
+    <EffectArray value="OrpheaDreadApplyFinalSlow" />
+    <EffectArray value="OrpheaNightTerrorsStunApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CAccumulatorToken id="OrpheaAftershockMindDevourerAccumulator" parent="BaseAccumulator">
+    <TokenId value="OrpheaMindDevourerToken" />
+    <Scale value="2.5" />
+    <ApplicationRule value="Add" />
+    <MaxAccumulation value="75" />
+  </CAccumulatorToken>
+  <CEffectDamage id="OrpheaAftershockDamage" parent="StormSpell">
+    <Amount value="87.5">
+      <AccumulatorArray value="OrpheaAftershockMindDevourerAccumulator" />
+    </Amount>
+    <AttributeFactor index="Structure" value="-0.75" />
+    <MultiplicativeModifierArray index="0" Validator="OrpheaAncestralStrengthDamageValidator" Modifier="0.15" Crit="1" />
+    <MultiplicativeModifierArray index="GrowingNightmareQuestComplete" Validator="OrpheaDreadHasMaxGrowingNightmareTokens" Modifier="0.5" />
+    <MultiplicativeModifierArray index="GrowingNightmarePassive" Validator="OrpheaHasGrowingNightmareTalent" Modifier="0.5" />
+    <MultiplicativeModifierArray index="OrpheaDeepeningDread" Modifier="0" />
+    <SourceButtonFace value="OrpheaDread" />
+  </CEffectDamage>
+  <CActorModel id="OrpheaAftershockSearchFX" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaDreadSearchFX" />
+    <On Terms="Effect.OrpheaAftershockSearch.Start; At Effect" Send="Create" />
+    <HostSiteOps Ops="SOpTargetPointStationary SOpForwardOriginPoint" HoldPosition="1" HoldRotation="1" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+  <CActorModel id="OrpheaAftershockImpactFX" parent="StormModelAnimationStyleOneShotUnit">
+    <Model value="OrpheaDreadImpactFX" />
+    <On Terms="Effect.OrpheaAftershockDamage.Start; At Target" Send="Create" />
+    <HostSiteOps Ops="SOpAttachCenter" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+
+  <!-- Maw of the Abyss: every 3rd eruption casts Crushing Jaws at the eruption -->
+  <CBehaviorTokenCounter id="OrpheaMawCounter" parent="StormGenericToken">
+    <InfoFlags index="Hidden" value="1" />
+    <Max value="3" />
+  </CBehaviorTokenCounter>
+  <CEffectSet id="OrpheaMawSet">
+    <Chance value="0" />
+    <EffectArray value="OrpheaMawIncrement" />
+    <EffectArray value="OrpheaMawFireSet" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectModifyTokenCount id="OrpheaMawIncrement" parent="BaseEffectModifyTokenCount">
+    <TokenId value="OrpheaMawCounter" />
+  </CEffectModifyTokenCount>
+  <CEffectSet id="OrpheaMawFireSet">
+    <ValidatorArray value="OrpheaMawCounterFull" />
+    <EffectArray value="OrpheaMawReset" />
+    <EffectArray value="OrpheaCrushingJawsInitialPersistent" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectModifyTokenCount id="OrpheaMawReset" parent="BaseEffectModifyTokenCount">
+    <TokenId value="OrpheaMawCounter" />
+    <Operation value="Set" />
+    <Value value="0" />
+  </CEffectModifyTokenCount>
+  <CValidatorUnitCompareTokenCount id="OrpheaMawCounterFull">
+    <WhichUnit Value="Caster" />
+    <TokenId value="OrpheaMawCounter" />
+    <Compare value="GE" />
+    <Value value="3" />
+  </CValidatorUnitCompareTokenCount>
+
+  <!-- ===================================================================
+       Size variants, visuals and targeting previews (generated)
+       =================================================================== -->
+  <!-- Shadow Waltz size variants (uniform scale around Orphea): 115/130 = Long Strides x1/x2.
+       All Chance 0; Long Strides turns one persistent + one visual on per player. -->
+  <CEffectCreatePersistent id="OrpheaDMWaltzPersistent115">
+    <Chance value="0" />
+    <PeriodicEffectArray value="OrpheaDMAllegrissimoSearch115" />
+    <PeriodicEffectArray value="OrpheaDMEnPointeSearch115" />
+    <PeriodicEffectArray value="OrpheaDMWaltzSearch115" />
+    <PeriodicEffectArray value="LockFacingToPoint" />
+    <PeriodCount value="4" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray Y="-8.625" />
+    <PeriodicOffsetArray Y="-8.625" />
+    <PeriodicOffsetArray Y="-4.6" />
+    <PeriodicOffsetArray Y="-8.625" />
+    <OffsetVectorStartLocation Value="CasterUnit" />
+    <PeriodicValidator value="CasterNotDeadOrPolymorphedOrSilencedOrStasisOrStunned" />
+    <WhichLocation Value="CasterUnit" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaDMWaltzSearch115">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaShadowWaltzImpactSet">
+      <RectangleWidth value="1.4375" />
+      <RectangleHeight value="10.0625" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.2875" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMEnPointeSearch115">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaEnPointeImpactSet">
+      <RectangleWidth value="1.4375" />
+      <RectangleHeight value="2.3" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.2875" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasEnPointeTalent" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMAllegrissimoSearch115">
+    <Marker>
+      <MatchFlags index="Id" value="1" />
+    </Marker>
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaAllegrissimoHeroHitModifyCooldown">
+      <RectangleWidth value="1.4375" />
+      <RectangleHeight value="2.3" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.2875" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasAllegrissimoTalent" />
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaDMWaltzFX115">
+    <Chance value="0" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="OrpheaDMWaltzSlashFX115" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzSearchFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX115.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMWaltzInitialFX115" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzInitialFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX115.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMWaltzTipFX115" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaEnPointImpactFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX115.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <HostSiteOps Ops="SOpCasterUnit SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CEffectCreatePersistent id="OrpheaDMWaltzPersistent130">
+    <Chance value="0" />
+    <PeriodicEffectArray value="OrpheaDMAllegrissimoSearch130" />
+    <PeriodicEffectArray value="OrpheaDMEnPointeSearch130" />
+    <PeriodicEffectArray value="OrpheaDMWaltzSearch130" />
+    <PeriodicEffectArray value="LockFacingToPoint" />
+    <PeriodCount value="4" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray Y="-9.75" />
+    <PeriodicOffsetArray Y="-9.75" />
+    <PeriodicOffsetArray Y="-5.2" />
+    <PeriodicOffsetArray Y="-9.75" />
+    <OffsetVectorStartLocation Value="CasterUnit" />
+    <PeriodicValidator value="CasterNotDeadOrPolymorphedOrSilencedOrStasisOrStunned" />
+    <WhichLocation Value="CasterUnit" />
+    <ExpireDelay value="0.0625" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaDMWaltzSearch130">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaShadowWaltzImpactSet">
+      <RectangleWidth value="1.625" />
+      <RectangleHeight value="11.375" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.325" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMEnPointeSearch130">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaEnPointeImpactSet">
+      <RectangleWidth value="1.625" />
+      <RectangleHeight value="2.6" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.325" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasEnPointeTalent" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMAllegrissimoSearch130">
+    <Marker>
+      <MatchFlags index="Id" value="1" />
+    </Marker>
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaAllegrissimoHeroHitModifyCooldown">
+      <RectangleWidth value="1.625" />
+      <RectangleHeight value="2.6" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.325" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasAllegrissimoTalent" />
+  </CEffectEnumArea>
+  <CEffectSet id="OrpheaDMWaltzFX130">
+    <Chance value="0" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="OrpheaDMWaltzSlashFX130" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzSearchFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX130.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMWaltzInitialFX130" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzInitialFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX130.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMWaltzTipFX130" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaEnPointImpactFX" />
+    <On Terms="Effect.OrpheaDMWaltzFX130.Start" Send="Create" />
+    <On Terms="Abil.OrpheaShadowWaltz.SourceInterruptStart" Send="Destroy Immediate" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <HostSiteOps Ops="SOpCasterUnit SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <!-- Chomp size variants: 150 = Abyssal Beast, 172/195 = + Wide Maw x1/x2. Centered on Orphea after the lunge. -->
+  <CEffectEnumArea id="OrpheaBeastChompSearch150">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaChompImpactSwitch">
+      <VertexArray X="-4.5" />
+      <VertexArray X="-4.5" Y="-3" />
+      <VertexArray X="-3.75" Y="-5.25" />
+      <VertexArray X="-2.25" Y="-6.75" />
+      <VertexArray Y="-7.5" />
+      <VertexArray X="2.25" Y="-6.75" />
+      <VertexArray X="3.75" Y="-5.25" />
+      <VertexArray X="4.5" Y="-3" />
+      <VertexArray X="4.5" />
+      <IndexArray Y="1" Z="7" />
+      <IndexArray Y="7" Z="8" />
+      <IndexArray X="1" Y="2" Z="7" />
+      <IndexArray X="1" Y="6" Z="7" />
+      <IndexArray X="2" Y="6" Z="7" />
+      <IndexArray X="2" Y="3" Z="6" />
+      <IndexArray X="3" Y="5" Z="6" />
+      <IndexArray X="3" Y="4" Z="5" />
+    </AreaArray>
+    <RevealerParams Duration="1" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CActorModel id="OrpheaBeastChompSearchFX150" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaChompSearchFX" />
+    <On Terms="Effect.OrpheaBeastChompSearch150.Start; At Effect" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.500000" />
+    <HostSiteOps Ops="SOpCasterUnit SOpMoveForwardBy1" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CEffectEnumArea id="OrpheaBeastChompSearch172">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaChompImpactSwitch">
+      <VertexArray X="-5.175" />
+      <VertexArray X="-5.175" Y="-3.45" />
+      <VertexArray X="-4.3125" Y="-6.0375" />
+      <VertexArray X="-2.5875" Y="-7.7625" />
+      <VertexArray Y="-8.625" />
+      <VertexArray X="2.5875" Y="-7.7625" />
+      <VertexArray X="4.3125" Y="-6.0375" />
+      <VertexArray X="5.175" Y="-3.45" />
+      <VertexArray X="5.175" />
+      <IndexArray Y="1" Z="7" />
+      <IndexArray Y="7" Z="8" />
+      <IndexArray X="1" Y="2" Z="7" />
+      <IndexArray X="1" Y="6" Z="7" />
+      <IndexArray X="2" Y="6" Z="7" />
+      <IndexArray X="2" Y="3" Z="6" />
+      <IndexArray X="3" Y="5" Z="6" />
+      <IndexArray X="3" Y="4" Z="5" />
+    </AreaArray>
+    <RevealerParams Duration="1" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CActorModel id="OrpheaBeastChompSearchFX172" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaChompSearchFX" />
+    <On Terms="Effect.OrpheaBeastChompSearch172.Start; At Effect" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.725000" />
+    <HostSiteOps Ops="SOpCasterUnit SOpMoveForwardBy1" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CEffectEnumArea id="OrpheaBeastChompSearch195">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="OrpheaChompImpactSwitch">
+      <VertexArray X="-5.85" />
+      <VertexArray X="-5.85" Y="-3.9" />
+      <VertexArray X="-4.875" Y="-6.825" />
+      <VertexArray X="-2.925" Y="-8.775" />
+      <VertexArray Y="-9.75" />
+      <VertexArray X="2.925" Y="-8.775" />
+      <VertexArray X="4.875" Y="-6.825" />
+      <VertexArray X="5.85" Y="-3.9" />
+      <VertexArray X="5.85" />
+      <IndexArray Y="1" Z="7" />
+      <IndexArray Y="7" Z="8" />
+      <IndexArray X="1" Y="2" Z="7" />
+      <IndexArray X="1" Y="6" Z="7" />
+      <IndexArray X="2" Y="6" Z="7" />
+      <IndexArray X="2" Y="3" Z="6" />
+      <IndexArray X="3" Y="5" Z="6" />
+      <IndexArray X="3" Y="4" Z="5" />
+    </AreaArray>
+    <RevealerParams Duration="1" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CActorModel id="OrpheaBeastChompSearchFX195" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaChompSearchFX" />
+    <On Terms="Effect.OrpheaBeastChompSearch195.Start; At Effect" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.950000" />
+    <HostSiteOps Ops="SOpCasterUnit SOpMoveForwardBy1" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorSound id="Orphea_ShadowWaltz_Launch_Impact">
+    <On Terms="Effect.OrpheaDMWaltzSearch115.Start; At Caster" Send="Create" />
+    <On Terms="Effect.OrpheaDMWaltzSearch130.Start; At Caster" Send="Create" />
+    <On Terms="Effect.OrpheaDMEchoSearch100.Start; At Caster" Send="Create" />
+    <On Terms="Effect.OrpheaDMEchoSearch115.Start; At Caster" Send="Create" />
+    <On Terms="Effect.OrpheaDMEchoSearch130.Start; At Caster" Send="Create" />
+  </CActorSound>
+  <CActorSound id="Orphea_Chomp_Impact_Miss">
+    <On Terms="Effect.OrpheaBeastChompSearch150.Start; At Effect" Send="Create" />
+    <On Terms="Effect.OrpheaBeastChompSearch172.Start; At Effect" Send="Create" />
+    <On Terms="Effect.OrpheaBeastChompSearch195.Start; At Effect" Send="Create" />
+  </CActorSound>
+  <!-- HeroOrphea actor: lunge sound, Chaos visual refresh -->
+  <CActorUnit id="HeroOrphea">
+    <On Terms="Behavior.OrpheaBeastLunge.On" Send="Create Orphea_Chomp_Backbiter" />
+    <On Terms="Effect.OrpheaFeralChaosModifyToken.Start" Send="TimerSet 0.062500 ChaosCheck" />
+    <On Terms="Effect.OrpheaBeastSymbiosisChaosToken.Start" Send="TimerSet 0.062500 ChaosCheck" />
+  </CActorUnit>
+  <CActorModel id="OrpheaChompGuideModel">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasAbyssalBeastMarker; ValidatePlayer OrpheaLacksWideMawMarker1" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasWideMawMarker1; ValidatePlayer OrpheaLacksWideMawMarker2" Send="SetScale 1.725000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasWideMawMarker2" Send="SetScale 1.950000" />
+  </CActorModel>
+  <!-- Danse Macabre echo: 0.25s after Shadow Waltz resolves, the same line strikes again from where it was cast.
+       Damage only (100%, En Pointe tip included): no dash, cooldown reset, Mana refund or Tempo. -->
+  <CEffectSet id="OrpheaDMEchoImpactSet">
+    <EffectArray value="OrpheaBondOfAnguishDamage" />
+    <EffectArray value="OrpheaShadowWaltzDamage" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectSet id="OrpheaDMEchoTipImpactSet">
+    <EffectArray value="OrpheaBondOfAnguishDamage" />
+    <EffectArray value="OrpheaEnPointeDamage" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="OrpheaDMEchoPersistent100">
+    <Chance value="0" />
+    <WhichLocation Value="OriginPoint" />
+    <OffsetVectorStartLocation Value="OriginPoint" />
+    <OffsetVectorEndLocation Value="TargetPoint" />
+    <PeriodCount value="2" />
+    <PeriodicEffectArray value="OrpheaDMEchoTipSearch100" />
+    <PeriodicEffectArray value="OrpheaDMEchoSearch100" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray Y="-7.5" />
+    <PeriodicOffsetArray Y="-3.3125" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaDMEchoSearch100">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoImpactSet">
+      <RectangleWidth value="1.25" />
+      <RectangleHeight value="6.875" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMEchoTipSearch100">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoTipImpactSet">
+      <RectangleWidth value="1.25" />
+      <RectangleHeight value="2" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.25" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasEnPointeTalent" />
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="OrpheaDMEchoFXPersistent100">
+    <Chance value="0" />
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicEffectArray value="OrpheaDMEchoFX100" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="OrpheaDMEchoFX100">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="OrpheaDMEchoSlashFX100" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzSearchFX" />
+    <On Terms="Effect.OrpheaDMEchoFX100.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.000000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMEchoTipFX100" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaEnPointImpactFX" />
+    <On Terms="Effect.OrpheaDMEchoFX100.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.000000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CEffectCreatePersistent id="OrpheaDMEchoPersistent115">
+    <Chance value="0" />
+    <WhichLocation Value="OriginPoint" />
+    <OffsetVectorStartLocation Value="OriginPoint" />
+    <OffsetVectorEndLocation Value="TargetPoint" />
+    <PeriodCount value="2" />
+    <PeriodicEffectArray value="OrpheaDMEchoTipSearch115" />
+    <PeriodicEffectArray value="OrpheaDMEchoSearch115" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray Y="-8.625" />
+    <PeriodicOffsetArray Y="-3.80937" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaDMEchoSearch115">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoImpactSet">
+      <RectangleWidth value="1.4375" />
+      <RectangleHeight value="7.90625" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMEchoTipSearch115">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoTipImpactSet">
+      <RectangleWidth value="1.4375" />
+      <RectangleHeight value="2.3" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.2875" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasEnPointeTalent" />
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="OrpheaDMEchoFXPersistent115">
+    <Chance value="0" />
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicEffectArray value="OrpheaDMEchoFX115" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="OrpheaDMEchoFX115">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="OrpheaDMEchoSlashFX115" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzSearchFX" />
+    <On Terms="Effect.OrpheaDMEchoFX115.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMEchoTipFX115" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaEnPointImpactFX" />
+    <On Terms="Effect.OrpheaDMEchoFX115.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CEffectCreatePersistent id="OrpheaDMEchoPersistent130">
+    <Chance value="0" />
+    <WhichLocation Value="OriginPoint" />
+    <OffsetVectorStartLocation Value="OriginPoint" />
+    <OffsetVectorEndLocation Value="TargetPoint" />
+    <PeriodCount value="2" />
+    <PeriodicEffectArray value="OrpheaDMEchoTipSearch130" />
+    <PeriodicEffectArray value="OrpheaDMEchoSearch130" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicPeriodArray value="0" />
+    <PeriodicOffsetArray Y="-9.75" />
+    <PeriodicOffsetArray Y="-4.30625" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="OrpheaDMEchoSearch130">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoImpactSet">
+      <RectangleWidth value="1.625" />
+      <RectangleHeight value="8.9375" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="OrpheaDMEchoTipSearch130">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="OrpheaDMEchoTipImpactSet">
+      <RectangleWidth value="1.625" />
+      <RectangleHeight value="2.6" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-0.325" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+    <ValidatorArray value="OrpheaHasEnPointeTalent" />
+  </CEffectEnumArea>
+  <CEffectCreatePersistent id="OrpheaDMEchoFXPersistent130">
+    <Chance value="0" />
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicEffectArray value="OrpheaDMEchoFX130" />
+  </CEffectCreatePersistent>
+  <CEffectSet id="OrpheaDMEchoFX130">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="OrpheaDMEchoSlashFX130" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaShadowWaltzSearchFX" />
+    <On Terms="Effect.OrpheaDMEchoFX130.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="OrpheaDMEchoTipFX130" parent="StormModelAnimationStyleOneShot">
+    <Model value="OrpheaEnPointImpactFX" />
+    <On Terms="Effect.OrpheaDMEchoFX130.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation" Send="SetOpacity 0.800000" />
+    <HostSiteOps Ops="SOpOriginPoint SOpForwardTargetPoint" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <!-- Shadow Waltz targeting preview for Long Strides -->
+  <CActorModel id="OrpheaShadowWaltzSplat">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasLongStridesMarker1; ValidatePlayer OrpheaLacksLongStridesMarker2" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasLongStridesMarker2" Send="SetScale 1.300000" />
+  </CActorModel>
+  <CActorModel id="OrpheaShadowWaltzGuideEnPointeDivider">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasLongStridesMarker1" Send="Destroy Immediate" />
+  </CActorModel>
+  <CActorRegionQuad id="OrpheaShadowWaltzRegion">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEnPointeTalentOrAllegrissimoTalent; ValidatePlayer OrpheaHasLongStridesMarker1; ValidatePlayer OrpheaLacksLongStridesMarker2" Send="Create OrpheaLSEnPointeDivider115" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEnPointeTalentOrAllegrissimoTalent; ValidatePlayer OrpheaHasLongStridesMarker2" Send="Create OrpheaLSEnPointeDivider130" />
+  </CActorRegionQuad>
+  <CActorModel id="OrpheaLSEnPointeDivider115" parent="StormCustomGuideModel">
+    <Model value="OrpheaShadowWaltzGuideEnPointeDivider" />
+    <On Terms="ActorCreation" Send="SetScale 1.150000" />
+    <HostSiteOps Ops="OrpheaLSEnPointeOffset115" />
+  </CActorModel>
+  <CActorSiteOpLocalOffset id="OrpheaLSEnPointeOffset115">
+    <LocalOffset Y="-7.7625" />
+  </CActorSiteOpLocalOffset>
+  <CActorModel id="OrpheaLSEnPointeDivider130" parent="StormCustomGuideModel">
+    <Model value="OrpheaShadowWaltzGuideEnPointeDivider" />
+    <On Terms="ActorCreation" Send="SetScale 1.300000" />
+    <HostSiteOps Ops="OrpheaLSEnPointeOffset130" />
+  </CActorModel>
+  <CActorSiteOpLocalOffset id="OrpheaLSEnPointeOffset130">
+    <LocalOffset Y="-8.775" />
+  </CActorSiteOpLocalOffset>
+  <!-- Eruption visual scale tiers: OrpheaEruptScale<k> = eruption radius +5% x k (granted by Galaxy, never shown). -->
+  <CTalent id="OrpheaEruptScale1">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale1">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale1" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale2">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale2">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale2" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale3">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale3">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale3" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale4">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale4">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale4" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale5">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale5">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale5" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale6">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale6">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale6" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale7">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale7">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale7" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale8">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale8">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale8" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale9">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale9">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale9" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale10">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale10">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale10" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale11">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale11">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale11" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale12">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale12">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale12" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale13">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale13">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale13" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale14">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale14">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale14" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale15">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale15">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale15" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale16">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale16">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale16" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale17">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale17">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale17" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale18">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale18">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale18" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale19">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale19">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale19" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale20">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale20">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale20" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale21">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale21">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale21" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale22">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale22">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale22" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale23">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale23">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale23" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale24">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale24">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale24" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale25">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale25">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale25" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale26">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale26">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale26" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale27">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale27">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale27" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale28">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale28">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale28" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale29">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale29">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale29" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale30">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale30">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale30" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale31">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale31">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale31" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale32">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale32">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale32" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale33">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale33">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale33" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale34">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale34">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale34" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale35">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale35">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale35" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale36">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale36">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale36" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale37">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale37">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale37" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale38">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale38">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale38" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale39">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale39">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale39" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale40">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale40">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale40" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale41">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale41">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale41" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale42">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale42">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale42" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale43">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale43">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale43" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale44">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale44">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale44" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale45">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale45">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale45" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale46">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale46">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale46" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale47">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale47">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale47" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale48">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale48">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale48" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale49">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale49">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale49" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale50">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale50">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale50" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale51">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale51">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale51" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale52">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale52">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale52" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale53">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale53">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale53" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale54">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale54">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale54" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale55">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale55">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale55" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale56">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale56">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale56" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale57">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale57">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale57" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale58">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale58">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale58" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale59">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale59">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale59" />
+  </CValidatorPlayerTalent>
+  <CTalent id="OrpheaEruptScale60">
+    <Face value="OrpheaDread" />
+  </CTalent>
+  <CValidatorPlayerTalent id="OrpheaHasEruptScale60">
+    <Find value="1" />
+    <Value value="OrpheaEruptScale60" />
+  </CValidatorPlayerTalent>
+  <!-- base Dread visuals: eruption, and the warning swirl shown before it -->
+  <CActorModel id="OrpheaDreadSearchFX">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+  <CActorModel id="OrpheaDreadSearchPersistentFX">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+  <CActorModel id="OrpheaDreadWarningModel">
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale1" Send="SetScale 1.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale2" Send="SetScale 1.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale3" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale4" Send="SetScale 1.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale5" Send="SetScale 1.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale6" Send="SetScale 1.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale7" Send="SetScale 1.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale8" Send="SetScale 1.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale9" Send="SetScale 1.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale10" Send="SetScale 1.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale11" Send="SetScale 1.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale12" Send="SetScale 1.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale13" Send="SetScale 1.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale14" Send="SetScale 1.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale15" Send="SetScale 1.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale16" Send="SetScale 1.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale17" Send="SetScale 1.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale18" Send="SetScale 1.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale19" Send="SetScale 1.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale20" Send="SetScale 2.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale21" Send="SetScale 2.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale22" Send="SetScale 2.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale23" Send="SetScale 2.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale24" Send="SetScale 2.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale25" Send="SetScale 2.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale26" Send="SetScale 2.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale27" Send="SetScale 2.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale28" Send="SetScale 2.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale29" Send="SetScale 2.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale30" Send="SetScale 2.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale31" Send="SetScale 2.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale32" Send="SetScale 2.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale33" Send="SetScale 2.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale34" Send="SetScale 2.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale35" Send="SetScale 2.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale36" Send="SetScale 2.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale37" Send="SetScale 2.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale38" Send="SetScale 2.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale39" Send="SetScale 2.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale40" Send="SetScale 3.000000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale41" Send="SetScale 3.050000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale42" Send="SetScale 3.100000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale43" Send="SetScale 3.150000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale44" Send="SetScale 3.200000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale45" Send="SetScale 3.250000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale46" Send="SetScale 3.300000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale47" Send="SetScale 3.350000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale48" Send="SetScale 3.400000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale49" Send="SetScale 3.450000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale50" Send="SetScale 3.500000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale51" Send="SetScale 3.550000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale52" Send="SetScale 3.600000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale53" Send="SetScale 3.650000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale54" Send="SetScale 3.700000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale55" Send="SetScale 3.750000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale56" Send="SetScale 3.800000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale57" Send="SetScale 3.850000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale58" Send="SetScale 3.900000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale59" Send="SetScale 3.950000" />
+    <On Terms="ActorCreation; ValidatePlayer OrpheaHasEruptScale60" Send="SetScale 4.000000" />
+  </CActorModel>
+</Catalog>

@@ -1,0 +1,1570 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
+
+  <!-- ================================================================== -->
+  <!-- Arthas Rogue archetypes: Soul Reaper (Frostmourne Hungers + Hunger -->
+  <!-- from Howling Blast), Lord of the Scourge (Death Coil splits and    -->
+  <!-- hooks, the dead rise as Ghouls) and Silver Hand (Holy twins of all -->
+  <!-- four spells, Ardent Defender and Divine Storm as Heroics).         -->
+  <!-- New entries are prefixed ArthasRogue. Every new effect hooked into -->
+  <!-- a base Arthas set is gated by its archetype's marker talent        -->
+  <!-- (player validator) or a carry behavior, so other Arthas players    -->
+  <!-- keep the base kit. The Holy twins run through the base effect      -->
+  <!-- chains (switch cases), so other archetypes' riders still apply.    -->
+  <!-- Galaxy side: HeroTriggers/Arthas.galaxy.                           -->
+  <!-- Design: D:\GameDev\Mods\HOTS\Arthas_Rogue_Archetypes.md            -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="ArthasRogueReaperCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueScourgeCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueSilverCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueDeathsReachCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueUnquenchedCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueCorpseCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueLightOfDawnCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueDivinePurposeCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <!-- Marker talents: read by player validators, so effects cast by Ghouls -->
+  <!-- and missiles are gated too (their owner has the talent).             -->
+  <CTalent id="ArthasRogueReaperMarker">
+    <Face value="ArthasFrostmourneHungers" />
+  </CTalent>
+  <CTalent id="ArthasRogueScourgeMarker">
+    <Face value="ArthasDeathCoil" />
+  </CTalent>
+  <CTalent id="ArthasRogueSilverMarker">
+    <Face value="ArthasFrozenTempest" />
+  </CTalent>
+  <CValidatorPlayerTalent id="ArthasRoguePlayerHasReaper">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="ArthasRogueReaperMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="ArthasRoguePlayerHasScourge">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="ArthasRogueScourgeMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="ArthasRoguePlayerHasSilver">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="ArthasRogueSilverMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="ArthasRoguePlayerLacksScourge">
+    <WhichPlayer Value="Caster" />
+    <Value value="ArthasRogueScourgeMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="ArthasRoguePlayerLacksSilver">
+    <WhichPlayer Value="Caster" />
+    <Value value="ArthasRogueSilverMarker" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="ArthasRogueHasImmortalCoil">
+    <WhichPlayer Value="Caster" />
+    <Find value="1" />
+    <Value value="ArthasMasteryImmortalCoilDeathCoil" />
+  </CValidatorPlayerTalent>
+
+  <!-- Health-plate bar validators (Hunger pips) -->
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasReaper">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueReaperCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterLacksReaper">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueReaperCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <CValidatorUnitFilters id="ArthasRogueTargetNotStructure">
+    <Filters value="-;Structure" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="ArthasRogueTargetNotHero">
+    <Filters value="-;Heroic" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="ArthasRogueTargetIsBoss">
+    <Filters value="MapBoss;-" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="ArthasRogueTargetNotBoss">
+    <Filters value="-;MapBoss" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="ArthasRogueTargetIsOwn">
+    <Filters value="Player;-" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitType id="ArthasRogueTargetIsRaisedGhoul">
+    <Value value="ArthasRogueGhoul" />
+  </CValidatorUnitType>
+  <CValidatorUnitType id="ArthasRogueTargetIsArmyGhoul">
+    <Value value="ArthasArmyOfTheDeadGhoul" />
+  </CValidatorUnitType>
+  <CValidatorUnitType id="ArthasRogueCasterIsRaisedGhoul">
+    <WhichUnit Value="Caster" />
+    <Value value="ArthasRogueGhoul" />
+  </CValidatorUnitType>
+  <CValidatorCombine id="ArthasRogueTargetIsGhoul">
+    <Type value="Or" />
+    <CombineArray value="ArthasRogueTargetIsRaisedGhoul" />
+    <CombineArray value="ArthasRogueTargetIsArmyGhoul" />
+  </CValidatorCombine>
+  <CValidatorCombine id="ArthasRogueTargetIsOwnGhoul">
+    <Type value="And" />
+    <CombineArray value="ArthasRogueTargetIsGhoul" />
+    <CombineArray value="ArthasRogueTargetIsOwn" />
+  </CValidatorCombine>
+  <CValidatorUnitCompareVital id="ArthasRogueTargetLifeLT35">
+    <Compare value="LT" />
+    <Type value="Fraction" />
+    <Value value="0.35" />
+  </CValidatorUnitCompareVital>
+
+  <!-- ========================== SOUL REAPER =========================== -->
+  <!-- Rework 2026-12-07 ("way too strong"): the Starter keeps only its three  -->
+  <!-- talents plus Hunger. Hunger: 0-5 ticks, +1 per enemy Hero hit by        -->
+  <!-- Howling Blast (Crusader's Charge and Fury's nova run the same impact    -->
+  <!-- set). Each tick: +5% damage dealt (ArthasRogueHungerPower stacks, kept   -->
+  <!-- equal to the token by Galaxy) and +1 Frostmourne Hungers Quest stack per -->
+  <!-- strike. Strikes no longer use Hunger up; it decays 1 tick per 3s once    -->
+  <!-- Frostmourne Hungers hasn't been used for 10s. Basic Attacks on Heroes    -->
+  <!-- take 0.5s off Frostmourne Hungers' Cooldown.                             -->
+  <!-- Removed: +30% next strike, Hungering Cold, Mana refunds, cheap Frozen    -->
+  <!-- Tempest, Quest enablers (kills/bosses), Frost Presence on any enemy,     -->
+  <!-- Sindragosa/Divine Storm Hunger, run Quest retention, Helm of Domination. -->
+  <!-- Shown as 5 pips under the Mana bar (UI/Layout/UI/ArthasRogue).           -->
+  <CBehaviorTokenCounter id="ArthasRogueHungerToken" parent="StormGenericToken">
+    <Face value="ArthasRogueHungerToken" />
+    <Max value="5" />
+  </CBehaviorTokenCounter>
+  <CButton id="ArthasRogueHungerToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_arthas_frostmournehungers_on.dds" />
+  </CButton>
+  <!-- +5% damage dealt per stack (Basic Attacks, Abilities, splash). -->
+  <CBehaviorBuff id="ArthasRogueHungerPower">
+    <InfoFlags index="Hidden" value="1" />
+    <MaxStackCount value="5" />
+    <Modification>
+      <DamageDealtFraction index="Basic" value="0.05" />
+      <DamageDealtFraction index="Ability" value="0.05" />
+      <DamageDealtFraction index="Splash" value="0.05" />
+    </Modification>
+  </CBehaviorBuff>
+  <!-- +1 Hunger per enemy Hero hit, once per Hero per cast (the 1s mark stops   -->
+  <!-- Frost Presence's path hit and the area hit both counting). Galaxy adds    -->
+  <!-- the tick (libAffx_ArthasHungerGained) when this set runs.                  -->
+  <CBehaviorBuff id="ArthasRogueHungerMark">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueTargetLacksHungerMark">
+    <WhichUnit Value="Target" />
+    <Behavior value="ArthasRogueHungerMark" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="ArthasRogueHungerMarkApply">
+    <Behavior value="ArthasRogueHungerMark" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="ArthasRogueHungerAdd">
+    <ValidatorArray value="ArthasRoguePlayerHasReaper" />
+    <ValidatorArray value="TargetIsHero" />
+    <ValidatorArray value="ArthasRogueTargetLacksHungerMark" />
+    <EffectArray value="ArthasRogueHungerMarkApply" />
+  </CEffectSet>
+
+  <CEffectDamage id="ArthasFrostmourneHungersDamage">
+    <MultiplicativeModifierArray index="ArthasRogueRazorice" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="ArthasFrostmourneHungersFrostStrikeTalentDamage">
+    <MultiplicativeModifierArray index="ArthasRogueRazorice" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Slot 1 (base ArthasHowlingBlastRootSwitch) goes through Silver Hand's -->
+  <!-- Stun switch first; see ArthasRogueHowlingCCSwitch.                    -->
+  <CEffectSet id="ArthasHowlingBlastImpactSet">
+    <EffectArray index="1" value="ArthasRogueHowlingCCSwitch" />
+    <EffectArray value="ArthasRogueHungerAdd" />
+    <EffectArray value="ArthasRogueBlastMarkApply" />
+  </CEffectSet>
+  <CEffectSet id="ArthasHowlingBlastFrostPresenceImpactSet">
+    <EffectArray value="ArthasRogueHungerAdd" />
+    <EffectArray value="ArthasRogueBlastMarkApply" />
+  </CEffectSet>
+
+  <!-- Free prime (Silver Hand's Divine Storm, Divine Purpose, Avenging Wrath): -->
+  <!-- never starts Frostmourne Hungers' Cooldown (Primed's Final effect does). -->
+  <CBehaviorBuff id="ArthasRogueFreePrimed">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_arthas_frostmournehungers_on.dds" />
+    <RemoveValidatorArray value="CasterNotDead" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasFreePrime">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueFreePrimed" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="ArthasRogueFreePrimeAndBlind">
+    <Type value="And" />
+    <CombineArray value="ArthasRogueCasterHasFreePrime" />
+    <CombineArray value="CasterIsBlindedOrTargetIsEvading" />
+  </CValidatorCombine>
+  <CEffectSwitch id="ArthasHeroWeaponFrostmourneHungersSwitch">
+    <CaseArray Validator="ArthasRogueFreePrimeAndBlind" Effect="ArthasFrostmourneHungersBlindImpactSet" />
+    <CaseArray Validator="ArthasRogueCasterHasFreePrime" Effect="ArthasFrostmourneHungersAttackSet" />
+  </CEffectSwitch>
+  <CEffectRemoveBehavior id="ArthasRogueFreePrimeRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="ArthasRogueFreePrimed" />
+    <Count value="1" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="ArthasFrostmourneHungersWeaponPostImpactSet">
+    <EffectArray value="ArthasRogueFreePrimeRemove" />
+  </CEffectSet>
+  <CEffectSet id="ArthasFrostmourneHungersBlindImpactSet">
+    <EffectArray value="ArthasRogueFreePrimeRemove" />
+  </CEffectSet>
+  <CActorModel id="ArthasFrostmourneHungersBuff">
+    <On Terms="Behavior.ArthasRogueFreePrimed.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueFreePrimed.Off" Send="TimerSet 0.100000 DelayDestroy" />
+  </CActorModel>
+
+  <!-- Strike chain. Order matters: smites first, then Fury's strikes,         -->
+  <!-- Unquenched (checks Hunger), the Soul Reaper strike dummy (Galaxy: Quest -->
+  <!-- stacks per Hunger tick, decay timer, Fury's count) and last Fury's nova. -->
+  <CEffectSet id="ArthasFrostmourneHungersAttackSet">
+    <EffectArray value="ArthasRogueVerdictSearch" />
+    <EffectArray value="ArthasRogueVerdictHeal" />
+    <EffectArray value="ArthasRogueDivinePurposeCount" />
+    <EffectArray value="ArthasRogueFuryStrikeSearch" />
+    <EffectArray value="ArthasRogueUnquenchedModifyCooldown" />
+    <EffectArray value="ArthasRogueReaperStrike" />
+    <EffectArray value="ArthasRogueFuryNovaSet" />
+    <EffectArray value="ArthasRogueScourgeStrikeRaise" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueReaperStrike">
+    <ValidatorArray value="ArthasRoguePlayerHasReaper" />
+    <ValidatorArray value="CasterNotBlindedAndTargetNotEvading" />
+  </CEffectSet>
+
+  <!-- Lord of the Scourge: a Frostmourne Hungers strike on a Hero or boss   -->
+  <!-- raises 2 Ghouls at its feet (Galaxy: libAffx_ArthasStrikeRaise).       -->
+  <CValidatorCombine id="ArthasRogueTargetIsHeroOrBoss">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="ArthasRogueTargetIsBoss" />
+  </CValidatorCombine>
+  <CEffectSet id="ArthasRogueScourgeStrikeRaise">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <ValidatorArray value="CasterNotBlindedAndTargetNotEvading" />
+    <ValidatorArray value="ArthasRogueTargetIsHeroOrBoss" />
+  </CEffectSet>
+
+  <!-- Basic Attacks on an enemy Hero: -0.5s Frostmourne Hungers Cooldown (normal -->
+  <!-- swings only; the strike itself goes through the primed weapon sets).       -->
+  <CEffectModifyUnit id="ArthasRogueReaperAttackCooldown">
+    <ValidatorArray value="ArthasRoguePlayerHasReaper" />
+    <ValidatorArray value="CasterNotBlindedAndTargetNotEvading" />
+    <ValidatorArray value="TargetIsHero" />
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="ArthasFrostmourneHungers,Execute" CooldownOperation="Add" CooldownTimeUse="-0.5" />
+  </CEffectModifyUnit>
+  <CEffectSet id="ArthasWeaponPostImpactSet">
+    <EffectArray value="ArthasRogueReaperAttackCooldown" />
+  </CEffectSet>
+
+  <!-- Death's Reach: Howling Blast marks what it hits for 3s; Galaxy lunges  -->
+  <!-- Arthas at the nearest marked enemy (Orphea's Backbiter-push lunge).    -->
+  <CBehaviorBuff id="ArthasRogueBlastMark">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="3" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasDeathsReach">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueDeathsReachCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="ArthasRogueBlastMarkApply">
+    <ValidatorArray value="ArthasRogueCasterHasDeathsReach" />
+    <Behavior value="ArthasRogueBlastMark" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="ArthasRogueReachSet">
+    <EffectArray value="ArthasRogueReachApply" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="ArthasRogueReachApply">
+    <Behavior value="ArthasRogueReachLunge" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="ArthasRogueReachLunge" parent="PushPullParent">
+    <Duration value="0.4375" />
+    <Period value="0.0625" />
+    <Modification>
+      <MoveSpeedMaximum value="22" />
+      <MoveSpeedMinimum value="22" />
+    </Modification>
+    <InitialEffect value="ArthasRogueReachTickSet" />
+    <PeriodicEffect value="ArthasRogueReachTickSet" />
+  </CBehaviorBuff>
+  <CEffectSet id="ArthasRogueReachTickSet">
+    <EffectArray value="ArthasRogueReachStopSearch" />
+    <EffectArray value="ArthasRogueReachPushSet" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueReachStopSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Self,Player,Ally,Neutral,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="1" Effect="ArthasRogueReachRemove">
+      <Radius value="1" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterIsLunging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueReachLunge" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="ArthasRogueReachPushSet">
+    <ValidatorArray value="ArthasRogueCasterIsLunging" />
+    <EffectArray value="ArthasRogueReachForce" />
+  </CEffectSet>
+  <CEffectApplyForce id="ArthasRogueReachForce">
+    <WhichLocation>
+      <Value value="TargetUnit" />
+      <Effect value="ArthasRogueReachSet" />
+    </WhichLocation>
+    <WhichUnit Value="Caster" />
+    <Amount value="-5" />
+  </CEffectApplyForce>
+  <CEffectRemoveBehavior id="ArthasRogueReachRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="ArthasRogueReachLunge" />
+  </CEffectRemoveBehavior>
+
+  <!-- Obliterate: Galaxy sets the Amount to 50% of the strike it echoes. -->
+  <CEffectDamage id="ArthasRogueObliterateDamage" parent="StormSpell">
+    <Amount value="0" />
+    <Flags index="NoScaledDealtBonus" value="1" />
+    <Flags index="NoFractionDealtBonus" value="1" />
+  </CEffectDamage>
+
+  <!-- Fury of Frostmourne: Galaxy applies FuryReady after every 3rd strike. -->
+  <CBehaviorBuff id="ArthasRogueFuryReady">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_arthas_frostmournehungers_on.dds" />
+    <RemoveValidatorArray value="CasterNotDead" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterFuryReady">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueFuryReady" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectEnumArea id="ArthasRogueFuryStrikeSearch">
+    <ValidatorArray value="ArthasRogueCasterFuryReady" />
+    <ExcludeArray Effect="ArthasFrostmourneHungersAttackSet" Value="Target" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueFuryDamage">
+      <Radius value="4" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="ArthasRogueFuryDamage" parent="ArthasFrostmourneHungersDamage">
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+  <CEffectSet id="ArthasRogueFuryNovaSet">
+    <ValidatorArray value="ArthasRogueCasterFuryReady" />
+    <EffectArray value="ArthasRogueFuryNovaSearch" />
+    <EffectArray value="ArthasRogueFuryRemove" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueFuryNovaSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasHowlingBlastImpactSet">
+      <Radius value="6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectRemoveBehavior id="ArthasRogueFuryRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="ArthasRogueFuryReady" />
+  </CEffectRemoveBehavior>
+
+  <!-- Unquenched (curse): a strike with no Hunger adds 4s to the Cooldown. -->
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasUnquenched">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueUnquenchedCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareTokenCount id="ArthasRogueCasterNoHunger">
+    <WhichUnit Value="Caster" />
+    <Compare value="LT" />
+    <Value value="1" />
+    <TokenId value="ArthasRogueHungerToken" />
+  </CValidatorUnitCompareTokenCount>
+  <CEffectModifyUnit id="ArthasRogueUnquenchedModifyCooldown">
+    <ValidatorArray value="ArthasRogueCasterHasUnquenched" />
+    <ValidatorArray value="ArthasRogueCasterNoHunger" />
+    <ImpactUnit Value="Caster" />
+    <Cost Abil="ArthasFrostmourneHungers,Execute" CooldownOperation="Add" CooldownTimeUse="4" />
+  </CEffectModifyUnit>
+
+  <!-- ======================= LORD OF THE SCOURGE ====================== -->
+  <!-- Raised Ghoul: Army of the Dead's Ghoul, 12s decay, 40 damage.       -->
+  <!-- Galaxy creates it where an enemy died within 8 of Arthas.           -->
+  <CUnit id="ArthasRogueGhoul" parent="ArthasArmyOfTheDeadGhoul">
+    <Name value="Unit/Name/ArthasArmyOfTheDeadGhoul" />
+    <LifeRegenRate value="-100" />
+  </CUnit>
+  <!-- Its actor comes from the StormMinionStandard template, like the base ghoul's. Inheriting  -->
+  <!-- from the ArthasArmyOfTheDeadGhoul actor (first build) is the pattern that gave Murky's Egg -->
+  <!-- and split fish a placeholder model in game (2026-12-06). Fields copied from the base ghoul -->
+  <!-- actor; the template names the death model and sounds after the unit, so they're set here.  -->
+  <CActorUnit id="ArthasRogueGhoul" parent="StormMinionStandard" unitName="ArthasRogueGhoul">
+    <Model value="ArthasArmyOfTheDeadGhoul" />
+    <On Terms="ActorCreation" Send="AnimPlay Birth Birth 0 0.000000" />
+    <On Terms="WeaponStart.*.AttackStart" Send="Create ArthasArmyOfTheDeadGhoulAttackSound" />
+    <DeathArray index="Normal" ModelLink="ArthasArmyOfTheDeadGhoul" SoundLink="ArthasArmyOfTheDeadGhoulDeath" VoiceLink="ArthasArmyOfTheDeadGhoulDeathVoice" />
+    <DeathArray index="Squish" AnimProps="Spell" />
+    <EventDataFootprint Actor="UnitFootprint" Model="ArthasArmyOfTheDeadGhoulFootprint" />
+    <ImpactSound value="Pet_Small_Dry_Impact" />
+    <WalkAnimMoveSpeed value="4.5" />
+    <CustomUnitStatusFrame value="UnitStatus/MinionUnitStatusFrameWithDurationBars" />
+    <UnitIcon value="Assets\Textures\storm_temp_war3_btnghoul.dds" />
+    <GroupIcon>
+      <Image value="Assets\Textures\Storm_UI_InGame_TargetInfoPanel_Unit_Arthas_Ghoul.dds" />
+    </GroupIcon>
+  </CActorUnit>
+  <CEffectDamage id="ArthasDeathCoilDamage">
+    <MultiplicativeModifierArray index="ArthasRogueUnholyMight" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="ArthasArmyOfTheDeadGhoulWeaponDamage">
+    <MultiplicativeModifierArray index="ArthasRogueRaised" Validator="ArthasRogueCasterIsRaisedGhoul" Modifier="1" />
+    <MultiplicativeModifierArray index="ArthasRogueRaiseQuest" Modifier="0" />
+  </CEffectDamage>
+  <CBehaviorTokenCounter id="ArthasRogueRaiseQuestToken" parent="StormQuestToken">
+    <Face value="ArthasRogueRaiseQuestToken" />
+    <Max value="100000" />
+  </CBehaviorTokenCounter>
+  <CButton id="ArthasRogueRaiseQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_Arthas_ArmyOfTheDead.dds" />
+  </CButton>
+  <CEffectCreateHealer id="ArthasRogueScourgeRaiseMana" parent="StormManaRestore">
+    <ImpactUnit Value="Caster" />
+    <RechargeVitalRate value="10" />
+  </CEffectCreateHealer>
+  <CEffectCreateHealer id="ArthasRogueScourgeCoilMana" parent="StormManaRestore">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <ImpactUnit Value="Caster" />
+    <RechargeVitalRate value="10" />
+  </CEffectCreateHealer>
+
+  <!-- Gorefiend's Grasp only adds range: its own Hero pull is off (the hook replaces it). -->
+  <CEffectCreatePersistent id="ArthasDeathCoilGorefiendsGraspTalentPushPullPersistent">
+    <ValidatorArray value="ArthasRoguePlayerLacksScourge" />
+  </CEffectCreatePersistent>
+  <!-- Base Deathlord (1 Hero) is replaced by Unholy Coils (2 of any enemy). -->
+  <CEffectEnumArea id="ArthasDeathCoilDeathlordTalentSearch">
+    <ValidatorArray value="ArthasRoguePlayerLacksScourge" />
+  </CEffectEnumArea>
+
+  <CEffectSet id="ArthasDeathCoilEnemySet">
+    <EffectArray value="ArthasRogueCoilSearch" />
+    <EffectArray value="ArthasRogueHammerLaunch" />
+  </CEffectSet>
+  <CEffectSet id="ArthasDeathCoiImpactSet">
+    <EffectArray value="ArthasRogueScourgeCoilMana" />
+    <EffectArray value="ArthasRogueHookLaunch" />
+  </CEffectSet>
+
+  <!-- Unholy Coils: 2 (+1 per Spreading Plague) extra coils at other enemies within 5. -->
+  <CEffectEnumArea id="ArthasRogueCoilSearch">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <ExcludeArray Effect="ArthasDeathCoilInitialSwitch" Value="Target" />
+    <SearchFilters value="-;Player,Ally,Neutral,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="2" Effect="ArthasRogueCoilLaunchSwitch">
+      <Radius value="5" />
+    </AreaArray>
+    <MaxCount value="2" />
+  </CEffectEnumArea>
+  <CEffectSwitch id="ArthasRogueCoilLaunchSwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueHammerExtraLaunch" />
+    <CaseDefault value="ArthasRogueCoilExtraLaunch" />
+  </CEffectSwitch>
+  <CEffectLaunchMissile id="ArthasRogueCoilExtraLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <ImpactEffect value="ArthasRogueCoilExtraImpactSet" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <!-- Extra coils: no Immortal Coil return, no hook, no more coils. -->
+  <CEffectSet id="ArthasRogueCoilExtraImpactSet">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasDeathCoilFrostPresenceTalentApplySlow" />
+    <EffectArray value="ArthasDeathCoilDamage" />
+    <EffectArray value="ArthasRogueScourgeCoilMana" />
+  </CEffectSet>
+  <CActorAction id="ArthasRogueCoilExtraAction" parent="GenericAttackStorm" effectImpact="ArthasRogueCoilExtraImpactSet" effectLaunch="ArthasRogueCoilExtraLaunch">
+    <Missile value="ArthasDeathCoilAttackMissile" />
+    <ImpactSiteOps Ops="SOpAttachCenter" />
+    <ImpactMap index="None" Model="ArthasDeathCoilImpact" Sound="ArthasDeathCoilMissileImpact" />
+    <ShieldFlashType value="Full" />
+  </CActorAction>
+
+  <!-- Army of the Damned: each own Ghoul throws a coil (a hammer with Silver Hand) at 50% damage. -->
+  <CEffectLaunchMissile id="ArthasRogueGhoulCoilLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <ImpactEffect value="ArthasRogueGhoulCoilImpactSet" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <CEffectDamage id="ArthasRogueGhoulCoilDamage" parent="ArthasDeathCoilDamage">
+    <MultiplicativeModifierArray index="ArthasRogueGhoulThrow" Modifier="-0.5" />
+  </CEffectDamage>
+  <CEffectSet id="ArthasRogueGhoulCoilImpactSet">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueGhoulCoilDamage" />
+  </CEffectSet>
+  <CActorAction id="ArthasRogueGhoulCoilAction" parent="GenericAttackStorm" effectImpact="ArthasRogueGhoulCoilImpactSet" effectLaunch="ArthasRogueGhoulCoilLaunch">
+    <Missile value="ArthasDeathCoilAttackMissile" />
+    <ImpactSiteOps Ops="SOpAttachCenter" />
+    <ImpactMap index="None" Model="ArthasDeathCoilImpact" Sound="ArthasDeathCoilMissileImpact" />
+    <ShieldFlashType value="Full" />
+  </CActorAction>
+  <!-- Soul Hook: Stitches's pull (the target is launched to Arthas's feet). -->
+  <!-- The drag debuff (Daze, abilities off) goes straight on the hit enemy, -->
+  <!-- in the coil's impact, as Stitches's own impact does. Until 2026-12-06 -->
+  <!-- it came from the launch's LaunchEffect, whose target can be the       -->
+  <!-- caster, so Arthas could be locked out of his spells during the pull   -->
+  <!-- with no stun bar. Nothing in the hook now targets Arthas.             -->
+  <CEffectSet id="ArthasRogueHookLaunch">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <ValidatorArray value="IsNotFlyingStorm" />
+    <ValidatorArray value="TargetNotDead" />
+    <ValidatorArray value="TargetIsGroundMover" />
+    <ValidatorArray value="ArthasRogueTargetNotStructure" />
+    <ValidatorArray value="ArthasRogueTargetNotBoss" />
+    <ValidatorArray value="TargetNotUnstoppable" />
+    <EffectArray value="ArthasRogueHookedApply" />
+    <EffectArray value="ArthasRogueHookPull" />
+  </CEffectSet>
+  <CEffectLaunchMissileAdvanced id="ArthasRogueHookPull">
+    <ValidatorArray value="IsNotFlyingStorm" />
+    <ValidatorArray value="TargetNotDead" />
+    <ValidatorArray value="TargetIsGroundMover" />
+    <LaunchLocation Value="TargetUnit" />
+    <ImpactLocation Value="CasterUnit" />
+    <FinishEffect value="ArthasRogueHookedRemove" />
+    <SharedFlags index="2D" value="1" />
+    <SharedFlags index="TravelValidation" value="1" />
+    <SharedFlags index="ValidateAbil" value="0" />
+    <SharedFlags index="ValidateTeleport" value="0" />
+    <SharedFlags index="DynamicSearchArea" value="1" />
+    <Movers Link="StitchesHookReturnMissile" />
+    <DeathType value="Unknown" />
+    <Flags index="Placement" value="1" />
+    <PlacementRange value="6" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectApplyBehavior id="ArthasRogueHookedApply">
+    <WhichUnit Value="Target" />
+    <Behavior value="ArthasRogueHooked" />
+  </CEffectApplyBehavior>
+  <!-- In the pull's finish the dragged unit is the Source (Stitches removes -->
+  <!-- StitchesHooked the same way); the Target there is Arthas.             -->
+  <CEffectRemoveBehavior id="ArthasRogueHookedRemove">
+    <WhichUnit Value="Source" />
+    <BehaviorLink value="ArthasRogueHooked" />
+  </CEffectRemoveBehavior>
+  <CBehaviorBuff id="ArthasRogueHooked" parent="StormDisplacement">
+    <Duration value="0.75" />
+    <FinalEffect value="HeroRemovePushPullDebuffs" />
+    <Modification>
+      <Height value="0.2" />
+      <BehaviorCategoriesDisable index="DebuffRoot" value="1" />
+      <BehaviorLinkDisableArray value="StormRootSuppressMoving" />
+    </Modification>
+    <Period value="0.125" />
+    <PeriodicEffect value="ArthasRogueHookTrailSwitch" />
+  </CBehaviorBuff>
+  <!-- Trail: a shadow burst left behind every 0.125s (golden with Silver Hand). -->
+  <CEffectSwitch id="ArthasRogueHookTrailSwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueHookTrailHoly" />
+    <CaseDefault value="ArthasRogueHookTrailShadow" />
+  </CEffectSwitch>
+  <CEffectSet id="ArthasRogueHookTrailShadow" />
+  <CEffectSet id="ArthasRogueHookTrailHoly" />
+  <CActorModel id="ArthasRogueHookTrailShadowModel" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.ArthasRogueHookTrailShadow.Start; At Target" Send="Create" />
+    <HostSiteOps Ops="SOpAttachOriginStationary" />
+    <Model value="ArthasDeathCoilImpact" />
+  </CActorModel>
+  <CActorModel id="ArthasRogueHookTrailHolyModel" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.ArthasRogueHookTrailHoly.Start; At Target" Send="Create" />
+    <HostSiteOps Ops="SOpAttachOriginStationary" />
+    <Model value="UtherHolyRadianceDamageImpact" />
+  </CActorModel>
+  <CActorModel id="ArthasRogueHookedFlail" parent="StormFlailStunForward">
+    <On Terms="Behavior.ArthasRogueHooked.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueHooked.Off" Send="Destroy" />
+  </CActorModel>
+
+  <!-- Corpse Explosion: Death Coil may target your own Ghoul; it explodes. -->
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasCorpse">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueCorpseCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="ArthasRogueCorpseTarget">
+    <Type value="And" />
+    <CombineArray value="ArthasRogueCasterHasCorpse" />
+    <CombineArray value="ArthasRogueTargetIsOwnGhoul" />
+  </CValidatorCombine>
+  <!-- Silver Hand may Holy Shock itself at full Health too (2026-12-06): the -->
+  <!-- base "Health not full" check refused a self-cast before.               -->
+  <CValidatorCombine id="ArthasRogueCoilLifeOrCorpse">
+    <Type value="Or" />
+    <CombineArray value="TargetLifeNotFullOrIsEnemy" />
+    <CombineArray value="ArthasRogueCorpseTarget" />
+    <CombineArray value="ArthasRogueSilverSelfTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="ArthasRogueSilverSelfTarget">
+    <Type value="And" />
+    <CombineArray value="ArthasRoguePlayerHasSilver" />
+    <CombineArray value="TargetIsSelf" />
+  </CValidatorCombine>
+  <CValidatorCombine id="ArthasRogueCoilTargetOrCorpse">
+    <Type value="Or" />
+    <CombineArray value="TargetIsSelfOrTargetIsEnemyAndNotInvuln" />
+    <CombineArray value="ArthasRogueCorpseTarget" />
+    <CombineArray value="ArthasRogueSilverAllyTarget" />
+  </CValidatorCombine>
+  <!-- Holy Shock (Silver Hand, 2026-12-06): Death Coil may target an ally to -->
+  <!-- heal it. The ability's filters now allow allies for everyone; anyone   -->
+  <!-- without Silver Hand is still refused by this switch's validators, as  -->
+  <!-- before (base: -;Ally,Missile,Item,Stasis,Dead,Hidden).                -->
+  <CAbilEffectTarget id="ArthasDeathCoil">
+    <TargetFilters value="-;Missile,Item,Stasis,Dead,Hidden" />
+  </CAbilEffectTarget>
+  <CValidatorUnitFilters id="ArthasRogueTargetIsFriend">
+    <Filters value="-;Self,Enemy,Neutral,Structure,Missile,Item,Dead" />
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="ArthasRogueSilverAllyTarget">
+    <Type value="And" />
+    <CombineArray value="ArthasRoguePlayerHasSilver" />
+    <CombineArray value="ArthasRogueTargetIsFriend" />
+  </CValidatorCombine>
+  <CEffectSwitch id="ArthasDeathCoilInitialSwitch">
+    <CaseArray index="0" Validator="ArthasRogueCorpseTarget" Effect="ArthasRogueCorpseLaunch" />
+    <CaseArray index="1" Validator="ArthasRogueSilverAllyTarget" Effect="ArthasRogueHolyShockHealSet" />
+    <CaseArray index="2" Validator="IsNotSelf" Effect="ArthasDeathCoilEnemySet" />
+    <ValidatorArray index="0" value="ArthasRogueCoilLifeOrCorpse" />
+    <ValidatorArray index="1" value="ArthasRogueCoilTargetOrCorpse" />
+  </CEffectSwitch>
+  <CEffectLaunchMissile id="ArthasRogueCorpseLaunch">
+    <ImpactEffect value="ArthasRogueCorpseImpactSet" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <CActorAction id="ArthasRogueCorpseAction" parent="GenericAttackStorm" effectImpact="ArthasRogueCorpseImpactSet" effectLaunch="ArthasRogueCorpseLaunch">
+    <Missile value="ArthasDeathCoilAttackMissile" />
+    <ImpactSiteOps Ops="SOpAttachCenter" />
+    <ImpactMap index="None" Model="ArthasDeathCoilImpact" Sound="ArthasDeathCoilMissileImpact" />
+  </CActorAction>
+  <!-- Galaxy kills the Ghoul on this set (libAffx_ArthasCorpseExplode). -->
+  <CEffectSet id="ArthasRogueCorpseImpactSet">
+    <EffectArray value="ArthasRogueCorpseExplodeSearch" />
+    <EffectArray value="ArthasRogueCorpseCoilSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueCorpseExplodeSearch">
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueCorpseDamage">
+      <Radius value="3" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="ArthasRogueCorpseDamage" parent="ArthasDeathCoilDamage">
+    <MultiplicativeModifierArray index="ArthasRogueCorpse" Modifier="1" />
+    <MultiplicativeModifierArray index="ArthasRogueUnholyMight" Modifier="0" />
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+  <CActorModel id="ArthasRogueCorpseBlast" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.ArthasRogueCorpseImpactSet.Start; At Target" Send="Create" />
+    <HostSiteOps Ops="SOpAttachOriginStationary" />
+    <Model value="ArthasDeathCoilImpact" />
+    <Scale value="2.500000,2.500000,2.500000" />
+  </CActorModel>
+  <!-- The extra coils fly from the exploding Ghoul. -->
+  <CEffectEnumArea id="ArthasRogueCorpseCoilSearch">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <SearchFilters value="-;Player,Ally,Neutral,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="2" Effect="ArthasRogueCorpseCoilLaunch">
+      <Radius value="5" />
+    </AreaArray>
+    <MaxCount value="2" />
+  </CEffectEnumArea>
+  <CEffectLaunchMissile id="ArthasRogueCorpseCoilLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <LaunchLocation Effect="ArthasRogueCorpseImpactSet" Value="TargetPoint" />
+    <ImpactEffect value="ArthasRogueCoilExtraImpactSet" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <CActorAction id="ArthasRogueCorpseCoilAction" parent="GenericAttackStorm" effectImpact="ArthasRogueCoilExtraImpactSet" effectLaunch="ArthasRogueCorpseCoilLaunch">
+    <Missile value="ArthasDeathCoilAttackMissile" />
+    <ImpactSiteOps Ops="SOpAttachCenter" />
+  </CActorAction>
+
+  <!-- Unholy Aura: Ghouls within 6 stop decaying, +20% Attack and Movement Speed. -->
+  <CBehaviorBuff id="ArthasRogueUnholyAuraCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <Period value="0.5" />
+    <PeriodicEffect value="ArthasRogueUnholyAuraSearch" />
+  </CBehaviorBuff>
+  <CEffectEnumArea id="ArthasRogueUnholyAuraSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="Player;Self,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="ArthasRogueUnholyAuraSwitch">
+      <Radius value="6" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSwitch id="ArthasRogueUnholyAuraSwitch">
+    <CaseArray Validator="ArthasRogueTargetIsRaisedGhoul" Effect="ArthasRogueUnholyAuraApply" />
+    <CaseArray Validator="ArthasRogueTargetIsArmyGhoul" Effect="ArthasRogueUnholyAuraApplyArmy" />
+  </CEffectSwitch>
+  <CEffectApplyBehavior id="ArthasRogueUnholyAuraApply">
+    <Behavior value="ArthasRogueUnholyAuraBuff" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="ArthasRogueUnholyAuraApplyArmy">
+    <Behavior value="ArthasRogueUnholyAuraBuffArmy" />
+  </CEffectApplyBehavior>
+  <!-- Cancels the raised Ghoul's decay (100/s; Rotting Flesh sets both to 200). -->
+  <CBehaviorBuff id="ArthasRogueUnholyAuraBuff">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_Arthas_ArmyOfTheDead.dds" />
+    <Duration value="0.75" />
+    <Modification>
+      <VitalRegenArray index="Life" value="100" />
+      <UnifiedMoveSpeedFactor value="0.2" />
+      <AdditiveAttackSpeedFactor value="0.2" />
+    </Modification>
+  </CBehaviorBuff>
+  <!-- Army of the Dead's Ghouls decay 60/s (1200 over 20s). -->
+  <CBehaviorBuff id="ArthasRogueUnholyAuraBuffArmy" parent="ArthasRogueUnholyAuraBuff">
+    <Modification>
+      <VitalRegenArray index="Life" value="60" />
+    </Modification>
+  </CBehaviorBuff>
+
+  <!-- ========================== SILVER HAND =========================== -->
+  <!-- Shattered Armor on any enemy hit by Crusader's Charge. -->
+  <CValidatorCombine id="ArthasRogueHeroOrSilver">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="ArthasRoguePlayerHasSilver" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="ArthasHowlingBlastShatteredArmorTalentApplyBehavior">
+    <ValidatorArray index="1" value="ArthasRogueHeroOrSilver" />
+  </CEffectApplyBehavior>
+
+  <!-- Crusader's Charge (W): Howling Blast's cast becomes a charge, then the -->
+  <!-- slam runs Howling Blast's own impact set (radius 2), whose Root turns  -->
+  <!-- into a 0.5s Stun (ArthasRogueHowlingCCSwitch below).                   -->
+  <CAbilEffectTarget id="ArthasHowlingBlast">
+    <Effect value="ArthasRogueHowlingBlastSwitch" />
+  </CAbilEffectTarget>
+  <!-- TargetLocationType Point (2026-12-07): a switch defaults to a Unit target, -->
+  <!-- so as the ability's root effect it refused ground clicks and only cast    -->
+  <!-- with a unit under the cursor. Base point-target switches all set Point    -->
+  <!-- (e.g. ArtanisBladeDashFirstLaunchMissileSwitch).                          -->
+  <CEffectSwitch id="ArthasRogueHowlingBlastSwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueChargeSet" />
+    <CaseDefault value="ArthasHowlingBlastCreatePersistent" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <!-- The ground charge again (2026-12-06, second round): for a few hours it -->
+  <!-- was a leap on a copy of Yrel's Avenging Wrath mover, which barely left  -->
+  <!-- the ground and took too long. Speed 22, stops within 0.75 of the point. -->
+  <CEffectSet id="ArthasRogueChargeSet">
+    <EffectArray value="ArthasRogueChargeApply" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="ArthasRogueChargeApply">
+    <Behavior value="ArthasRogueCharge" />
+    <WhichUnit Value="Caster" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="ArthasRogueCharge" parent="PushPullParent">
+    <Duration value="0.6875" />
+    <Period value="0.0625" />
+    <Modification>
+      <MoveSpeedMaximum value="22" />
+      <MoveSpeedMinimum value="22" />
+    </Modification>
+    <InitialEffect value="ArthasRogueChargeTickSet" />
+    <PeriodicEffect value="ArthasRogueChargeTickSet" />
+    <FinalEffect value="ArthasRogueChargeSlamSet" />
+  </CBehaviorBuff>
+  <CEffectSet id="ArthasRogueChargeTickSet">
+    <EffectArray value="ArthasRogueChargeArrive" />
+    <EffectArray value="ArthasRogueChargePushSet" />
+  </CEffectSet>
+  <CValidatorLocationCompareRange id="ArthasRogueChargeArrived">
+    <WhichLocation Value="TargetPoint" Effect="ArthasRogueChargeSet" />
+    <Compare value="LE" />
+    <Range value="0.75" />
+  </CValidatorLocationCompareRange>
+  <CEffectRemoveBehavior id="ArthasRogueChargeArrive">
+    <ValidatorArray value="ArthasRogueChargeArrived" />
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="ArthasRogueCharge" />
+  </CEffectRemoveBehavior>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterIsCharging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueCharge" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="ArthasRogueChargePushSet">
+    <ValidatorArray value="ArthasRogueCasterIsCharging" />
+    <EffectArray value="ArthasRogueChargeForce" />
+  </CEffectSet>
+  <CEffectApplyForce id="ArthasRogueChargeForce">
+    <WhichLocation>
+      <Value value="TargetPoint" />
+      <Effect value="ArthasRogueChargeSet" />
+    </WhichLocation>
+    <WhichUnit Value="Caster" />
+    <Amount value="-5" />
+  </CEffectApplyForce>
+  <!-- Galaxy counts this set for Avenging Wrath's second slam. -->
+  <CEffectSet id="ArthasRogueChargeSlamSet">
+    <EffectArray value="ArthasRogueChargeSlamSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueChargeSlamSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasHowlingBlastImpactSet">
+      <Radius value="2" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CBehaviorBuff id="ArthasRogueChargeStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="ArthasRogueChargeStunApply">
+    <Behavior value="ArthasRogueChargeStun" />
+  </CEffectApplyBehavior>
+  <!-- Howling Blast's Frost root model is created by its Root switch itself  -->
+  <!-- and only goes away when the Root ends, so a Stun sent through that     -->
+  <!-- switch left it on the target for good. Silver Hand's Stun now has its  -->
+  <!-- own switch in front (slot 1 of ArthasHowlingBlastImpactSet, set near   -->
+  <!-- the top of this file), and the base Root switch is untouched.          -->
+  <CEffectSwitch id="ArthasRogueHowlingCCSwitch">
+    <ValidatorArray value="TargetNotDead" />
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueChargeStunApply" />
+    <CaseDefault value="ArthasHowlingBlastRootSwitch" />
+  </CEffectSwitch>
+  <!-- Holy shackles (Anduin's Chastise root model) while the Stun lasts; they -->
+  <!-- play their fade when it ends.                                          -->
+  <CActorModel id="ArthasRogueChargeStunFX" parent="StormModelAnimationStyleContinuousUnit">
+    <On Terms="Behavior.ArthasRogueChargeStun.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueChargeStun.Off" Send="AnimBracketStop BSD" />
+    <On Terms="Behavior.ArthasRogueChargeStun.Destroy" Send="AnimBracketStop BSD" />
+    <HostSiteOps Ops="SOpAttachOrigin" HoldRotation="1" />
+    <Model value="AnduinChastiseRootFX" />
+  </CActorModel>
+  <CActorModel id="UtherHammerOfJusticeImpactModel">
+    <On Terms="Effect.ArthasRogueChargeStunApply.Start" Send="Create" />
+  </CActorModel>
+  <CActorModel id="UtherHammerOfJusticeCast">
+    <On Terms="Effect.ArthasRogueChargeSlamSet.Start; At Caster" Send="Create" />
+  </CActorModel>
+
+  <!-- Consecration (E): Frozen Tempest without its Slows. Galaxy adds +10% -->
+  <!-- per enemy (up to +50%), the free Mana, the ring and the radius.      -->
+  <CEffectApplyBehavior id="ArthasFrozenTempestApplySlow">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="ArthasFrozenTempestApplyAttackSpeedSlow">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterAvenging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueAvengingWrath" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectDamage id="ArthasFrozenTempestDamage">
+    <MultiplicativeModifierArray index="ArthasRogueConsecrationCount" Modifier="0" />
+    <MultiplicativeModifierArray index="ArthasRogueHallowed" Modifier="0" />
+    <MultiplicativeModifierArray index="ArthasRogueSilverQuest" Modifier="0" />
+    <MultiplicativeModifierArray index="ArthasRogueAvenging" Validator="ArthasRogueCasterAvenging" Modifier="0.5" />
+  </CEffectDamage>
+  <!-- Consecration heals Arthas for 1% of his maximum Health every second while -->
+  <!-- it is on (2026-12-06). Galaxy turns it on and off with the ring.         -->
+  <CBehaviorBuff id="ArthasRogueConsecrationHeal">
+    <InfoFlags index="Hidden" value="1" />
+    <Period value="1" />
+    <PeriodicEffect value="ArthasRogueConsecrationHealEffect" />
+  </CBehaviorBuff>
+  <CEffectCreateHealer id="ArthasRogueConsecrationHealEffect" parent="StormSelfOnlyHealingSpellPercent">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ImpactUnit Value="Caster" />
+    <RechargeVitalFraction value="0.01" />
+  </CEffectCreateHealer>
+  <CBehaviorBuff id="ArthasRogueConsecrationFreeMana">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <VitalRegenArray index="Energy" value="13" />
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueConsecrationBurning">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterConsecrating">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueConsecrationBurning" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterTempestOn">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasFrozenTempestCaster" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CBehaviorBuff id="ArthasRogueConsecrationVisual">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <!-- Yrel's ground model draws radius 5.5 at scale 1 (her Sacred Ground's -->
+  <!-- radius). Since 2026-12-06 Consecration's radius is 5.5 to match the  -->
+  <!-- ring as it showed in game, so this is scale 1. Galaxy sends SetScale -->
+  <!-- (radius / 5.5) for Aura Mastery and Avenging Wrath. (Scale 0.636 and -->
+  <!-- SetScale 1.0 showed the full 5.5 ring, so SetScale replaced or      -->
+  <!-- ignored the field; at scale 1 both readings give the same size.)    -->
+  <CActorModel id="ArthasRogueConsecrationFX" parent="StormModelAnimationStyleContinuousUnit">
+    <On Terms="Behavior.ArthasRogueConsecrationVisual.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueConsecrationVisual.Off" Send="AnimBracketStop BSD" />
+    <On Terms="ActorCreation" Send="AnimPlay Custom Custom,A PlayForever" />
+    <HostSiteOps Ops="SOpAttachOrigin SOpPointSouthWorld" HoldRotation="1" />
+    <Model value="YrelSacredGroundFX" />
+    <TeamColorStyle value="YrelSacredGroundColorStyle" />
+    <Scale value="1" />
+    <Inherits index="CloakEffect" value="0" />
+    <Inherits index="Visibility" value="0" />
+  </CActorModel>
+  <CActorSound id="ArthasRogueConsecrationLoopSound" parent="SoundContinuous">
+    <On Terms="Behavior.ArthasRogueConsecrationVisual.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueConsecrationVisual.Off" Send="Destroy" />
+    <Sound value="Yrel_SacredGround_Loop" />
+  </CActorSound>
+  <CActorSound id="ArthasRogueConsecrationEndSound" parent="SoundOneShot">
+    <On Terms="Behavior.ArthasRogueConsecrationVisual.Off" Send="Create" />
+    <Sound value="Yrel_SacredGround_End" />
+  </CActorSound>
+  <!-- Frozen Tempest's Frost ground and sounds: destroyed as soon as they -->
+  <!-- appear for Silver Hand, so only the Holy ring shows.               -->
+  <CActorModel id="ArthasFrozenTempestBuff">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="Destroy Immediate" />
+  </CActorModel>
+  <CActorSound id="ArthasFrozenTempestLoopSound">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="Destroy Immediate" />
+  </CActorSound>
+  <CActorSound id="ArthasFrozenTempestEndSound">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="Destroy Immediate" />
+  </CActorSound>
+
+  <!-- Seal of Command: each normal Basic Attack smites every other enemy in -->
+  <!-- Consecration for 25%. Templar's Verdict smites for 100% (166).        -->
+  <CAccumulatorToken id="ArthasRogueSealQuestAccumulator" parent="BaseTokenAccumulator">
+    <MaxAccumulation value="10000" />
+    <ApplicationRule value="Add" />
+    <TokenId value="ArthasFrostmourneHungersTokenCounter" />
+    <Scale value="0.1875" />
+  </CAccumulatorToken>
+  <CEffectEnumArea id="ArthasRogueSealSearch">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ValidatorArray value="ArthasRogueCasterConsecrating" />
+    <ValidatorArray value="CasterNotBlindedAndTargetNotEvading" />
+    <ImpactLocation Value="CasterUnit" />
+    <ExcludeArray Effect="ArthasWeaponDamageSet" Value="Target" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueSealDamage">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="ArthasRogueSealDamage" parent="StormSpell">
+    <Amount value="23.75">
+      <AccumulatorArray value="ArthasRogueSealQuestAccumulator" />
+    </Amount>
+    <MultiplicativeModifierArray index="ArthasRogueHallowed" Modifier="0" />
+    <MultiplicativeModifierArray index="ArthasRogueSilverQuest" Modifier="0" />
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+  <CEffectEnumArea id="ArthasRogueVerdictSearch">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ValidatorArray value="ArthasRogueCasterConsecrating" />
+    <ValidatorArray value="CasterNotBlindedAndTargetNotEvading" />
+    <ImpactLocation Value="CasterUnit" />
+    <ExcludeArray Effect="ArthasFrostmourneHungersAttackSet" Value="Target" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueVerdictDamage">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <!-- Templar's Verdict smite: the strike's base 166 (and its Quest bonus), never Hunger. -->
+  <CEffectDamage id="ArthasRogueVerdictDamage" parent="StormSpell">
+    <FlatModifierArray index="0" Accumulator="ArthasFrostmourneHungersDamageAccumulator" Modifier="71" />
+    <Amount value="95">
+      <AccumulatorArray value="ArthasFrostmourneHungersBasicAttackDamageAccumulator" />
+    </Amount>
+    <MultiplicativeModifierArray index="ArthasRogueHallowed" Modifier="0" />
+    <MultiplicativeModifierArray index="ArthasRogueSilverQuest" Modifier="0" />
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+  <!-- Holy strike. The Frost impact model is created by Frostmourne Hungers' -->
+  <!-- FX switch itself, so Silver Hand goes through its own switch and never -->
+  <!-- runs it. Yrel's Righteous Hammer impact plays instead.                 -->
+  <CEffectSet id="ArthasFrostmourneHungersWeaponPreImpactSet">
+    <EffectArray index="0" value="ArthasRogueVerdictFXSwitch" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueVerdictFXDummy" />
+  <CEffectSwitch id="ArthasRogueVerdictFXSwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueVerdictFXDummy" />
+    <CaseDefault value="ArthasFrostmourneHungersFXSwitch" />
+  </CEffectSwitch>
+  <CActorModel id="ArthasRogueVerdictImpactFX" parent="StormModelAnimationStyleOneShotUnit">
+    <Remove Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce" />
+    <On Terms="Effect.ArthasRogueVerdictFXDummy.Start; At Target" Send="Create" />
+    <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth,B Stand Death ContentPlayOnce" />
+    <HostSiteOps Ops="SOpAttachCenter SOpForwardCasterCenter" HoldRotation="1" />
+    <Model value="YrelRighteousHammerImpactFX" />
+  </CActorModel>
+  <CActorSound id="ArthasRogueVerdictImpactSound" parent="SoundOneShot">
+    <On Terms="Effect.ArthasRogueVerdictFXDummy.Start; At Target" Send="Create" />
+    <Sound value="Yrel_RighteousHammer_Impact_Large" />
+    <Layers Sound="Yrel_RighteousHammer_Impact_Large_Punch" />
+  </CActorSound>
+  <!-- Each Templar's Verdict heals Arthas for 6% of his max Health (once per strike). -->
+  <CEffectCreateHealer id="ArthasRogueVerdictHeal" parent="StormSelfOnlyHealingSpellPercent">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ImpactUnit Value="Caster" />
+    <RechargeVitalFraction value="0.06" />
+  </CEffectCreateHealer>
+  <CActorModel id="ArthasRogueVerdictHealFX" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.ArthasRogueVerdictHeal.Start; At Caster" Send="Create" />
+    <Model value="UtherFlashofLightImpact" />
+  </CActorModel>
+  <CActorModel id="UtherDivineStormImpact">
+    <On Terms="Effect.ArthasRogueVerdictDamage.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasRogueDivineStormDamage.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasRogueLightOfDawnDamage.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasRogueArdentBurstDamage.Start; At Target" Send="Create" />
+  </CActorModel>
+
+  <!-- Divine Purpose: Galaxy counts Basic Attacks while Consecration burns. -->
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasDivinePurpose">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueDivinePurposeCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="ArthasRogueDivinePurposeCount">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ValidatorArray value="ArthasRogueCasterHasDivinePurpose" />
+    <ValidatorArray value="ArthasRogueCasterConsecrating" />
+  </CEffectSet>
+  <CEffectSet id="ArthasWeaponDamageSet">
+    <EffectArray value="ArthasRogueSealSearch" />
+    <EffectArray value="ArthasRogueDivinePurposeCount" />
+  </CEffectSet>
+
+  <!-- Hammer of Wrath (Q): Death Coil's enemy cast throws a hammer instead. -->
+  <!-- 164 damage, x2 under 35% Health; a kill bounces it (3 tiers).         -->
+  <CEffectLaunchMissile id="ArthasDeathCoilLaunchMissile">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectLaunchMissile>
+  <!-- Holy Shock (2026-12-06; was Hammer of Wrath, a thrown hammer missile): -->
+  <!-- Uther's Holy Shock, instant. On an enemy it runs the old hammer impact -->
+  <!-- at once (damage, execute, kill jumps, riders); on an ally it heals.    -->
+  <!-- The ids keep the Hammer names so every rider and boon still points at  -->
+  <!-- them. Since the second round of 2026-12-06, kill jumps and Lord's      -->
+  <!-- extra Holy Shocks are instant too (beam from Arthas); only Ghoul       -->
+  <!-- hammers and the Immortal Coil return still fly as missiles.           -->
+  <CEffectSet id="ArthasRogueHammerLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <EffectArray value="ArthasRogueHammerImpactSet" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHolyShockHealSet">
+    <EffectArray value="ArthasRogueHolyShockHeal" />
+  </CEffectSet>
+  <!-- Ally heal: Death Coil's own self-heal number (275 at level 1, +4% per level). -->
+  <CEffectCreateHealer id="ArthasRogueHolyShockHeal" parent="StormHealingSpell">
+    <ValidatorArray value="NotStructureTarget" />
+    <RechargeVitalRate value="275" />
+  </CEffectCreateHealer>
+  <!-- Uther's Holy Shock beam from Arthas to the enemy, Holy Light's flash -->
+  <!-- on Arthas at every cast and on the ally it heals.                   -->
+  <CActorBeamSimple id="ArthasRogueHolyShockBeam" parent="BeamSimpleAnimationStyleOneShot">
+    <On Terms="Effect.ArthasRogueHammerLaunch.Start" Send="Create" />
+    <On Terms="Effect.ArthasRogueHammerExtraLaunch.Start" Send="Create" />
+    <On Terms="Effect.ArthasRogueHammerBounceLaunch1.Start" Send="Create" />
+    <On Terms="Effect.ArthasRogueHammerBounceLaunch2.Start" Send="Create" />
+    <On Terms="Effect.ArthasRogueHammerBounceLaunch3.Start" Send="Create" />
+    <HostLaunch Subject="_Unit" Scope="Caster" Actor="Find" />
+    <HostLaunchSiteOps Ops="SOpAttachCenter" HoldPosition="1" HoldRotation="1" />
+    <HostImpact Subject="_Unit" Scope="Target" Actor="Find" />
+    <HostImpactSiteOps Ops="SOpAttachCenter" />
+    <Model value="HolyShockBeam" />
+  </CActorBeamSimple>
+  <CActorModel id="ArthasRogueHolyShockCastFX" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.ArthasRogueHammerLaunch.Start; At Caster" Send="Create" />
+    <On Terms="Effect.ArthasRogueHolyShockHealSet.Start; At Caster" Send="Create" />
+    <Model value="UtherHolyLightImpact" />
+  </CActorModel>
+  <CActorModel id="ArthasRogueHolyShockHealFX" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.ArthasRogueHolyShockHeal.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasDeathCoilSelfSet.Start; At Caster; ValidatePlayer ArthasRoguePlayerHasSilver" Send="Create" />
+    <Model value="UtherHolyLightImpact" />
+  </CActorModel>
+  <CActorSound id="ArthasRogueHolyShockHealSound" parent="SoundOneShot">
+    <On Terms="Effect.ArthasRogueHolyShockHeal.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasDeathCoilSelfSet.Start; At Caster; ValidatePlayer ArthasRoguePlayerHasSilver" Send="Create" />
+    <Sound value="Uther_HolyLight_Impact" />
+  </CActorSound>
+  <CValidatorCombine id="ArthasRogueHammerExecute">
+    <Type value="Or" />
+    <CombineArray value="ArthasRogueTargetLifeLT35" />
+    <CombineArray value="ArthasRogueCasterAvenging" />
+  </CValidatorCombine>
+  <!-- Crit="1": the doubled hit shows as a critical strike (as Deathchill's does). -->
+  <CEffectDamage id="ArthasRogueHammerDamage" parent="ArthasDeathCoilDamage">
+    <MultiplicativeModifierArray index="ArthasRogueExecute" Validator="ArthasRogueHammerExecute" Modifier="1" Crit="1" />
+    <MultiplicativeModifierArray index="ArthasRogueUnholyMight" Modifier="0" />
+  </CEffectDamage>
+  <!-- Hammer visuals: Uther's Hammer of Justice slam at 1.6x and Yrel's       -->
+  <!-- Vindication burst on every hit; Yrel's Avenging Wrath impact on top     -->
+  <!-- when the hammer executes. The missile is Crown Prince Arthas's own      -->
+  <!-- Death Coil at 1.6x (every Death Coil missile of a Silver Hand player).  -->
+  <!-- Every Holy Shock hit (jumps and extra ones too): Uther's Holy Shock -->
+  <!-- impact and sound. Until 2026-12-06: Uther's Hammer of Justice slam  -->
+  <!-- at 1.6x and Yrel's Vindication burst.                               -->
+  <CActorModel id="ArthasRogueHammerImpactFX" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.ArthasRogueHammerDamage.Start; At Target" Send="Create" />
+    <HostSiteOps Ops="SOpAttachCenter" HoldRotation="1" />
+    <Model value="UtherHolyShockImpact" />
+    <Scale value="1.300000" />
+  </CActorModel>
+  <CActorSound id="ArthasRogueHammerImpactSound" parent="SoundOneShot">
+    <On Terms="Effect.ArthasRogueHammerDamage.Start; At Target" Send="Create" />
+    <Sound value="Uther_HolyShock_Impact" />
+  </CActorSound>
+  <CActorModel id="ArthasRogueHammerExecuteFX" parent="StormModelAnimationStyleOneShotUnit">
+    <Remove Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce" />
+    <On Terms="Effect.ArthasRogueHammerDamage.Start; At Target; ValidateEffect ArthasRogueHammerExecute" Send="Create" />
+    <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth,B Stand Death ContentPlayOnce" />
+    <HostSiteOps Ops="SOpAttachCenter" HoldRotation="1" />
+    <Model value="YrelAvengingWrathImpactUnitFX" />
+  </CActorModel>
+  <CActorMissile id="ArthasDeathCoilAttackMissile">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="ModelSwap PrinceArthasDeathCoilMissile" />
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="SetScale 1.600000" />
+  </CActorMissile>
+  <CActorModel id="ArthasDeathCoilHealImpact">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="ModelSwap PrinceArthasDeathCoilHealImpact" />
+  </CActorModel>
+  <CBehaviorBuff id="ArthasRogueHammerHit">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="2" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="ArthasRogueHammerHitApply">
+    <Behavior value="ArthasRogueHammerHit" />
+  </CEffectApplyBehavior>
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueTargetNotHammered">
+    <Behavior value="ArthasRogueHammerHit" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectLaunchMissile id="ArthasRogueHammerReturnMissile">
+    <ValidatorArray value="ArthasRogueHasImmortalCoil" />
+    <LaunchLocation Effect="ArthasRogueHammerImpactSet" Value="TargetUnit" />
+    <ImpactLocation Value="CasterUnit" />
+    <ImpactEffect value="ArthasDeathCoilImmortalCoilCreateHealer" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <CEffectSet id="ArthasRogueHammerImpactSet">
+    <EffectArray value="ArthasRogueHammerMark1Apply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasDeathCoilFrostPresenceTalentApplySlow" />
+    <EffectArray value="ArthasRogueHammerDamage" />
+    <EffectArray value="ArthasRogueHammerHitApply" />
+    <EffectArray value="ArthasRogueHammerReturnMissile" />
+    <EffectArray value="ArthasDeathCoilDeathlordManaRestore" />
+    <EffectArray value="ArthasRogueScourgeCoilMana" />
+    <EffectArray value="ArthasRogueHookLaunch" />
+    <EffectArray value="ArthasRogueHammerAWBounce1" />
+  </CEffectSet>
+  <!-- Extra Holy Shocks (with Lord of the Scourge): no jump, no hook, no return. -->
+  <!-- Instant since 2026-12-06 (they were Death Coil missiles until then).       -->
+  <CEffectSet id="ArthasRogueHammerExtraLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <EffectArray value="ArthasRogueHammerExtraImpactSet" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerExtraImpactSet">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasDeathCoilFrostPresenceTalentApplySlow" />
+    <EffectArray value="ArthasRogueHammerDamage" />
+    <EffectArray value="ArthasRogueScourgeCoilMana" />
+  </CEffectSet>
+
+  <!-- Army of the Damned hammer (Ghoul throw with Silver Hand), 50% damage. -->
+  <CEffectLaunchMissile id="ArthasRogueGhoulHammerLaunch">
+    <ValidatorArray value="TargetIsNotOwnedbyPlayer" />
+    <ImpactEffect value="ArthasRogueGhoulHammerImpactSet" />
+    <AmmoUnit value="ArthasDeathCoilMissile" />
+  </CEffectLaunchMissile>
+  <CEffectDamage id="ArthasRogueGhoulHammerDamage" parent="ArthasRogueHammerDamage">
+    <MultiplicativeModifierArray index="ArthasRogueGhoulThrow" Modifier="-0.5" />
+  </CEffectDamage>
+  <CEffectSet id="ArthasRogueGhoulHammerImpactSet">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueGhoulHammerDamage" />
+  </CEffectSet>
+  <CActorAction id="ArthasRogueGhoulHammerAction" parent="GenericAttackStorm" effectImpact="ArthasRogueGhoulHammerImpactSet" effectLaunch="ArthasRogueGhoulHammerLaunch">
+    <Missile value="ArthasDeathCoilAttackMissile" />
+    <ImpactSiteOps Ops="SOpAttachCenter" />
+    <ImpactMap index="None" Model="UtherHolyRadianceDamageImpact" />
+  </CActorAction>
+
+  <!-- Jump tiers. A fatal response on the struck enemy sends Holy Shock on -->
+  <!-- to the nearest enemy within 5 that none hit in the last 2s. Instant  -->
+  <!-- since 2026-12-06 (a Death Coil missile until then).                  -->
+  <CBehaviorBuff id="ArthasRogueHammerMark1">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.25" />
+    <DamageResponse>
+      <Chance value="1" />
+      <Handled value="ArthasRogueHammerBounceSearch1" />
+      <Priority value="15" />
+      <Fatal value="1" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueHammerMark2" parent="ArthasRogueHammerMark1">
+    <DamageResponse>
+      <Handled value="ArthasRogueHammerBounceSearch2" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="ArthasRogueHammerMark3" parent="ArthasRogueHammerMark1">
+    <DamageResponse>
+      <Handled value="ArthasRogueHammerBounceSearch3" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="ArthasRogueHammerMark1Apply">
+    <Behavior value="ArthasRogueHammerMark1" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="ArthasRogueHammerMark2Apply">
+    <Behavior value="ArthasRogueHammerMark2" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="ArthasRogueHammerMark3Apply">
+    <Behavior value="ArthasRogueHammerMark3" />
+  </CEffectApplyBehavior>
+  <CEffectEnumArea id="ArthasRogueHammerBounceSearch1">
+    <ExcludeArray Value="Target" />
+    <SearchFilters value="-;Player,Ally,Neutral,Structure,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray MaxCount="1" Effect="ArthasRogueHammerBounceLaunch1">
+      <Radius value="5" />
+    </AreaArray>
+    <MaxCount value="1" />
+  </CEffectEnumArea>
+  <CEffectEnumArea id="ArthasRogueHammerBounceSearch2" parent="ArthasRogueHammerBounceSearch1">
+    <AreaArray index="0" MaxCount="1" Effect="ArthasRogueHammerBounceLaunch2">
+      <Radius value="5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="ArthasRogueHammerBounceSearch3" parent="ArthasRogueHammerBounceSearch1">
+    <AreaArray index="0" MaxCount="1" Effect="ArthasRogueHammerBounceLaunch3">
+      <Radius value="5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="ArthasRogueHammerBounceLaunch1">
+    <ValidatorArray value="ArthasRogueTargetNotHammered" />
+    <EffectArray value="ArthasRogueHammerBounceImpact1" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerBounceLaunch2">
+    <ValidatorArray value="ArthasRogueTargetNotHammered" />
+    <EffectArray value="ArthasRogueHammerBounceImpact2" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerBounceLaunch3">
+    <ValidatorArray value="ArthasRogueTargetNotHammered" />
+    <EffectArray value="ArthasRogueHammerBounceImpact3" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerBounceImpact1">
+    <EffectArray value="ArthasRogueHammerMark2Apply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueHammerDamage" />
+    <EffectArray value="ArthasRogueHammerHitApply" />
+    <EffectArray value="ArthasRogueHammerAWBounce2" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerBounceImpact2">
+    <EffectArray value="ArthasRogueHammerMark3Apply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueHammerDamage" />
+    <EffectArray value="ArthasRogueHammerHitApply" />
+    <EffectArray value="ArthasRogueHammerAWBounce3" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerBounceImpact3">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueHammerDamage" />
+    <EffectArray value="ArthasRogueHammerHitApply" />
+  </CEffectSet>
+  <!-- Avenging Wrath: the hammer bounces even without a kill. -->
+  <CEffectSet id="ArthasRogueHammerAWBounce1">
+    <ValidatorArray value="ArthasRogueCasterAvenging" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="ArthasRogueHammerBounceSearch1" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerAWBounce2">
+    <ValidatorArray value="ArthasRogueCasterAvenging" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="ArthasRogueHammerBounceSearch2" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueHammerAWBounce3">
+    <ValidatorArray value="ArthasRogueCasterAvenging" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="ArthasRogueHammerBounceSearch3" />
+  </CEffectSet>
+
+  <!-- Light of Dawn: self-cast Hammer of Wrath also sends a wave through Consecration. -->
+  <CValidatorUnitCompareBehaviorCount id="ArthasRogueCasterHasLightOfDawn">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueLightOfDawnCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectSet id="ArthasDeathCoilSelfSet">
+    <EffectArray value="ArthasRogueLightOfDawnSet" />
+  </CEffectSet>
+  <CEffectSet id="ArthasRogueLightOfDawnSet">
+    <ValidatorArray value="ArthasRoguePlayerHasSilver" />
+    <ValidatorArray value="ArthasRogueCasterHasLightOfDawn" />
+    <ValidatorArray value="ArthasRogueCasterTempestOn" />
+    <EffectArray value="ArthasRogueLightOfDawnSearch" />
+    <EffectArray value="ArthasRogueLightOfDawnHealSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueLightOfDawnSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueLightOfDawnDamage">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="ArthasRogueLightOfDawnDamage" parent="StormSpell">
+    <Amount value="164" />
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+  <CEffectEnumArea id="ArthasRogueLightOfDawnHealSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="Heroic;Self,Neutral,Enemy,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="ArthasRogueLightOfDawnHeal">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectCreateHealer id="ArthasRogueLightOfDawnHeal" parent="StormHealingSpell">
+    <RechargeVitalRate value="275" />
+  </CEffectCreateHealer>
+  <CActorModel id="UtherHolyRadianceHealImpact">
+    <On Terms="Effect.ArthasRogueLightOfDawnHeal.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasRogueArdentHeal.Start; At Target" Send="Create" />
+    <On Terms="Effect.ArthasRogueWordOfGloryHeal.Start; At Target" Send="Create" />
+  </CActorModel>
+
+  <!-- Avenging Wrath: 8s of wings (Uther's Divine Storm wings). Galaxy times it. -->
+  <CBehaviorBuff id="ArthasRogueAvengingWrath">
+    <InfoIcon value="Assets\Textures\storm_ui_icon_yrel_avenging_wrath_active.dds" />
+    <Duration value="8" />
+  </CBehaviorBuff>
+  <CActorModel id="UtherDivineStormWings">
+    <On Terms="Behavior.ArthasRogueAvengingWrath.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueAvengingWrath.Off" Send="AnimBracketStop BSD" />
+  </CActorModel>
+
+  <!-- ============================ Holy Heroics ======================== -->
+  <!-- Summon Sindragosa becomes Divine Storm (Uther): 170 damage and a     -->
+  <!-- 1.75s Stun around Arthas (radius 3.5). Cost and Cooldown are set per -->
+  <!-- player by the Starter (80 Mana, 80s; Divine Hurricane 5.25 and 40s). -->
+  <CAbilEffectTarget id="ArthasSummonSindragosa">
+    <Effect value="ArthasRogueSindragosaSwitch" />
+  </CAbilEffectTarget>
+  <!-- Point target, like ArthasRogueHowlingBlastSwitch (see there). -->
+  <CEffectSwitch id="ArthasRogueSindragosaSwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueDivineStormSet" />
+    <CaseDefault value="ArthasSummonSindragosaCreatePersistent" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSet id="ArthasRogueDivineStormSet">
+    <EffectArray value="ArthasRogueDivineStormVisualApply" />
+    <EffectArray value="ArthasRogueDivineStormSearch" />
+  </CEffectSet>
+  <CEffectEnumArea id="ArthasRogueDivineStormSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueDivineStormImpactSet">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="ArthasRogueDivineStormImpactSet">
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="ArthasRogueDivineStormDamage" />
+    <EffectArray value="ArthasRogueDivineStormStunApply" />
+  </CEffectSet>
+  <CEffectDamage id="ArthasRogueDivineStormDamage" parent="StormSpell">
+    <Amount value="170" />
+  </CEffectDamage>
+  <CBehaviorBuff id="ArthasRogueDivineStormStun" parent="StormStun">
+    <Duration value="1.75" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="ArthasRogueDivineStormStunApply">
+    <Behavior value="ArthasRogueDivineStormStun" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="ArthasRogueDivineStormVisual">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.75" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="ArthasRogueDivineStormVisualApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueDivineStormVisual" />
+  </CEffectApplyBehavior>
+  <CActorModel id="UtherDivineStormCaster">
+    <On Terms="Behavior.ArthasRogueDivineStormVisual.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueDivineStormVisual.Off" Send="AnimBracketStop BSD" />
+  </CActorModel>
+  <CActorSound id="DivineStormSound">
+    <On Terms="Effect.ArthasRogueDivineStormSearch.Start" Send="Create" />
+  </CActorSound>
+
+  <!-- Army of the Dead becomes Ardent Defender (Yrel): a 3s barrier that   -->
+  <!-- absorbs all damage. Galaxy adds up what it absorbed, then heals 50%  -->
+  <!-- (75% and allies within 12 with Word of Glory) and bursts 50% into    -->
+  <!-- Consecration. Charges, Mana and Cooldown are set per player.         -->
+  <CAbilEffectInstant id="ArthasArmyOfTheDead">
+    <Effect value="ArthasRogueArmySwitch" />
+  </CAbilEffectInstant>
+  <CEffectSwitch id="ArthasRogueArmySwitch">
+    <CaseArray Validator="ArthasRoguePlayerHasSilver" Effect="ArthasRogueArdentSet" />
+    <CaseDefault value="ArthasArmyOfTheDeadSpawnPersistent" />
+  </CEffectSwitch>
+  <!-- Army of the Dead's charge bookkeeping stays off for Ardent Defender. -->
+  <CEffectSet id="ArthasArmyoftheDeadChargeIncrementSet">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectSet>
+  <CEffectModifyUnit id="ArthasArmyoftheDeadNPCDeathModifyChargeCooldown">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectModifyUnit>
+  <CEffectModifyUnit id="ArthasArmyoftheDeadTakedownModifyChargeCooldown">
+    <ValidatorArray value="ArthasRoguePlayerLacksSilver" />
+  </CEffectModifyUnit>
+  <CEffectSet id="ArthasRogueArdentSet">
+    <EffectArray value="ArthasRogueArdentApply" />
+    <EffectArray value="ArthasRogueArdentGhoulSearch" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="ArthasRogueArdentApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="ArthasRogueArdentBarrier" />
+  </CEffectApplyBehavior>
+  <CBehaviorBuff id="ArthasRogueArdentBarrier">
+    <Alignment value="Positive" />
+    <InfoIcon value="Assets\Textures\storm_ui_icon_yrel_ardent_defender.dds" />
+    <BehaviorCategories index="Restorable" value="1" />
+    <BehaviorCategories index="Absorbing" value="1" />
+    <DisplayDuration index="Self" value="1" />
+    <DisplayDuration index="Ally" value="1" />
+    <DisplayDuration index="Neutral" value="1" />
+    <DisplayDuration index="Enemy" value="1" />
+    <BuffFlags index="RefreshStack" value="1" />
+    <BuffFlags index="UpdateDurationWhileDisabled" value="1" />
+    <Duration value="3" />
+    <DamageResponse>
+      <Chance value="1" />
+      <Priority value="96" />
+      <RecordBehaviorShieldDamage value="1" />
+      <ModifyFraction value="0" />
+    </DamageResponse>
+  </CBehaviorBuff>
+  <!-- With Lord of the Scourge: your Ghouls within 8 get the barrier too. -->
+  <CBehaviorBuff id="ArthasRogueGhoulBarrier" parent="ArthasRogueArdentBarrier" />
+  <CEffectEnumArea id="ArthasRogueArdentGhoulSearch">
+    <ValidatorArray value="ArthasRoguePlayerHasScourge" />
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="Player;Self,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="ArthasRogueGhoulBarrierApply">
+      <Radius value="8" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectApplyBehavior id="ArthasRogueGhoulBarrierApply">
+    <ValidatorArray value="ArthasRogueTargetIsGhoul" />
+    <Behavior value="ArthasRogueGhoulBarrier" />
+  </CEffectApplyBehavior>
+  <CActorModel id="YrelArdentDefenderBuffFX">
+    <On Terms="Behavior.ArthasRogueArdentBarrier.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueArdentBarrier.Off" Send="AnimBracketStop BSD" />
+    <On Terms="Behavior.ArthasRogueGhoulBarrier.On" Send="Create" />
+    <On Terms="Behavior.ArthasRogueGhoulBarrier.Off" Send="AnimBracketStop BSD" />
+  </CActorModel>
+  <CEffectCreateHealer id="ArthasRogueArdentHeal" parent="StormSelfOnlyHealingSpell">
+    <ImpactUnit Value="Caster" />
+    <RechargeVitalRate value="0" />
+  </CEffectCreateHealer>
+  <CEffectEnumArea id="ArthasRogueWordOfGlorySearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="Heroic;Self,Neutral,Enemy,Missile,Item,Stasis,Dead,Hidden" />
+    <AreaArray Effect="ArthasRogueWordOfGloryHeal">
+      <Radius value="12" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectCreateHealer id="ArthasRogueWordOfGloryHeal" parent="StormHealingSpell">
+    <RechargeVitalRate value="0" />
+  </CEffectCreateHealer>
+  <CEffectEnumArea id="ArthasRogueArdentBurstSearch">
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="ArthasRogueArdentBurstDamage">
+      <Radius value="3.5" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectDamage id="ArthasRogueArdentBurstDamage" parent="StormSpell">
+    <Amount value="0" />
+    <Flags index="NoScaledDealtBonus" value="1" />
+    <Flags index="NoFractionDealtBonus" value="1" />
+    <AttributeFactor index="Structure" value="-0.75" />
+  </CEffectDamage>
+
+  <!-- Silver Hand Quest token (1 stack = +0.1% Consecration and Seal damage). -->
+  <CBehaviorTokenCounter id="ArthasRogueSilverQuestToken" parent="StormQuestToken">
+    <Face value="ArthasRogueSilverQuestToken" />
+    <Max value="100000" />
+  </CBehaviorTokenCounter>
+  <CButton id="ArthasRogueSilverQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_yrel_sacred_ground.dds" />
+  </CButton>
+
+  <!-- Hunger pips on the health plate. Silver Hand wears Crown Prince Arthas -->
+  <!-- (skin ArthasLichPrince's model). The first swap is done by Galaxy      -->
+  <!-- (libAffx_ArthasCrownPrinceSwap: sets the skin, loads the model, then   -->
+  <!-- swaps); a swap on SilverCarry.On here changed only the textures, as    -->
+  <!-- the model wasn't loaded yet. Each rebuilt actor (revive) swaps again.  -->
+  <CActorUnit id="HeroArthas">
+    <CustomUnitStatusFrame value="ArthasRogue/ArthasRogueUnitStatusFrame" />
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="ModelSwap ArthasSkinLichPrince" />
+  </CActorUnit>
+  <CActorModel id="HeroArthasDeathRagdoll">
+    <On Terms="ActorCreation; ValidatePlayer ArthasRoguePlayerHasSilver" Send="ModelSwap ArthasLichPrinceDeathRagdoll" />
+  </CActorModel>
+</Catalog>

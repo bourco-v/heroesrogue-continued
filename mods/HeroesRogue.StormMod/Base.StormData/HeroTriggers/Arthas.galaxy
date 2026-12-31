@@ -1,0 +1,1257 @@
+include "AffixTriggers"
+
+// ===========================================================================
+// Arthas - Rogue mode archetypes
+//   Soul Reaper        (Frostmourne Hungers + Howling Blast) - Hunger pips (+1 per Hero blasted,
+//                       +5% damage and +1 Quest stack per strike each, decay after 10s without
+//                       Frostmourne Hungers), Winter's Reach, Death's Reach lunge, Obliterate echo,
+//                       Fury of Frostmourne, Unquenched
+//   Lord of the Scourge (Death Coil + raised Ghouls)        - every enemy dying within 8 rises,
+//                       Soul Hook and Unholy Coils (data), Raise Quest, Corpse Explosion,
+//                       Unholy Aura (data), Army of the Damned, Rotting Flesh
+//   Silver Hand        (Holy twins of all four spells)      - Consecration count bonus, free Mana,
+//                       ring visual, Seal/Verdict radius, Avenging Wrath timer, Quest, Holy Heroics
+//                       (Divine Storm, Ardent Defender), Crusader's Charge stop, button art
+// Data lives in GameData/HeroData/ArthasData.xml.
+// Design: D:\GameDev\Mods\HOTS\Arthas_Rogue_Archetypes.md
+// ===========================================================================
+
+// ---------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------
+string[32] libAffx_ArAffixName;
+int[32] libAffx_ArAffixIdCache;
+int libAffx_ArAffixCached = 0;
+
+int libAffx_ArAffixCount (string affixName) {
+    int i;
+    int affix = 0;
+    for (i = 1; i <= libAffx_ArAffixCached; i += 1) {
+        if (libAffx_ArAffixName[i] == affixName) {
+            affix = libAffx_ArAffixIdCache[i];
+            break;
+        }
+    }
+    if (affix == 0) {
+        affix = libAffx_GetAffixId(affixName);
+        if (affix == 0) {
+            return 0;
+        }
+        if (libAffx_ArAffixCached < 31) {
+            libAffx_ArAffixCached += 1;
+            libAffx_ArAffixName[libAffx_ArAffixCached] = affixName;
+            libAffx_ArAffixIdCache[libAffx_ArAffixCached] = affix;
+        }
+    }
+    return libAffx_affixes[affix].count;
+}
+
+unit libAffx_ArHero () {
+    return libGame_gv_players[libAffx_player].lv_heroUnit;
+}
+
+bool libAffx_ArHeroReady (unit hero) {
+    if (hero == null) {
+        return false;
+    }
+    if (!UnitIsAlive(hero)) {
+        return false;
+    }
+    return (UnitGetType(hero) == "HeroArthas");
+}
+
+fixed libAffx_ArNow () {
+    return TimerGetElapsed(libGame_gv_gameTimer);
+}
+
+bool libAffx_ArIsHeroic (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeHeroic);
+}
+
+bool libAffx_ArIsStructure (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeStructure);
+}
+
+bool libAffx_ArIsBoss (unit target) {
+    return UnitFilterMatch(target, libAffx_player, UnitFilter(0, (1 << (c_targetFilterMapBoss - 32)), 0, 0));
+}
+
+// Living, targetable units (alliance is filtered by UnitGroupAlliance).
+unitfilter libAffx_ArEnemyFilter () {
+    return UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterItem), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterStasis - 32)));
+}
+
+unitfilter libAffx_ArOwnFilter () {
+    return UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32)));
+}
+
+fixed libAffx_ArTokens (unit hero, string token) {
+    if (hero == null || !UnitHasBehavior2(hero, token)) {
+        return 0.0;
+    }
+    return UnitGetTokenCount(hero, token);
+}
+
+void libAffx_ArLoseStacks (unit hero, string token, fixed amount) {
+    fixed stacks;
+    if (hero == null || !UnitHasBehavior2(hero, token)) {
+        return;
+    }
+    stacks = UnitGetTokenCount(hero, token);
+    UnitSetTokenCount(hero, token, MaxF(0.0, stacks - amount), hero);
+}
+
+// One stack while on, none while off.
+void libAffx_ArSetBehavior (unit hero, string behavior, bool on) {
+    int have = UnitBehaviorCount(hero, behavior);
+    if (on && have == 0) {
+        UnitBehaviorAdd(hero, behavior, hero, 1);
+    } else if (!on && have > 0) {
+        UnitBehaviorRemove(hero, behavior, have);
+    }
+}
+
+void libAffx_ArSetRef (string reference, fixed value) {
+    libAffx_CatalogReferenceSet(reference, libAffx_player, FixedToString(value, 4));
+}
+
+void libAffx_ArScale (string reference) {
+    libAffx_SetDefaultLevelScaling(reference, libAffx_player);
+}
+
+// Sets an effect's search radius only when it differs (Aura Mastery, Avenging Wrath, Helm...).
+void libAffx_ArSetRadius (string effect, fixed radius) {
+    fixed current = CatalogFieldValueGetAsFixed(c_gameCatalogEffect, effect, "AreaArray[0].Radius", libAffx_player);
+    if (AbsF(current - radius) > 0.001) {
+        CatalogFieldValueSetFixed(c_gameCatalogEffect, effect, "AreaArray[0].Radius", libAffx_player, radius);
+    }
+}
+
+void libAffx_ArSetUnitHealth (unit u, fixed maxLife) {
+    UnitSetPropertyFixed(u, c_unitPropLifeMax, maxLife);
+    UnitSetPropertyFixed(u, c_unitPropLife, maxLife);
+}
+
+void libAffx_ArStartLaneAI (unit u, point fromPos) {
+    libGame_gf_CalculateSpawnedMinionGoalPoints(libAffx_player, fromPos);
+    libAIAI_gf_MinionAIStartMinionAI(-1, u, libGame_gv_spawnedMinionLane, libGame_gv_spawnedMinionFirstWaypointIndex, false, true, false, 0, false);
+}
+
+bool libAffx_ArIsEnemyOwner (int owner) {
+    if (owner == libAffx_teamChaos) {
+        return true;
+    }
+    return (owner == libCore_gv_cOMPUTER_Hostile);
+}
+
+// A real enemy death: an enemy unit with Health, not a hallucination, missile, item or dummy.
+bool libAffx_ArIsRealEnemyDeath (unit deadUnit) {
+    if (deadUnit == null) {
+        return false;
+    }
+    if (!libAffx_ArIsEnemyOwner(UnitGetOwner(deadUnit))) {
+        return false;
+    }
+    if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+        return false;
+    }
+    if (!UnitFilterMatch(deadUnit, libAffx_player, UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterItem), 0))) {
+        return false;
+    }
+    return (UnitGetPropertyFixed(deadUnit, c_unitPropLifeMax, c_unitPropCurrent) >= 50.0);
+}
+
+bool libAffx_ArIsPrimed (unit hero) {
+    if (UnitHasBehavior2(hero, "ArthasFrostmourneHungersPrimed")) {
+        return true;
+    }
+    return UnitHasBehavior2(hero, "ArthasRogueFreePrimed");
+}
+
+// Free prime (Hungering Cold, Divine Storm, Divine Purpose, Avenging Wrath): never starts
+// Frostmourne Hungers' Cooldown. Skipped when a prime is already waiting.
+void libAffx_ArGrantFreePrime (unit hero) {
+    if (!libAffx_ArHeroReady(hero)) {
+        return;
+    }
+    if (libAffx_ArIsPrimed(hero)) {
+        return;
+    }
+    UnitBehaviorAdd(hero, "ArthasRogueFreePrimed", hero, 1);
+}
+
+fixed libAffx_ArNearestEnemyDistance = 0.0;
+
+// Nearest living enemy within radius of a position (Structures skipped when asked).
+unit libAffx_ArNearestEnemy (point center, fixed radius, bool skipStructures, string needBehavior) {
+    unitgroup nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(center, radius), libAffx_ArEnemyFilter(), 0);
+    int count = UnitGroupCount(nearby, c_unitCountAll);
+    int i;
+    unit candidate;
+    unit best = null;
+    fixed bestDist = radius + 1.0;
+    fixed dist;
+    for (i = 1; i <= count; i += 1) {
+        candidate = UnitGroupUnit(nearby, i);
+        if (candidate == null) {
+            continue;
+        }
+        if (skipStructures && libAffx_ArIsStructure(candidate)) {
+            continue;
+        }
+        if (needBehavior != "" && !UnitHasBehavior2(candidate, needBehavior)) {
+            continue;
+        }
+        dist = DistanceBetweenPoints(center, UnitGetPosition(candidate));
+        if (dist < bestDist) {
+            bestDist = dist;
+            best = candidate;
+        }
+    }
+    libAffx_ArNearestEnemyDistance = bestDist;
+    return best;
+}
+
+// Howling Blast radius (also Crusader's Charge's slam): 2, +0.4 with Frost Presence,
+// +15% per Winter's Reach.
+void libAffx_ArApplyBlastRadius () {
+    fixed radius = 2.0;
+    if (PlayerHasTalent(libAffx_player, "ArthasMasteryFrostPresenceHowlingBlast")) {
+        radius += 0.4;
+    }
+    radius = radius * (1.0 + 0.15 * IntToFixed(libAffx_ArAffixCount("ArthasWintersReach")));
+    libAffx_ArSetRadius("ArthasHowlingBlastSearch", radius);
+    libAffx_ArSetRadius("ArthasRogueChargeSlamSearch", radius);
+}
+
+// ===========================================================================
+// SOUL REAPER (reworked 2026-12-07)
+// Hunger: +1 tick (up to 5) per enemy Hero hit by Howling Blast (data: ArthasRogueHungerAdd,
+// once per Hero per cast). Each tick gives +5% damage (ArthasRogueHungerPower stacks) and
+// +1 Frostmourne Hungers Quest stack per strike. Strikes don't use Hunger up. Once Frostmourne
+// Hungers hasn't been used for 10s, Hunger loses 1 tick every 3s.
+// ===========================================================================
+fixed libAffx_ArHungerLastUse = -100.0;     // last Frostmourne Hungers cast or strike
+fixed libAffx_ArHungerLastChange = -100.0;  // last tick gained or lost
+int libAffx_ArFuryStrikes = 0;              // normal strikes since the last Fury (3 arm the next one)
+bool libAffx_ArFuryArmed = false;
+bool libAffx_ArReachUsed = false;           // Death's Reach: once per prime
+fixed libAffx_ArReachTime = -100.0;
+
+// ArthasRogueHungerPower stacks = Hunger ticks. Also runs on a dead Arthas (death clears it).
+void libAffx_ArSyncHunger (unit hero) {
+    int want;
+    int have;
+    if (hero == null || UnitGetType(hero) != "HeroArthas") {
+        return;
+    }
+    want = FixedToInt(libAffx_ArTokens(hero, "ArthasRogueHungerToken"));
+    have = UnitBehaviorCount(hero, "ArthasRogueHungerPower");
+    if (want > have) {
+        UnitBehaviorAdd(hero, "ArthasRogueHungerPower", hero, want - have);
+    } else if (want < have) {
+        UnitBehaviorRemove(hero, "ArthasRogueHungerPower", have - want);
+    }
+}
+
+void libAffx_ArSetHunger (unit hero, fixed ticks) {
+    if (hero == null || !UnitHasBehavior2(hero, "ArthasRogueHungerToken")) {
+        return;
+    }
+    UnitSetTokenCount(hero, "ArthasRogueHungerToken", MaxF(0.0, MinF(5.0, ticks)), hero);
+    libAffx_ArHungerLastChange = libAffx_ArNow();
+    libAffx_ArSyncHunger(hero);
+}
+
+bool libAffx_ArthasReaperAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArApplyBlastRadius();
+    libAffx_ArSyncHunger(libAffx_ArHero());
+    return true;
+}
+
+// Every 0.5s: Hunger decay (10s without Frostmourne Hungers, then 1 tick per 3s, never within
+// 3s of the last gain), the damage stacks, and the blast radius.
+bool libAffx_ArthasReaperPeriodic (bool testConds, bool runActions) {
+    unit hero = libAffx_ArHero();
+    fixed now = libAffx_ArNow();
+    fixed ticks;
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_ArHeroReady(hero)) {
+        return true;
+    }
+    ticks = libAffx_ArTokens(hero, "ArthasRogueHungerToken");
+    if (ticks >= 1.0 && now - libAffx_ArHungerLastUse >= 10.0 && now - libAffx_ArHungerLastChange >= 3.0) {
+        libAffx_ArSetHunger(hero, ticks - 1.0);
+    } else {
+        libAffx_ArSyncHunger(hero);
+    }
+    libAffx_ArApplyBlastRadius();
+    return true;
+}
+
+// Howling Blast hit an enemy Hero (data checks Hero, Starter and the once-per-cast mark).
+bool libAffx_ArthasHungerGained (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+        if (!libAffx_ArHeroReady(hero)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArSetHunger(hero, libAffx_ArTokens(hero, "ArthasRogueHungerToken") + 1.0);
+    return true;
+}
+
+// A Frostmourne Hungers strike landed: +1 Quest stack per Hunger tick, and it counts as a use.
+bool libAffx_ArthasReaperStrike (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    fixed ticks;
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArHungerLastUse = libAffx_ArNow();
+    ticks = libAffx_ArTokens(hero, "ArthasRogueHungerToken");
+    if (ticks >= 1.0 && UnitHasBehavior2(hero, "ArthasFrostmourneHungersTokenCounter")) {
+        libAffx_AddUnitTokenCount(hero, "ArthasFrostmourneHungersTokenCounter", ticks);
+    }
+    return true;
+}
+
+// Frostmourne Hungers cast (primed): counts as a use for the decay timer.
+bool libAffx_ArthasReaperUsed (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || caster != libAffx_ArHero()) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArHungerLastUse = libAffx_ArNow();
+    return true;
+}
+
+// Death: Hunger empties.
+bool libAffx_ArthasReaperDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (deadUnit == null || UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitGetType(deadUnit) != "HeroArthas") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (UnitHasBehavior2(deadUnit, "ArthasRogueHungerToken")) {
+        UnitSetTokenCount(deadUnit, "ArthasRogueHungerToken", 0.0, deadUnit);
+    }
+    libAffx_ArSyncHunger(deadUnit);
+    libAffx_ArFuryStrikes = 0;
+    libAffx_ArFuryArmed = false;
+    libAffx_ArReachUsed = false;
+    return true;
+}
+
+// Winter's Reach: +15% Howling Blast radius per stack.
+bool libAffx_ArthasBlastRadius (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArApplyBlastRadius();
+    return true;
+}
+
+// Death's Reach: primed, no enemy within 2.5 -> lunge at the nearest enemy within 8 that
+// Howling Blast hit in the last 3s (ArthasRogueBlastMark), once per prime.
+bool libAffx_ArthasDeathsReach (bool testConds, bool runActions) {
+    unit hero = libAffx_ArHero();
+    unit best;
+    point heroPos;
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_ArHeroReady(hero)) {
+        return true;
+    }
+    if (!libAffx_ArIsPrimed(hero)) {
+        libAffx_ArReachUsed = false;
+        return true;
+    }
+    if (libAffx_ArReachUsed) {
+        return true;
+    }
+    if (UnitHasBehavior2(hero, "ArthasRogueReachLunge") || UnitHasBehavior2(hero, "ArthasRogueCharge")) {
+        return true;
+    }
+    if (libAffx_ArNow() - libAffx_ArReachTime < 1.0) {
+        return true;
+    }
+    heroPos = UnitGetPosition(hero);
+    if (libAffx_ArNearestEnemy(heroPos, 2.5, true, "") != null) {
+        return true;
+    }
+    best = libAffx_ArNearestEnemy(heroPos, 8.0, true, "ArthasRogueBlastMark");
+    if (best == null) {
+        return true;
+    }
+    libAffx_ArReachUsed = true;
+    libAffx_ArReachTime = libAffx_ArNow();
+    UnitCreateEffectUnit(hero, "ArthasRogueReachSet", best);
+    UnitIssueOrder(hero, OrderTargetingUnit(AbilityCommand("attack", 0), best), c_orderQueueReplace);
+    return true;
+}
+
+// Obliterate: 0.25s after each Frostmourne Hungers strike, 50% of what it dealt (Hunger included).
+bool libAffx_ArthasObliterate (bool testConds, bool runActions) {
+    unit victim = EventUnit();
+    unit attacker = EventUnitDamageSourceUnit();
+    fixed amount = 0.0;
+    unit hero;
+    if (testConds) {
+        if (EventUnitDamageEffect() != "ArthasFrostmourneHungersDamage") {
+            return false;
+        }
+        if (attacker == null || UnitGetOwner(attacker) != libAffx_player) {
+            return false;
+        }
+        if (victim == null || UnitGetOwner(victim) == libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    amount = (EventUnitDamageAmount() + EventUnitDamageBehaviorShield()) * 0.5;
+    if (amount <= 0.0) {
+        return true;
+    }
+    Wait(0.25, c_timeGame);
+    hero = libAffx_ArHero();
+    if (!libAffx_ArHeroReady(hero) || !UnitIsAlive(victim)) {
+        return true;
+    }
+    CatalogFieldValueSetFixed(c_gameCatalogEffect, "ArthasRogueObliterateDamage", "Amount", libAffx_player, amount);
+    UnitCreateEffectUnit(hero, "ArthasRogueObliterateDamage", victim);
+    return true;
+}
+
+// Fury of Frostmourne: every 4th strike. 3 normal strikes arm the 4th (ArthasRogueFuryReady);
+// the Fury strike itself doesn't count. The buff goes on a tick later so the arming strike's
+// own Fury nova check (later in the same effect set) can't see it.
+bool libAffx_ArthasFuryCount (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_ArFuryArmed) {
+        libAffx_ArFuryArmed = false;
+        return true;
+    }
+    libAffx_ArFuryStrikes += 1;
+    if (libAffx_ArFuryStrikes < 3) {
+        return true;
+    }
+    libAffx_ArFuryStrikes = 0;
+    libAffx_ArFuryArmed = true;
+    Wait(0.0625, c_timeGame);
+    hero = libAffx_ArHero();
+    if (libAffx_ArHeroReady(hero) && !UnitHasBehavior2(hero, "ArthasRogueFuryReady")) {
+        UnitBehaviorAdd(hero, "ArthasRogueFuryReady", hero, 1);
+    } else if (!libAffx_ArHeroReady(hero)) {
+        libAffx_ArFuryArmed = false;
+    }
+    return true;
+}
+
+bool libAffx_ArthasFuryScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueFuryDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueFuryDamage,FlatModifierArray[0].Modifier", player);
+    return true;
+}
+
+// ===========================================================================
+// LORD OF THE SCOURGE
+// ===========================================================================
+int libAffx_ArRaiseQuestApplied = -1;
+
+int libAffx_ArRaiseQuest (unit hero) {
+    return FixedToInt(libAffx_ArTokens(hero, "ArthasRogueRaiseQuestToken"));
+}
+
+// Ghoul Damage +0.2% per Quest stack (raised Ghouls and Army of the Dead's).
+void libAffx_ArApplyRaiseQuest (unit hero) {
+    int quest;
+    if (hero == null) {
+        return;
+    }
+    quest = libAffx_ArRaiseQuest(hero);
+    if (quest == libAffx_ArRaiseQuestApplied) {
+        return;
+    }
+    libAffx_ArRaiseQuestApplied = quest;
+    libAffx_ArSetRef("Effect,ArthasArmyOfTheDeadGhoulWeaponDamage,MultiplicativeModifierArray[ArthasRogueRaiseQuest].Modifier", IntToFixed(quest) * 0.002);
+}
+
+// Level scaling of Ghoul Health, read from Army of the Dead's Ghoul (1200 at level 1, +4% per level).
+fixed libAffx_ArGhoulScale () {
+    fixed life = CatalogFieldValueGetAsFixed(c_gameCatalogUnit, "ArthasArmyOfTheDeadGhoul", "LifeMax", libAffx_player);
+    if (life <= 0.0) {
+        return 1.0;
+    }
+    return life / 1200.0;
+}
+
+// Raised Ghouls decay over 31.2s (15.6s with Rotting Flesh) at every level: 1560 Health, 50 per
+// second (12s at 1200 and 100 per second before 2026-12-06). Unholy Aura's buffs cancel exactly
+// that decay (Army of the Dead's Ghouls: its own rate).
+void libAffx_ArApplyGhoulDecay () {
+    fixed scale = libAffx_ArGhoulScale();
+    fixed decay = 50.0 * scale;
+    fixed armyDecay = 0.0 - CatalogFieldValueGetAsFixed(c_gameCatalogUnit, "ArthasArmyOfTheDeadGhoul", "LifeRegenRate", libAffx_player);
+    if (libAffx_ArAffixCount("ArthasRottingFlesh") > 0) {
+        decay = decay * 2.0;
+    }
+    if (armyDecay < 0.0) {
+        armyDecay = 0.0;
+    }
+    CatalogFieldValueSetFixed(c_gameCatalogUnit, "ArthasRogueGhoul", "LifeRegenRate", libAffx_player, 0.0 - decay);
+    CatalogFieldValueSetFixed(c_gameCatalogBehavior, "ArthasRogueUnholyAuraBuff", "Modification.VitalRegenArray[" + IntToString(c_unitVitalLife) + "]", libAffx_player, decay);
+    CatalogFieldValueSetFixed(c_gameCatalogBehavior, "ArthasRogueUnholyAuraBuffArmy", "Modification.VitalRegenArray[" + IntToString(c_unitVitalLife) + "]", libAffx_player, armyDecay);
+}
+
+void libAffx_ArRaiseGhoul (unit hero, point spot, fixed facing) {
+    unit ghoul;
+    fixed life;
+    UnitCreate(1, "ArthasRogueGhoul", 0, libAffx_player, spot, facing, null);
+    ghoul = UnitLastCreated();
+    if (ghoul == null) {
+        return;
+    }
+    if (UnitHasBehavior2(hero, "ArthasRogueRaiseQuestToken")) {
+        libAffx_AddUnitTokenCount(hero, "ArthasRogueRaiseQuestToken", 1.0);
+    }
+    libAffx_ArApplyRaiseQuest(hero);
+    life = 1560.0 * libAffx_ArGhoulScale() * (1.0 + IntToFixed(libAffx_ArRaiseQuest(hero)) * 0.002);
+    libAffx_ArSetUnitHealth(ghoul, life);
+    UnitCreateEffectUnit(hero, "ArthasRogueScourgeRaiseMana", hero);
+    UnitCreateEffectUnit(hero, "ArthasArmyOfTheDeadApplyAbilityController", ghoul);
+    // Raised Ghouls stay out of Army of the Dead's Sacrifice tracker (2026-12-06): tracked, they
+    // turned the R button into Sacrifice, so Army couldn't be cast while any Ghoul lived.
+    libAffx_ArStartLaneAI(ghoul, spot);
+}
+
+bool libAffx_ArthasScourgeAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArRaiseQuestApplied = -1;
+    libAffx_ArApplyRaiseQuest(libAffx_ArHero());
+    libAffx_ArApplyGhoulDecay();
+    return true;
+}
+
+// Picks up Quest stacks restored after a win, and level-ups of the Ghoul's Health.
+bool libAffx_ArthasScourgePeriodic (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArApplyRaiseQuest(libAffx_ArHero());
+    return true;
+}
+
+// Raise Dead: any enemy dying within 8 of Arthas rises as a Ghoul (no bosses, no Structures).
+bool libAffx_ArthasRaise (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (!libAffx_ArIsRealEnemyDeath(deadUnit)) {
+            return false;
+        }
+        if (libAffx_ArIsStructure(deadUnit) || libAffx_ArIsBoss(deadUnit)) {
+            return false;
+        }
+        if (UnitTypeTestAttribute(UnitGetType(deadUnit), c_unitAttributeMapBoss)) {
+            return false;
+        }
+        if (!libAffx_ArHeroReady(hero)) {
+            return false;
+        }
+        if (DistanceBetweenPoints(UnitGetPosition(deadUnit), UnitGetPosition(hero)) > 8.0) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArRaiseGhoul(hero, UnitGetPosition(deadUnit), UnitGetFacing(deadUnit));
+    return true;
+}
+
+// Frostmourne Hungers on a Hero or boss (data checks the target: ArthasRogueScourgeStrikeRaise):
+// 2 Ghouls rise at its feet, side by side. Each counts as a raise (Quest stack, 10 Mana).
+bool libAffx_ArthasStrikeRaise (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit victim = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    point spot;
+    fixed facing;
+    if (testConds) {
+        if (caster == null || caster != libAffx_ArHero()) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (victim != null) {
+        spot = UnitGetPosition(victim);
+    }
+    else {
+        spot = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    }
+    if (spot == null) {
+        return true;
+    }
+    facing = AngleBetweenPoints(UnitGetPosition(caster), spot);
+    libAffx_ArRaiseGhoul(caster, PointWithOffsetPolar(spot, 0.75, facing + 90.0), facing);
+    libAffx_ArRaiseGhoul(caster, PointWithOffsetPolar(spot, 0.75, facing - 90.0), facing);
+    return true;
+}
+
+// Army of the Dead's own Ghouls get the Quest's Health bonus too.
+bool libAffx_ArthasArmyGhoulCreated (bool testConds, bool runActions) {
+    unit created = EventUnitCreatedUnit();
+    fixed life;
+    if (testConds) {
+        if (created == null || UnitGetType(created) != "ArthasArmyOfTheDeadGhoul") {
+            return false;
+        }
+        if (UnitGetOwner(created) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    life = UnitGetPropertyFixed(created, c_unitPropLifeMax, c_unitPropCurrent) * (1.0 + IntToFixed(libAffx_ArRaiseQuest(libAffx_ArHero())) * 0.002);
+    libAffx_ArSetUnitHealth(created, life);
+    return true;
+}
+
+bool libAffx_ArthasScourgeDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (deadUnit == null || UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitGetType(deadUnit) != "HeroArthas") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArLoseStacks(deadUnit, "ArthasRogueRaiseQuestToken", 10.0);
+    libAffx_ArApplyRaiseQuest(deadUnit);
+    return true;
+}
+
+bool libAffx_ArthasScourgeScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueCorpseDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueGhoulCoilDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueGhoulHammerDamage,Amount", player);
+    libAffx_ArApplyGhoulDecay();
+    return true;
+}
+
+// Corpse Explosion: the Ghoul Death Coil was cast on dies in the blast.
+bool libAffx_ArthasCorpseExplode (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit ghoul = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (testConds) {
+        if (caster == null || caster != libAffx_ArHero()) {
+            return false;
+        }
+        if (ghoul == null || UnitGetOwner(ghoul) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(ghoul) != "ArthasRogueGhoul" && UnitGetType(ghoul) != "ArthasArmyOfTheDeadGhoul") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (UnitIsAlive(ghoul)) {
+        UnitKill(ghoul);
+    }
+    return true;
+}
+
+// Army of the Damned: each Ghoul throws a 50% coil (a hammer with Silver Hand) at the nearest
+// enemy within 6. Ghoul throws don't hook, bounce or launch more.
+void libAffx_ArGhoulVolley (unitgroup ghouls, string launch) {
+    int count = UnitGroupCount(ghouls, c_unitCountAll);
+    int i;
+    unit ghoul;
+    unit best;
+    for (i = 1; i <= count; i += 1) {
+        ghoul = UnitGroupUnit(ghouls, i);
+        if (ghoul == null || !UnitIsAlive(ghoul)) {
+            continue;
+        }
+        best = libAffx_ArNearestEnemy(UnitGetPosition(ghoul), 6.0, true, "");
+        if (best != null) {
+            UnitCreateEffectUnit(ghoul, launch, best);
+        }
+    }
+}
+
+bool libAffx_ArthasDamned (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    string launch = "ArthasRogueGhoulCoilLaunch";
+    if (testConds) {
+        if (caster == null || caster != libAffx_ArHero()) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_ArAffixCount("ArthasSilverHand") > 0) {
+        launch = "ArthasRogueGhoulHammerLaunch";
+    }
+    libAffx_ArGhoulVolley(UnitGroup("ArthasRogueGhoul", libAffx_player, RegionEntireMap(), libAffx_ArOwnFilter(), 0), launch);
+    libAffx_ArGhoulVolley(UnitGroup("ArthasArmyOfTheDeadGhoul", libAffx_player, RegionEntireMap(), libAffx_ArOwnFilter(), 0), launch);
+    return true;
+}
+
+// Rotting Flesh: raised Ghouls decay twice as fast.
+bool libAffx_ArthasRottingFlesh (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArApplyGhoulDecay();
+    return true;
+}
+
+// ===========================================================================
+// SILVER HAND
+// ===========================================================================
+fixed libAffx_ArConsecRadius = -1.0;    // radius last written to the Consecration searches
+int libAffx_ArConsecCount = -1;         // enemy count last written to the +10% bonus
+fixed libAffx_ArConsecOnTime = 0.0;     // Consecration on without a break (Avenging Wrath)
+fixed libAffx_ArAvengingLast = -100.0;
+int libAffx_ArSilverQuestApplied = -1;
+fixed libAffx_ArConsecFxScale = -1.0;   // SetScale last sent to the Consecration ring
+int libAffx_ArConsecFxTicks = 0;        // periodic ticks since the ring appeared
+int libAffx_ArDivineHits = 0;
+bool libAffx_ArArdentTracking = false;
+fixed libAffx_ArArdentTotal = 0.0;
+trigger libAffx_ArArdentTrigger = null;
+bool libAffx_ArCrownWorn = false;       // Crown Prince set up this game
+
+// Crown Prince Arthas for Silver Hand. A ModelSwap alone changed only the textures in game
+// (2026-12-06): the model of a skin nobody picked isn't loaded. So the skin itself is set for this
+// player (PlayerSetSkin, as Abathur's Ultimate Evolution borrows a target's skin), its model files
+// are preloaded, then the hero's actor swaps. The data swaps again whenever the actor is rebuilt.
+void libAffx_ArPreloadModel (string model) {
+    string path = CatalogFieldValueGet(c_gameCatalogModel, model, "Model", c_playerAny);
+    if (path != "") {
+        PreloadAsset(path, false);
+    }
+}
+
+bool libAffx_ArthasCrownPrinceSwap (bool testConds, bool runActions) {
+    unit hero;
+    int i;
+    if (!runActions) {
+        return true;
+    }
+    PlayerSetSkin(libAffx_player, "ArthasLichPrince");
+    libAffx_ArPreloadModel("ArthasSkinLichPrince");
+    libAffx_ArPreloadModel("ArthasLichPrinceDeathRagdoll");
+    // Sent twice (0.5s and 1s), in case the model was still loading the first time.
+    for (i = 1; i <= 2; i += 1) {
+        Wait(0.5, c_timeGame);
+        hero = libAffx_ArHero();
+        if (hero != null && UnitIsAlive(hero)) {
+            ActorSend(libNtve_gf_MainActorofUnit(hero), "ModelSwap ArthasSkinLichPrince");
+        }
+    }
+    return true;
+}
+
+// Consecration radius: 5.5 (3.5 before 2026-12-06, when the ring drew bigger than the area),
+// +15% per Aura Mastery, +25% during Avenging Wrath. Seal of Command, Templar's Verdict, Light
+// of Dawn and Ardent Defender's burst use the same radius.
+fixed libAffx_ArConsecrationRadius (unit hero) {
+    fixed radius = 5.5 * (1.0 + 0.15 * IntToFixed(libAffx_ArAffixCount("ArthasAuraMastery")));
+    if (hero != null && UnitHasBehavior2(hero, "ArthasRogueAvengingWrath")) {
+        radius = radius * 1.25;
+    }
+    return radius;
+}
+
+// Consecration ring size. At scale 1 Yrel's ring draws radius 5.5, so it gets radius / 5.5.
+// Sent on the first 3 ticks after the ring appears (in case the actor didn't exist yet),
+// then only when the radius changes.
+void libAffx_ArSyncConsecrationFX (unit hero, bool on, fixed radius) {
+    fixed growth;
+    if (!on || hero == null) {
+        libAffx_ArConsecFxTicks = 0;
+        return;
+    }
+    growth = radius / 5.5;
+    libAffx_ArConsecFxTicks += 1;
+    if (libAffx_ArConsecFxTicks > 3 && AbsF(growth - libAffx_ArConsecFxScale) <= 0.001) {
+        return;
+    }
+    libAffx_ArConsecFxScale = growth;
+    ActorSendTo(libNtve_gf_MainActorofUnit(hero), "ArthasRogueConsecrationFX", "SetScale " + FixedToString(growth, 4));
+}
+
+// Quest: Consecration and Seal of Command Damage +0.1% per stack.
+void libAffx_ArApplySilverQuest (unit hero) {
+    int quest;
+    fixed modifier;
+    if (hero == null) {
+        return;
+    }
+    quest = FixedToInt(libAffx_ArTokens(hero, "ArthasRogueSilverQuestToken"));
+    if (quest == libAffx_ArSilverQuestApplied) {
+        return;
+    }
+    libAffx_ArSilverQuestApplied = quest;
+    modifier = IntToFixed(quest) * 0.001;
+    libAffx_ArSetRef("Effect,ArthasFrozenTempestDamage,MultiplicativeModifierArray[ArthasRogueSilverQuest].Modifier", modifier);
+    libAffx_ArSetRef("Effect,ArthasRogueSealDamage,MultiplicativeModifierArray[ArthasRogueSilverQuest].Modifier", modifier);
+    libAffx_ArSetRef("Effect,ArthasRogueVerdictDamage,MultiplicativeModifierArray[ArthasRogueSilverQuest].Modifier", modifier);
+}
+
+// Holy Heroics: Divine Storm 80 Mana / 80s (Divine Hurricane: 40s, radius 5.25);
+// Ardent Defender 80 Mana, 1 charge, 120s.
+void libAffx_ArSetupHeroics () {
+    bool hurricane = PlayerHasTalent(libAffx_player, "ArthasMasteryAbsoluteZeroSummonSindragosa");
+    string stormCooldown = "80";
+    fixed stormRadius = 3.5;
+    if (hurricane) {
+        stormCooldown = "40";
+        stormRadius = 5.25;
+    }
+    libAffx_CatalogReferenceSet("Abil,ArthasSummonSindragosa,Cost[0].Vital[Energy]", libAffx_player, "80");
+    libAffx_CatalogReferenceSet("Abil,ArthasSummonSindragosa,Cost[0].Charge.TimeUse", libAffx_player, stormCooldown);
+    libAffx_CatalogReferenceSet("Abil,ArthasSummonSindragosa,Cost[0].Cooldown.TimeUse", libAffx_player, stormCooldown);
+    libAffx_ArSetRadius("ArthasRogueDivineStormSearch", stormRadius);
+    libAffx_CatalogReferenceSet("Abil,ArthasArmyOfTheDead,Cost[0].Vital[Energy]", libAffx_player, "80");
+    libAffx_CatalogReferenceSet("Abil,ArthasArmyOfTheDead,Cost[0].Charge.CountMax", libAffx_player, "1");
+    libAffx_CatalogReferenceSet("Abil,ArthasArmyOfTheDead,Cost[0].Charge.CountStart", libAffx_player, "1");
+    libAffx_CatalogReferenceSet("Abil,ArthasArmyOfTheDead,Cost[0].Charge.CountUse", libAffx_player, "1");
+    libAffx_CatalogReferenceSet("Abil,ArthasArmyOfTheDead,Cost[0].Charge.TimeUse", libAffx_player, "120");
+}
+
+// Per-player button art for the Holy twins (untested: no earlier Rogue hero edited a button).
+void libAffx_ArSetButton (string button, string key, string icon) {
+    CatalogFieldValueSet(c_gameCatalogButton, button, "Icon", libAffx_player, icon);
+    CatalogFieldValueSet(c_gameCatalogButton, button, "Name", libAffx_player, "Button/Name/" + key);
+    CatalogFieldValueSet(c_gameCatalogButton, button, "Tooltip", libAffx_player, "Button/Tooltip/" + key);
+    CatalogFieldValueSet(c_gameCatalogButton, button, "SimpleDisplayText", libAffx_player, "Button/SimpleDisplayText/" + key);
+}
+
+void libAffx_ArSetHolyButtons () {
+    libAffx_ArSetButton("ArthasDeathCoil", "ArthasRogueHolyShock", "Assets\\Textures\\storm_ui_icon_uther_holyshock.dds");
+    libAffx_ArSetButton("ArthasHowlingBlast", "ArthasRogueCrusadersCharge", "Assets\\Textures\\storm_ui_icon_yrel_righteous_hammer.dds");
+    libAffx_ArSetButton("ArthasFrozenTempest", "ArthasRogueConsecration", "Assets\\Textures\\storm_ui_icon_yrel_sacred_ground.dds");
+    libAffx_ArSetButton("ArthasFrozenTempestDeactive", "ArthasRogueConsecrationCancel", "Assets\\Textures\\storm_ui_icon_yrel_sacred_ground.dds");
+    libAffx_ArSetButton("ArthasFrostmourneHungers", "ArthasRogueTemplarsVerdict", "Assets\\Textures\\storm_ui_icon_yrel_vindication.dds");
+    libAffx_ArSetButton("ArthasArmyOfTheDead", "ArthasRogueArdentDefender", "Assets\\Textures\\storm_ui_icon_yrel_ardent_defender.dds");
+    libAffx_ArSetButton("ArthasSummonSindragosa", "ArthasRogueDivineStorm", "Assets\\Textures\\storm_ui_icon_uther_divinestorm.dds");
+    libAffx_ArSetButton("ArthasLegionOfNorthrendArmyOfTheDeadTalent", "ArthasRogueWordOfGlory", "Assets\\Textures\\storm_ui_icon_uther_holylight.dds");
+    libAffx_ArSetButton("ArthasAbsoluteZeroSummonSindragosaTalent", "ArthasRogueDivineHurricane", "Assets\\Textures\\storm_ui_icon_uther_divinestorm.dds");
+}
+
+// Ardent Defender: adds up what the barrier absorbs while it lasts.
+bool libAffx_ArthasArdentAbsorbed (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_ArArdentTracking) {
+        return true;
+    }
+    if (EventUnit() != libAffx_ArHero()) {
+        return true;
+    }
+    libAffx_ArArdentTotal += EventUnitDamageAbsorbed();
+    return true;
+}
+
+bool libAffx_ArthasSilverAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    // Rime blocks Basic Attacks from any enemy (Kael'thas's Ignite pattern for filter strings).
+    libAffx_CatalogReferenceSet("Behavior,ArthasRimeCharged,DamageResponse.TargetFilters", libAffx_player, "-;Player,Ally,Missile,Item,Stasis,Dead,Hidden");
+    libAffx_ArSetupHeroics();
+    if (libAffx_ArArdentTrigger == null) {
+        libAffx_ArArdentTrigger = TriggerCreate("libAffx_ArthasArdentAbsorbed");
+        TriggerAddEventUnitDamageAbsorbed(libAffx_ArArdentTrigger, null, "ArthasRogueArdentBarrier");
+    }
+    libAffx_ArConsecRadius = -1.0;
+    libAffx_ArConsecCount = -1;
+    libAffx_ArConsecFxScale = -1.0;
+    libAffx_ArConsecFxTicks = 0;
+    libAffx_ArSilverQuestApplied = -1;
+    libAffx_ArApplySilverQuest(libAffx_ArHero());
+    libAffx_ArSetHolyButtons();
+    return true;
+}
+
+// Consecration upkeep: radius, +10% per enemy (up to +50%), ring visual, Seal of Command's
+// "burning" state, free Mana, Avenging Wrath's timer, the Quest.
+bool libAffx_ArthasSilverPeriodic (bool testConds, bool runActions) {
+    unit hero = libAffx_ArHero();
+    bool on;
+    fixed radius;
+    int enemies = 0;
+    int capped;
+    int needed = 1;
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_ArHeroReady(hero)) {
+        libAffx_ArConsecOnTime = 0.0;
+        libAffx_ArConsecFxTicks = 0;
+        return true;
+    }
+    // Once per game, as soon as the hero is up (picked or restored): Crown Prince's look.
+    if (!libAffx_ArCrownWorn) {
+        libAffx_ArCrownWorn = true;
+        TriggerExecute(TriggerCreate("libAffx_ArthasCrownPrinceSwap"), true, false);
+    }
+    on = UnitHasBehavior2(hero, "ArthasFrozenTempestCaster");
+    radius = libAffx_ArConsecrationRadius(hero);
+    if (AbsF(radius - libAffx_ArConsecRadius) > 0.001) {
+        libAffx_ArConsecRadius = radius;
+        libAffx_ArSetRadius("ArthasFrozenTempestSearch", radius);
+        libAffx_ArSetRadius("ArthasRogueSealSearch", radius);
+        libAffx_ArSetRadius("ArthasRogueVerdictSearch", radius);
+        libAffx_ArSetRadius("ArthasRogueLightOfDawnSearch", radius);
+        libAffx_ArSetRadius("ArthasRogueLightOfDawnHealSearch", radius);
+        libAffx_ArSetRadius("ArthasRogueArdentBurstSearch", radius);
+    }
+    if (on) {
+        enemies = UnitGroupCount(UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(UnitGetPosition(hero), radius), libAffx_ArEnemyFilter(), 0), c_unitCountAll);
+    }
+    capped = MinI(enemies, 5);
+    if (capped != libAffx_ArConsecCount) {
+        libAffx_ArConsecCount = capped;
+        libAffx_ArSetRef("Effect,ArthasFrozenTempestDamage,MultiplicativeModifierArray[ArthasRogueConsecrationCount].Modifier", IntToFixed(capped) * 0.1);
+    }
+    if (libAffx_ArAffixCount("ArthasWaveringFaith") > 0) {
+        needed = 3;
+    }
+    libAffx_ArSetBehavior(hero, "ArthasRogueConsecrationVisual", on);
+    libAffx_ArSyncConsecrationFX(hero, on, radius);
+    libAffx_ArSetBehavior(hero, "ArthasRogueConsecrationBurning", on && enemies >= 1);
+    libAffx_ArSetBehavior(hero, "ArthasRogueConsecrationFreeMana", on && enemies >= needed);
+    libAffx_ArSetBehavior(hero, "ArthasRogueConsecrationHeal", on);
+    // Avenging Wrath: 10s of unbroken Consecration -> 8s of wings, once every 40s.
+    if (on) {
+        libAffx_ArConsecOnTime += 0.25;
+    } else {
+        libAffx_ArConsecOnTime = 0.0;
+    }
+    if (on && libAffx_ArAffixCount("ArthasAvengingWrath") > 0 && libAffx_ArConsecOnTime >= 10.0) {
+        if (libAffx_ArNow() - libAffx_ArAvengingLast >= 40.0 && !UnitHasBehavior2(hero, "ArthasRogueAvengingWrath")) {
+            libAffx_ArAvengingLast = libAffx_ArNow();
+            UnitBehaviorAdd(hero, "ArthasRogueAvengingWrath", hero, 1);
+        }
+    }
+    // Wings: every Basic Attack is a Templar's Verdict.
+    if (UnitHasBehavior2(hero, "ArthasRogueAvengingWrath")) {
+        libAffx_ArGrantFreePrime(hero);
+    }
+    libAffx_ArApplySilverQuest(hero);
+    libAffx_ArApplyBlastRadius();
+    return true;
+}
+
+// Quest: +1 per enemy dying inside Consecration (+10 for Heroes and bosses).
+bool libAffx_ArthasSilverKill (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libAffx_ArHero();
+    fixed radius;
+    if (testConds) {
+        if (!libAffx_ArIsRealEnemyDeath(deadUnit)) {
+            return false;
+        }
+        if (!libAffx_ArHeroReady(hero) || !UnitHasBehavior2(hero, "ArthasFrozenTempestCaster")) {
+            return false;
+        }
+        if (!UnitHasBehavior2(hero, "ArthasRogueSilverQuestToken")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    radius = libAffx_ArConsecRadius;
+    if (radius <= 0.0) {
+        radius = libAffx_ArConsecrationRadius(hero);
+    }
+    if (DistanceBetweenPoints(UnitGetPosition(deadUnit), UnitGetPosition(hero)) > radius) {
+        return true;
+    }
+    if (libAffx_ArIsHeroic(deadUnit) || libAffx_ArIsBoss(deadUnit)) {
+        libAffx_AddUnitTokenCount(hero, "ArthasRogueSilverQuestToken", 10.0);
+    } else {
+        libAffx_AddUnitTokenCount(hero, "ArthasRogueSilverQuestToken", 1.0);
+    }
+    return true;
+}
+
+bool libAffx_ArthasSilverDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (deadUnit == null || UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitGetType(deadUnit) != "HeroArthas") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArLoseStacks(deadUnit, "ArthasRogueSilverQuestToken", 20.0);
+    libAffx_ArConsecOnTime = 0.0;
+    return true;
+}
+
+// A new talent can change the Holy Heroics (Divine Hurricane) or the charge radius (Frost Presence).
+bool libAffx_ArthasSilverTalent (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroGainTalentPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArSetupHeroics();
+    libAffx_ArApplyBlastRadius();
+    return true;
+}
+
+// Divine Storm primes Templar's Verdict for free.
+bool libAffx_ArthasDivineStormCast (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArGrantFreePrime(hero);
+    return true;
+}
+
+// Ardent Defender: after 3s, heal 50% of what the barrier absorbed (75% and allied Heroes
+// within 12 with Word of Glory); Light bursts 50% into Consecration if it is on.
+bool libAffx_ArthasArdentCast (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    fixed total;
+    fixed heal;
+    bool glory;
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArArdentTotal = 0.0;
+    libAffx_ArArdentTracking = true;
+    Wait(3.0625, c_timeGame);
+    libAffx_ArArdentTracking = false;
+    total = libAffx_ArArdentTotal;
+    hero = libAffx_ArHero();
+    if (!libAffx_ArHeroReady(hero) || total <= 0.0) {
+        return true;
+    }
+    glory = PlayerHasTalent(libAffx_player, "ArthasMasteryLegionOfNorthrendArmyoftheDead");
+    heal = total * 0.5;
+    if (glory) {
+        heal = total * 0.75;
+    }
+    CatalogFieldValueSetFixed(c_gameCatalogEffect, "ArthasRogueArdentHeal", "RechargeVitalRate", libAffx_player, heal);
+    UnitCreateEffectUnit(hero, "ArthasRogueArdentHeal", hero);
+    if (glory) {
+        CatalogFieldValueSetFixed(c_gameCatalogEffect, "ArthasRogueWordOfGloryHeal", "RechargeVitalRate", libAffx_player, heal);
+        UnitCreateEffectUnit(hero, "ArthasRogueWordOfGlorySearch", hero);
+    }
+    if (UnitHasBehavior2(hero, "ArthasFrozenTempestCaster")) {
+        CatalogFieldValueSetFixed(c_gameCatalogEffect, "ArthasRogueArdentBurstDamage", "Amount", libAffx_player, total * 0.5);
+        UnitCreateEffectUnit(hero, "ArthasRogueArdentBurstSearch", hero);
+    }
+    return true;
+}
+
+// Crusader's Charge: stops within 0.75 of the target point (backup for the data check, which
+// removes the charge the same way; removing it runs the slam). Back on 2026-12-06 after a few
+// hours as a leap.
+bool libAffx_ArthasChargeStart (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    point dest = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    int i;
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (dest == null) {
+        return true;
+    }
+    for (i = 1; i <= 14; i += 1) {
+        Wait(0.0625, c_timeGame);
+        hero = libAffx_ArHero();
+        if (hero == null || !UnitHasBehavior2(hero, "ArthasRogueCharge")) {
+            return true;
+        }
+        if (DistanceBetweenPoints(UnitGetPosition(hero), dest) <= 0.75) {
+            UnitBehaviorRemove(hero, "ArthasRogueCharge", 1);
+            return true;
+        }
+    }
+    return true;
+}
+
+// Avenging Wrath: Crusader's Charge slams a second time 0.5s after landing.
+bool libAffx_ArthasChargeSlam (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (!UnitHasBehavior2(hero, "ArthasRogueAvengingWrath")) {
+        return true;
+    }
+    Wait(0.5, c_timeGame);
+    hero = libAffx_ArHero();
+    if (libAffx_ArHeroReady(hero)) {
+        UnitCreateEffectUnit(hero, "ArthasRogueChargeSlamSearch", hero);
+    }
+    return true;
+}
+
+// Divine Purpose: every 4th Basic Attack while Consecration burns is a free Templar's Verdict
+// (the 3rd one primes it).
+bool libAffx_ArthasDivinePurpose (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit hero = libAffx_ArHero();
+    if (testConds) {
+        if (caster == null || caster != hero) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_ArDivineHits += 1;
+    if (libAffx_ArDivineHits % 4 == 3) {
+        libAffx_ArGrantFreePrime(hero);
+    }
+    return true;
+}
+
+bool libAffx_ArthasSilverScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueSealDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueVerdictDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueVerdictDamage,FlatModifierArray[0].Modifier", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueHammerDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueHolyShockHeal,RechargeVitalRate", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueDivineStormDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueLightOfDawnDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,ArthasRogueLightOfDawnHeal,RechargeVitalRate", player);
+    return true;
+}

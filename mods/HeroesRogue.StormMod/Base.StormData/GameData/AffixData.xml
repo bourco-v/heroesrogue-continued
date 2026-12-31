@@ -5787,6 +5787,4048 @@
                 <Field Id="CatalogModification" />
             </String>
         </Instances>
+        <!-- ============================================================ -->
+        <!-- Orphea: Danse Macabre / Abyssal Beast / Herald of Dread       -->
+        <!-- Data: HeroData/OrpheaData.xml  Triggers: HeroTriggers/Orphea  -->
+        <!-- ============================================================ -->
+        <Instances Id="OrpheaDanseMacabre">
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="OrpheaEnPointe">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="OrpheaAllegrissimo">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="OrpheaDetermination">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="OrpheaFinalToccata">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 OrpheaDanseMacabreQuestToken">
+                <Field Id="Behavior" />
+            </String>
+            <String String="OrpheaDanseMacabreQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaDanseMacabreAnyEnemySet,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaDMEchoPersistent100,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaDMEchoFXPersistent100,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaDanseMacabreQuestAddToken,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaSharpSteps">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,OrpheaShadowWaltzDamage,MultiplicativeModifierArray[OrpheaSharpSteps].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,OrpheaEnPointeDamage,MultiplicativeModifierArray[OrpheaSharpSteps].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaLongStrides">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_OrpheaLongStridesAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaPasDeDeux">
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,OrpheaPasDeDeuxApply,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaTempo">
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 OrpheaTempoToken">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWaltzMissCheckApply,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWaltzMissCheckRemove,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaTempoGainSet,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaTempoMissResetSet,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaEncore">
+            <String String="Assets/Textures/storm_ui_icon_orphea_reset.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="PlayerEffectUsed libAffx_OrpheaEncoreDash OrpheaShadowWaltzDashTalentSet">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaShadowWaltzDamage,MultiplicativeModifierArray[OrpheaEncore].Modifier 0.5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaEnPointeDamage,MultiplicativeModifierArray[OrpheaEncore].Modifier 0.5">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaMissedStep">
+            <String String="Assets/Textures/storm_ui_icon_orphea_q.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="OrpheaDanseMacabre">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,OrpheaWaltzMissCheckApply,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWaltzMissCheckRemove,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaMissedStepPenalty,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaAbyssalBeast">
+            <String String="Assets/Textures/storm_ui_icon_orphea_w.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="OrpheaInsatiable">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="OrpheaRavenousHunger">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="OrpheaAbyssalSymbiosis">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="OrpheaAbyssalBeastMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 OrpheaAbyssalBeastBehavior">
+                <Field Id="Behavior" />
+            </String>
+            <String String="AffixAdded libAffx_OrpheaAbyssalBeastAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Scaling libAffx_OrpheaAbyssalBeastScaling">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="OrpheaRavenousHungerToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaBeastAnyEnemySet,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Abil,OrpheaChomp,CastIntroTime 0.4375">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 3 Add Abil,OrpheaChomp,Cost.Vital[Energy] -40">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 3 Add Weapon,OrpheaWeapon,Range -1.5">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 3 Add Weapon,OrpheaOverflowingChaosWeapon,Range -1.5">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWeaponDamage,MultiplicativeModifierArray[OrpheaAbyssalBeast].Modifier 0.35">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWeaponOverflowingChaosDamage,MultiplicativeModifierArray[OrpheaAbyssalBeast].Modifier 0.35">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaWeaponOverflowingChaosDeadMagicDamage,MultiplicativeModifierArray[OrpheaAbyssalBeast].Modifier 0.35">
+                <Field Id="CatalogModification" Index="7" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaSharpFangs">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_w.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,OrpheaChompDamage,MultiplicativeModifierArray[OrpheaSharpFangs].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaWideMaw">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_w.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_OrpheaWideMawAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaThickHide">
+            <String String="Assets/Textures/storm_ui_icon_orphea_w.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_OrpheaThickHideAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 3 Multiply Behavior,OrpheaChompAbyssalSymbiosisShield,DamageResponse.ModifyLimit 1.5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Behavior,OrpheaChompAbyssalSymbiosisShield,Duration 2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 3 Add Behavior,OrpheaBeastSymbiosisShield,Duration 2">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaFeralChaos">
+            <String String="Assets/Textures/storm_ui_icon_orphea_trait.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 OrpheaFeralChaosCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaFeralChaosModifyToken,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaFeralChaosConsumeSet,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaEndlessFeast">
+            <String String="Assets/Textures/storm_ui_icon_orphea_ult_darkfall.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="OrpheaEternalFeast">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="OrpheaMonsterWithin">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="OrpheaCrushingJaws">
+                <Field Id="TalentsDisable" />
+            </String>
+            <String String="DoNothing10">
+                <Field Id="TalentsShow" />
+            </String>
+            <String String="1 0 OrpheaEndlessFeastCounter">
+                <Field Id="Behavior" />
+            </String>
+            <String String="AffixAdded libAffx_OrpheaEndlessFeastAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaEndlessFeastAnySet,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaEndlessFeastCountIncrement,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaEndlessFeastCountReset,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Abil,OrpheaEternalFeast,Range 500">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaInsatiableHunger">
+            <String String="Assets/Textures/storm_ui_icon_orphea_w_2.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="OrpheaAbyssalBeast">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="Periodic libAffx_OrpheaInsatiableHungerPeriodic 1">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_OrpheaInsatiableHungerFed OrpheaChompSearchImpactSet">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="AffixAdded libAffx_OrpheaInsatiableHungerAffixAdded">
+                <Field Id="Trigger" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaHeraldOfDread">
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="OrpheaGrowingNightmare">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="OrpheaAncestralStrength">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="OrpheaMindDevourer">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="OrpheaLurkingTerror">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 OrpheaHeraldQuestToken">
+                <Field Id="Behavior" />
+            </String>
+            <String String="AffixAdded libAffx_OrpheaHeraldAffixAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Scaling libAffx_OrpheaHeraldScaling">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="Periodic libAffx_OrpheaHeraldRadiusPeriodic 0.5">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="OrpheaDreadGrowingNightmareQuestCompleteTokenCounter 1">
+                <Field Id="QuestRetain" />
+            </String>
+            <String String="OrpheaMindDevourerToken 1">
+                <Field Id="QuestRetain" Index="1" />
+            </String>
+            <String String="OrpheaHeraldQuestToken 0.5">
+                <Field Id="QuestRetain" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaHeraldQuestAddToken,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaHeraldRiftPersistent,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaHeraldReEruptPersistent,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaMindDevourerModifyCooldown,Chance 0">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaHeraldMindDevourerChargeSet,Chance 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaDeepeningDread">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,OrpheaDreadLineDamage,MultiplicativeModifierArray[OrpheaDeepeningDread].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,OrpheaDreadFinalDamage,MultiplicativeModifierArray[OrpheaDeepeningDread].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,OrpheaHeraldReEruptDamage,MultiplicativeModifierArray[OrpheaDeepeningDread].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,OrpheaAftershockDamage,MultiplicativeModifierArray[OrpheaDeepeningDread].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaFarReachingTerror">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Multiply Abil,OrpheaDread,Range 1.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Multiply Actor,OrpheaDreadRangeSplat,Scale 1.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaThingsInTheDark">
+            <String String="Assets/Textures/storm_ui_icon_orphea_e_terror.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Abil,OrpheaLurkingTerror,Cost.Cooldown.TimeUse -5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Behavior,OrpheaLurkingTerrorCasterBehavior,Duration 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 3 Add Behavior,OrpheaLurkingTerrorTimedLife,Duration 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaNightTerrors">
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,OrpheaNightTerrorsStunApply,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaSpreadingDread">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="OrpheaAftershocks">
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,OrpheaAftershocksPersistent,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaMawOfTheAbyss">
+            <String String="Assets/Textures/storm_ui_icon_orphea_ult_thrasher.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 OrpheaMawCounter">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 1 Set Effect,OrpheaMawSet,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="OrpheaHesitation">
+            <String String="Assets/Textures/storm_ui_icon_orphea_e.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Orphea">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="OrpheaHeraldOfDread">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,OrpheaDreadCreateSearchPersistent,ExpireDelay 0.5">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasVerdantMagister">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_verdantspheres.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="KaelthasManaAddict">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="KaelthasFlamestrikeManaTap">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="KaelthasMasterySunfireEnchantment">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="KaelthasTwinSpheres">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="KaelthasRogueVerdantMagisterMarker">
+                <Field Id="TalentsAdd" Index="4" />
+            </String>
+            <String String="KaelthasFlamestrikeBurnedFlesh">
+                <Field Id="TalentsDisable" />
+            </String>
+            <String String="KaelthasLivingBombSunKingsFury">
+                <Field Id="TalentsDisable" Index="1" />
+            </String>
+            <String String="DoNothing7">
+                <Field Id="TalentsShow" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlamestrikeVerdantSpheresSearchArea,AreaArray[0].Radius 4">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlameStrikeVerdantSpheresBurnedFleshSearchArea,AreaArray[0].Radius 4">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlamestrikeVerdantSpheresFlamethrowerTalentSearch,AreaArray[0].Radius 4">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlamestrikeVerdantSpheresIgniteSearchAreaUnnamed,AreaArray[0].Radius 4">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlamestrikeVerdantSpheresCreatePersistent,RevealRadius 4.5">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasFlamestrikeFuryOfTheSunwellVerdantSpheresCreatePersistent,RevealRadius 4.5">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueEmpoweredBombBurst,Chance 1">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueEmpoweredGravityLapseFlamestrike,Chance 1">
+                <Field Id="CatalogModification" Index="7" />
+            </String>
+            <String String="KaelthasManaAddictQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasArcanePotency">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_verdantspheres.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,KaelthasFlamestrikeDamage,MultiplicativeModifierArray[KaelthasArcanePotency].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasLivingBombImpactDamage,MultiplicativeModifierArray[KaelthasArcanePotency].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasLivingBombDoTDamage,MultiplicativeModifierArray[KaelthasArcanePotency].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasLivingBombExplosionDamage,MultiplicativeModifierArray[KaelthasArcanePotency].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasSunfireFlurry">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_VerdantSpheres_2.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,VerdantSpheresApplySunfireEnchantmentMasteryBuff,Count 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Behavior,KaelthasVerdantSpheresSunfireEnchantmentBuff,MaxStackCount 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasVerdantShackles">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_gravitylapse.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueApplyShacklesReady,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasVerdantNova">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_arcanebarrier.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueVerdantNovaSearch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasThreeSpheres">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_VerdantSpheres_2.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueThreeSpheresApplySet,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasWithdrawal">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_manaaddict.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="KaelthasVerdantMagister">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Multiply Abil,KaelthasFlamestrike,Cost[0].Vital[Energy] 1.5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Multiply Abil,KaelthasLivingBomb,Cost[0].Vital[Energy] 1.5">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Multiply Abil,KaelthasGravityLapse,Cost[0].Vital[Energy] 1.5">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasVerdantSpheresDeactivateLivingBombModifyPlayer,EffectArray[0].Value 75">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueWithdrawalRefundFlamestrike,Chance 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueWithdrawalRefundGravityLapse,Chance 1">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasRogueSphereWRefund,VitalArray[Energy].Change 25">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasSunKingsWrath">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="KaelthasFlamestrikeConvection">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="KaelthasFlamestrikeBurnedFlesh">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="KaelthasFlamestrikeFuryOfTheSunwell">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="KaelthasMasteryFlamethrower">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 KaelthasRogueConvectionPvEToken">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueConvectionPvEAdd,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueBurnedFleshCounterPvE,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueFlamethrowerPvESearch,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueFlamethrowerPvEVerdantSearch,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueFlamestrikeRefundSearch,Chance 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueFlamestrikeRefundVerdantSearch,Chance 1">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeCreatePersistent,PeriodicPeriodArray[0] -0.5">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeVerdantSpheresCreatePersistent,PeriodicPeriodArray[0] -0.5">
+                <Field Id="CatalogModification" Index="7" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasRogueJudgmentDelayPersistent,PeriodicPeriodArray[0] -0.5">
+                <Field Id="CatalogModification" Index="8" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeFuryoftheSunwellDelayPersistent,InitialDelay -0.5">
+                <Field Id="CatalogModification" Index="9" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeVerdantSpheresFuryoftheSunwellDelayPersistent,InitialDelay -0.5">
+                <Field Id="CatalogModification" Index="10" />
+            </String>
+            <String String="KaelthasFlamestrikeConvectionQuestToken 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasSearingFlames">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,KaelthasFlamestrikeDamage,MultiplicativeModifierArray[KaelthasSearingFlames].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasRogueSunfallDamage,MultiplicativeModifierArray[KaelthasSearingFlames].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasEngulfingFlames">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeSearchArea,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeSearchAreaBurnedFlesh,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeFlamethrowerTalentSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeIgniteSearchArea,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeVerdantSpheresSearchArea,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlameStrikeVerdantSpheresBurnedFleshSearchArea,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeVerdantSpheresFlamethrowerTalentSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeVerdantSpheresIgniteSearchAreaUnnamed,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="7" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueFlamethrowerPvESearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="8" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueFlamethrowerPvEVerdantSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="9" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueFlamestrikeRefundSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="10" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueFlamestrikeRefundVerdantSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="11" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueScorchedEarthSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="12" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueScorchedEarthVerdantSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="13" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueSunfallSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="14" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasRogueSunfallVerdantSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="15" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasFlamestrikeDummySearchArea,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="16" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasScorchedEarth">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="Scaling libAffx_KaelthasScorchedEarthScaling">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueScorchedEarthPersistent,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueScorchedEarthVerdantPersistent,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasSunfall">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="Scaling libAffx_KaelthasSunfallScaling">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueSunfallPersistent,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueSunfallVerdantPersistent,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasSunKingsJudgment">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_pyroblast.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueJudgmentSwitch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasOverheated">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_flamestrike.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="KaelthasSunKingsWrath">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeCreatePersistent,PeriodicPeriodArray[0] 0.5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasFlamestrikeVerdantSpheresCreatePersistent,PeriodicPeriodArray[0] 0.5">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Add Effect,KaelthasRogueJudgmentDelayPersistent,PeriodicPeriodArray[0] 0.5">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasWildfire">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="KaelthasLivingBombSunKingsFury">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="KaelthasLivingBombPyromaniac">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="KaelthasMasterOfFlames">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 KaelthasRogueWildfireCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 KaelthasRogueWildfireQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="HeroKilled libAffx_KaelthasWildfireQuestDeath">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Add Abil,KaelthasLivingBomb,Cost[0].Vital[Energy] -25">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasVerdantSpheresDeactivateLivingBombModifyPlayer,EffectArray[0].Value 25">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueBombRelaunchSet,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRogueWildfireQuestAdd,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="KaelthasRogueWildfireQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasVolatileBombs">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,KaelthasLivingBombImpactDamage,MultiplicativeModifierArray[KaelthasVolatileBombs].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasLivingBombDoTDamage,MultiplicativeModifierArray[KaelthasVolatileBombs].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,KaelthasLivingBombExplosionDamage,MultiplicativeModifierArray[KaelthasVolatileBombs].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasBlastRadius">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombExplosionSearchAreaSource,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombFatalResponseExplosionSearchAreaSource,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombExplosionSearchAreaTarget,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombExplosionSearchAreaTargetDead,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombChainBombSearchAreaSource,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombChainBombSearchAreaTarget,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 7 Multiply Effect,KaelthasLivingBombChainBombSearchAreaTargetDead,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasIgnite">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb_var1.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="KaelthasLivingBombIgnite">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="OncePerGame libAffx_KaelthasIgniteOncePerGame">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasCriticalMass">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueCriticalMassAddStack,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasFromTheAshes">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_phoenix.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueAshesSwitch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,KaelthasRoguePhoenixApplyBomb,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="KaelthasDud">
+            <String String="Assets/Textures/storm_ui_icon_kaelthas_livingbomb.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Kaelthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="KaelthasWildfire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,KaelthasRogueDudModifyCooldown,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaFrostVolley">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbolt.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="JainaFrostboltWintersReach">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="JainaFrostboltFrostShards">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="JainaFrostboltIceLance">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 JainaRogueFrostVolleyCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 JainaRogueFrostVolleyQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="HeroKilled libAffx_JainaFrostVolleyQuestDeath">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Scaling libAffx_JainaFrostVolleyScaling">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueVolleyAddPierce,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Add Behavior,JainaFrostboltPierceCounter,Max 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Add Effect,JainaFrostboltIceLanceRestoreMana,RechargeVitalRate 20">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueApplyIceLanceLockout,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueVolleyQuestAdd,Chance 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Add Abil,JainaFrostbolt,Cost.Cooldown.TimeUse 2">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="JainaRogueFrostVolleyQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="JainaSharpenedIce">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbolt.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostVolley">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,JainaFrostboltDamage,MultiplicativeModifierArray[JainaRogueSharpenedIce].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,JainaFrostboltDamageChilled,MultiplicativeModifierArray[JainaRogueSharpenedIce].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,JainaRogueGlacialSpikeDamage,MultiplicativeModifierArray[JainaRogueSharpenedIce].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="JainaPiercingCold">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbolt.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostVolley">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,JainaRogueVolleyAddPierce,Value 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Behavior,JainaFrostboltPierceCounter,Max 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="JainaWintersChill">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbite.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostVolley">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueApplyWintersChill,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaGlacialSpike">
+            <String String="Assets/Textures/storm_ui_icon_jaina_icyveins.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostVolley">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueGlacialSpikeSwitch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaShatteredFocus">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbolt.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="JainaFrostVolley">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueBoltApplyHitMarker,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueBoltMissSet,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="JainaFrostNova">
+            <String String="Assets/Textures/storm_ui_icon_jaina_coneofcold.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="JainaFrostbiteArcaneIntellect">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="JainaConeOfColdIceFloes">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="JainaConeOfColdNumbingBlast">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 JainaRogueNovaCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 JainaRogueNovaQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="Scaling libAffx_JainaNovaScaling">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueNovaPersistent,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueNovaImpactSet,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="JainaRogueNovaQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="JainaBitterCold">
+            <String String="Assets/Textures/storm_ui_icon_jaina_coneofcold.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,JainaConeOfColdDamage,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,JainaConeOfColdDamageChilled,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,JainaWaterElementalConeOfColdDamage,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,JainaWaterElementalConeOfColdDamageChilled,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,JainaRogueNovaShatterDamage,MultiplicativeModifierArray[JainaRogueBitterCold].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="JainaIceBarrier">
+            <String String="Assets/Textures/storm_ui_icon_talent_iceblock.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Behavior,JainaRogueNovaShield,MaxStackCount 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Behavior,JainaRogueNovaShield,MaxStackCountPerCaster 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="JainaShatteringBarrier">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostarmor.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueNovaShatterSearch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaFrozenStar">
+            <String String="Assets/Textures/storm_ui_icon_jaina_coneofcold_var1.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueNovaDiagonalPersistent,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaEternalElemental">
+            <String String="Assets/Textures/storm_ui_icon_jaina_summonwaterelemental.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="JainaHeroicSummonWaterElemental">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="JainaHeroicRingOfFrost">
+                <Field Id="TalentsDisable" />
+            </String>
+            <String String="DoNothing10">
+                <Field Id="TalentsShow" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueEternalElementalApply,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueEternalEnumCone,Chance 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueEternalEnumConePrep,Chance 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="JainaThinIce">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostarmor.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="JainaFrostNova">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Add Behavior,JainaRogueNovaShield,Duration -2">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaEternalWinter">
+            <String String="Assets/Textures/storm_ui_icon_jaina_blizzard.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="JainaFrostbiteLingeringChill">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="JainaIcefuryWand">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="JainaBlizzardStormFront">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="JainaBlizzardSnowstorm">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 JainaRogueWinterCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 JainaRogueWinterQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="Scaling libAffx_JainaWinterScaling">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 1 Add Effect,JainaBlizzardBasePersistent,PeriodCount 2">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Add Effect,JainaBlizzardBasePersistent,RevealRadius 0.625">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Add Actor,JainaBlizzardZoneSplat,Scale 0.25">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Effect,JainaRogueWinterAttackMana,Chance 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="JainaRogueWinterQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="JainaBitingFrost">
+            <String String="Assets/Textures/storm_ui_icon_jaina_blizzard.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,JainaBlizzardDamage,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,JainaBlizzardDamageChilled,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,JainaRogueBlizzardCenterDamage,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,JainaRogueBlizzardCenterDamageChilled,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,JainaRogueHailstoneDamage,MultiplicativeModifierArray[JainaRogueBitingFrost].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="JainaWhiteout">
+            <String String="Assets/Textures/storm_ui_icon_jaina_blizzard.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 7 Multiply Effect,JainaRogueBlizzardSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Effect,JainaRogueBlizzardCenterSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 7 Multiply Effect,JainaRogueIceStormSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 7 Multiply Effect,JainaRogueTempestStunSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 3 Add Actor,JainaBlizzardZoneSplat,Scale 0.23">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 3 Add Actor,JainaRogueBlizzardCenterSplat,Scale 0.105">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+        </Instances>
+        <Instances Id="JainaHailstones">
+            <String String="Assets/Textures/storm_ui_icon_talent_autoattack_cooldown.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueHailstoneSearch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaIceStorm">
+            <String String="Assets/Textures/storm_ui_icon_jaina_blizzard.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueIceStormSearch,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaFrozenTempest">
+            <String String="Assets/Textures/storm_ui_icon_jaina_ringoffrost.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Effect,JainaRogueTempestAddCounter,Chance 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="JainaThaw">
+            <String String="Assets/Textures/storm_ui_icon_jaina_frostbite.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Jaina">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="JainaEternalWinter">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Add Behavior,JainaChilledSlow,Duration -2">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Add Behavior,JainaChilledDamageBonus,Duration -2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Add Behavior,JainaChilledDeepChillTalentSlow,Duration -2">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathVoidform">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_trait.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="XalatathVoidAcolyte">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="XalatathCrushingCascade">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="XalatathFracturedReality">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 XalatathRogueVoidformCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 XalatathRogueVoidformQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="1 0 XalatathRogueInsanityToken">
+                <Field Id="Behavior" Index="2" />
+            </String>
+            <String String="Periodic libAffx_XalatathVoidformPeriodic 0.25">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_XalatathVoidformHeroHit XalatathRogueHeroHitDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_XalatathVoidformEruption XalatathVoidEruptionV2StartCastSet">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="Scaling libAffx_XalatathVoidformScaling">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_XalatathVoidformBasicAttack XalatathRogueVoidformAttackDummy">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="XalatathRogueVoidformQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathDarkThoughts">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r1_voideruption.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,XalatathVoidVolleyDamage,MultiplicativeModifierArray[XalatathDarkThoughts].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathMindSear">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r1_voideruption_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 5 Add Effect,XalatathVoidVolleyCreatePersistents,PeriodCount 1">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathVoidBolt">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_q_shadowmark.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 XalatathRogueVoidBoltCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathLingeringInsanity">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_trait.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathEntropicRift">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathMadness">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r1_voideruption.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="XalatathVoidform">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathAllDevouring">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="XalatathAnchoredCore">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="XalatathDarkBarrier">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="XalatathPullOfTheDarkHeart">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 XalatathRogueDevourerCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 XalatathRogueMassToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="UnitCreated libAffx_XalatathHeartCreated">
+                <Field Id="Trigger" />
+            </String>
+            <String String="UnitDied libAffx_XalatathDevourerUnitDied">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="Periodic libAffx_XalatathDevourerPeriodic 0.25">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="HeroKilled libAffx_XalatathMassDeath">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="Scaling libAffx_XalatathDevourerScaling">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="1 1 Set Behavior,XalatathDarkHeartRitualTimedLife,Duration 0">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,XalatathDarkHeartRitualControllerPersistent,ExpireDelay 9999">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Add Abil,XalatathDarkHeartRitual,Cost[0].Cooldown.TimeUse -8">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Add Abil,XalatathDarkHeartRitual,Cost[0].Vital[Energy] -25">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Effect,XalatathDarkHeartRitualDetonationDamage,MultiplicativeModifierArray[XalatathRogueDetonate].Modifier 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Behavior,XalatathDarkHeartRitualPulseArtHook,Duration 0">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="XalatathRogueMassToken 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathHungeringVoid">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,XalatathDarkHeartRitualChainDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,XalatathDarkHeartRitualDamageLinkChainTargetDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,XalatathDarkHeartRitualDetonationDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,XalatathUnstableCoreDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,XalatathRogueTetherDamage,MultiplicativeModifierArray[XalatathHungeringVoid].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathEventHorizon">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathUnstableHeart">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="XalatathUnstableCore">
+                <Field Id="TalentsAdd" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathBinaryStar">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathDimensiusHunger">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r1_voideruption_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathStarvingHeart">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="XalatathAllDevouring">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathBlackEmpire">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r2_voidconvergence.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="XalatathFrozenMark">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="XalatathVoidSummoner">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="XalatathMarkedResilience">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="XalatathRogueEmpireMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 XalatathRogueEmpireCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 XalatathRogueEmpireQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="UnitDied libAffx_XalatathEmpireUnitDied">
+                <Field Id="Trigger" />
+            </String>
+            <String String="UnitBehaviorCreate libAffx_XalatathThrallCreated XalatathRogueThrall">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="Periodic libAffx_XalatathEmpirePeriodic 0.5">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="HeroKilled libAffx_XalatathEmpireQuestDeath">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="Scaling libAffx_XalatathEmpireScaling">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="XalatathRogueEmpireQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathVoidTouched">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_w_voidstep_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,XalatathVoidMinionWeaponDamage,MultiplicativeModifierArray[XalatathVoidTouched].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,XalatathRogueColossusSplashDamage,MultiplicativeModifierArray[XalatathVoidTouched].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathWideningRift">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_xalatath_w_voidstep.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathRallyingHeart">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_darkheartritual_b.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="XalatathDominateMind">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_e_shadowmark.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 XalatathRogueDominateCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="UnitBehaviorCreate libAffx_XalatathDominateRequest XalatathRogueDominateRequest">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathVoidColossus">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_r2_voidconvergence.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="UnitBehaviorCreate libAffx_XalatathColossusCreated XalatathRogueColossus">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="XalatathFadingThralls">
+            <String String="Assets/Textures/storm_ui_icon_xalatath_w_voidstep_c.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Xalatath">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="XalatathBlackEmpire">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Behavior,XalatathRogueThrall,Modification.VitalRegenMultiplier[Life] 0">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingWrathOfNeltharion">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_molten_flame.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="DeathwingWickedInferno">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="DeathwingConflagration">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="DeathwingStoodInTheFire">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 DeathwingRogueWrathCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 DeathwingRogueWrathQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="Periodic libAffx_DeathwingWrathPeriodic 0.0625">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingWrathBreathStart DeathwingRogueBreathStartDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="UnitDamaged libAffx_DeathwingWrathConflagDamage">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="UnitDied libAffx_DeathwingWrathUnitDied">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="HeroKilled libAffx_DeathwingQuestDeath">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="Scaling libAffx_DeathwingWrathScaling">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="AffixAdded libAffx_DeathwingWrathAdded">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingMoltenFlameInitialEnergyCost,VitalArray[Energy].Change -5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingMoltenFlameDamage,LeechFraction[Life] 0.2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="DeathwingRogueWrathQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingSearingBreath">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_heat_wave.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,DeathwingMoltenFlameDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueGroundDoTDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueEruptionDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueConflagHalfDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingConflagrationExplosionDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingConflagrationDoTDamage,MultiplicativeModifierArray[DeathwingRogueSearingBreath].Modifier 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingRoaringFlame">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_bellowing_roar.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_DeathwingRoaringFlameAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="1 7 Multiply Effect,DeathwingRogueBreathSearch,AreaArray[0].RectangleHeight 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Effect,DeathwingRogueBreathSearch,AreaArray[0].RectangleWidth 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 3 Add Effect,DeathwingRogueBreathSearch,AreaRelativeOffset.Y -0.9">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 7 Multiply Effect,DeathwingRogueGroundSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 7 Multiply Effect,DeathwingRogueSideStreamSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingMoltenEruptions">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_incinerate.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingStrafingBreath">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_mount.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 DeathwingRogueStrafingCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="OncePerGame libAffx_DeathwingStrafingOncePerGame">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingBlackDragonflight">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_aspect_of_death.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="DeathwingRogueBlackFlightMarker">
+                <Field Id="TalentsAdd" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingShortBreath">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_molten_flame.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="DeathwingWrathOfNeltharion">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Behavior,DeathwingRogueWrathRefund,Modification.VitalRegenArray[Energy] 5">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingFieryGrip">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_onslaught.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="DeathwingDraconicMight">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="DeathwingDragonsIre">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="DeathwingFireAndFury">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 DeathwingRogueGripCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 DeathwingRogueGripQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="1 0 DeathwingRogueSeizeTracker">
+                <Field Id="Behavior" Index="2" />
+            </String>
+            <String String="1 0 DeathwingRogueBounceTracker">
+                <Field Id="Behavior" Index="3" />
+            </String>
+            <String String="Periodic libAffx_DeathwingGripPeriodic 0.0625">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingGripSeize DeathwingRogueSeizeDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingGripHurl DeathwingRogueHurlDummy">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingGripLanding DeathwingRogueHurlLandDummy">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingGripLanding DeathwingRogueBounceLandDummy">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingGripFireAndFury DeathwingFireAndFuryCooldownReductionModifyUnit">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="UnitDied libAffx_DeathwingGripUnitDied">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="HeroKilled libAffx_DeathwingQuestDeath">
+                <Field Id="Trigger" Index="7" />
+            </String>
+            <String String="Scaling libAffx_DeathwingGripScaling">
+                <Field Id="Trigger" Index="8" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Charge.TimeUse 6">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Charge.CountMax 2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Charge.CountStart 2">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Charge.CountUse 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Charge.HideCount 0">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingOnslaught,Cost[0].Cooldown.TimeUse 0.5">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingOnslaughtBiteDamage,MultiplicativeModifierArray[DeathwingRogueGripBite].Modifier 1">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="DeathwingRogueGripQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingCrushingJaws">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_fire_and_fury.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,DeathwingOnslaughtDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingOnslaughtBiteDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueSeizeBurnDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueHurlDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueBounceDamage,MultiplicativeModifierArray[DeathwingRogueCrushingJaws].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingWideMaw">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_destroyer.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,DeathwingRogueSeizeSearch,AreaArray[0].MaxCount 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Effect,DeathwingRogueSeizeSearchMighty,AreaArray[0].MaxCount 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingSkippingStone">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_deathdrop.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 DeathwingRogueSkippingCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingInsatiable">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_elemental_plating.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingSeizeTheMighty">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_ruination.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 DeathwingRogueMightyCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 1 Set Behavior,DeathwingRogueSeizedHero,Duration 3">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingRogueHurlDamage,MultiplicativeModifierArray[DeathwingRogueMighty].Modifier 2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingRogueBounceDamage,MultiplicativeModifierArray[DeathwingRogueMighty].Modifier 2">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingFumbledPrey">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_onslaught.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="DeathwingFieryGrip">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingShattering">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_cataclysm.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="DeathwingFirestorm">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="DeathwingBurnBeneathMyShadow">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="DeathwingRuination">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="1 0 DeathwingRogueShatterCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 DeathwingRogueShatterQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="AffixAdded libAffx_DeathwingShatterAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingShatterCataStart DeathwingRogueCataStartDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingShatterCataHit DeathwingRogueCataHitDummy">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingShatterTouchdown DeathwingRogueTouchdownDummy">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="HeroKilled libAffx_DeathwingQuestDeath">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="Scaling libAffx_DeathwingShatterScaling">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="OncePerGame libAffx_DeathwingShatterOncePerGame">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="Periodic libAffx_DeathwingShatterChargePeriodic 0.0625">
+                <Field Id="Trigger" Index="7" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingShatterChargeBegin DeathwingRogueCataChargeDummy">
+                <Field Id="Trigger" Index="8" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_DeathwingShatterRelease DeathwingRogueCataReleaseDummy">
+                <Field Id="Trigger" Index="9" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,CastIntroTime 0">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Cooldown.TimeStart 0">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Cooldown.TimeUse 0.5">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Charge.TimeUse 15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Charge.CountMax 1">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Charge.CountStart 1">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Charge.CountUse 1">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingLavaBurst,CastIntroTime 0.375">
+                <Field Id="CatalogModification" Index="7" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingLavaBurstInitialPersistent,PeriodicPeriodArray[0] 0">
+                <Field Id="CatalogModification" Index="8" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingLavaBurstExplosionDamage,MultiplicativeModifierArray[DeathwingRogueShattering].Modifier 2">
+                <Field Id="CatalogModification" Index="9" />
+            </String>
+            <String String="1 1 Set Effect,DeathwingLavaBurstBurnDamage,MultiplicativeModifierArray[DeathwingRogueShattering].Modifier 2">
+                <Field Id="CatalogModification" Index="10" />
+            </String>
+
+            <String String="DeathwingRogueShatterQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+            <String String="DeathwingCataclysmQuestToken 0.5">
+                <Field Id="QuestRetain" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingMoltenCore">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_lava_burst.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,DeathwingLavaBurstExplosionDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingLavaBurstBurnDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingEarthShatterDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingRogueFissureDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingDragonflightLandDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 2 Set Effect,DeathwingFirestormExplosionDamage,MultiplicativeModifierArray[DeathwingRogueMoltenCore].Modifier 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingWingsOfTwilight">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_deathwing_skyfall.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Abil,DeathwingCataclysm,Cost[0].Charge.CountMax 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Abil,DeathwingCataclysm,Cost[0].Charge.CountStart 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Abil,DeathwingCataclysm,Cost[0].Charge.HideCount 0">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="DeathwingEarthenWake">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_earth_shatter.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingShatteredEarth">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_world_breaker.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingElementiumBolt">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_firestorm.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="DeathwingGrounded">
+            <String String="Assets/Textures/storm_ui_icon_deathwing_cataclysm.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Deathwing">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="DeathwingShattering">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyLivingSlime">
+            <String String="Assets/Textures/storm_ui_icon_murky_slime.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="MurkySlimeTime">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="MurkyFishTank">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="MurkyToxicBuildup">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="MurkyRogueSlimeMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 MurkyRogueSlimeCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 MurkyRogueSlimeQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="1 0 MurkyRogueGooToken">
+                <Field Id="Behavior" Index="2" />
+            </String>
+            <String String="Periodic libAffx_MurkySlimePeriodic 0.0625">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySlimeUnstable MurkyRogueUnstableDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySlimeHeroic OctoGrabInitialSet">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySlimeHeroic MurkyMarchoftheMurlocsInitialSet">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySlimeEngulf MurkyRogueEngulfDummy">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="HeroKilled libAffx_MurkyQuestDeath">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="MurkyRogueSlimeQuestToken 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyAcidicSlime">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_stitches_acidcloud.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,MurkySlimeDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,MurkySlimeBonusDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueSplatterDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueSplatterBonusDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueUnstableDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueUnstableBonusDamage,MultiplicativeModifierArray[MurkyRogueAcidic].Modifier 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+        </Instances>
+        <Instances Id="MurkySpreadingOoze">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_Murky_Slime.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 7 Multiply Effect,MurkySlimeSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Effect,MurkyRogueSplatterSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 7 Multiply Effect,MurkyRogueUnstableSearch,AreaArray[0].Radius 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyOozeTrail">
+            <String String="Assets/Textures/storm_ui_icon_stitches_putridbile.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyUnstableOoze">
+            <String String="Assets/Textures/storm_ui_icon_abathur_volatilemutation.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 MurkyRogueUnstableCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyEngulf">
+            <String String="Assets/Textures/storm_ui_icon_stitches_devour.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 MurkyRogueEngulfCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyLeakyGoo">
+            <String String="Assets/Textures/storm_ui_icon_stitches_underpressure.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="MurkyLivingSlime">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyPufferFission">
+            <String String="Assets/Textures/storm_ui_icon_murky_pufferfish.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="MurkyAFishyDeal">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="MurkyMasteryTufferfish">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="MurkyFishOil">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="MurkyRoguePuffMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 MurkyRoguePuffCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 MurkyRoguePuffQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="Periodic libAffx_MurkyPuffPeriodic 0.0625">
+                <Field Id="Trigger" />
+            </String>
+            <String String="AffixAdded libAffx_MurkyPuffAdded">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkyPuffCast MurkyPufferfishSwitch">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkyPuffSpawned MurkyPufferfishLaunchSet">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkyPuffSpawned MurkyPufferfishLaunchSetNoBounce">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkyPuffLanded MurkyRogueFishLandDummy">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkyPuffExploded MurkyPufferfishExplodeSet">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="UnitDamaged libAffx_MurkyPuffKillQuest">
+                <Field Id="Trigger" Index="7" />
+            </String>
+            <String String="HeroKilled libAffx_MurkyQuestDeath">
+                <Field Id="Trigger" Index="8" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Charge.CountMax 2">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Charge.CountStart 2">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Charge.CountUse 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Charge.TimeUse 20">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Charge.HideCount 0">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 1 Set Abil,MurkyPufferfish,Cost[0].Cooldown.TimeUse 0.5">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="MurkyRoguePuffQuestToken 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyBlowfish">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_Murky_Pufferfish_B.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,MurkyPufferfishDamage,MultiplicativeModifierArray[MurkyRogueBlowfish].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueMegaDamage,MultiplicativeModifierArray[MurkyRogueBlowfish].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueMarchFishDamage,MultiplicativeModifierArray[MurkyRogueBlowfish].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyBiggerSchool">
+            <Int Int="1">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_Murky_Pufferfish.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,MurkyRogueFissionPersistent3,PeriodCount 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Effect,MurkyRogueFissionPersistent5,PeriodCount 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyStickyFish">
+            <String String="Assets/Textures/storm_ui_icon_abathur_symbiote.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyChainReaction">
+            <String String="Assets/Textures/storm_ui_icon_zagara_banelingbarrage.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyMegaPuffer">
+            <String String="Assets/Textures/storm_ui_icon_abathur_evolvemonstrosity.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkySoggyFuse">
+            <String String="Assets/Textures/storm_temp_btn-ability-terran-holdfire.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="MurkyPufferFission">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkySpawningSeason">
+            <String String="Assets/Textures/storm_ui_icon_murky_trait_spawnegg.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="MurkyShellGame">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="MurkyLivingtheDream">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="MurkyTimetoKrill">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="MurkyRogueSpawnMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 MurkyRogueSpawnCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 MurkyRogueSpawnQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="Periodic libAffx_MurkySpawnPeriodic 0.0625">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySpawnCopySlime MurkyRogueSlimeCastDummy">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySpawnCopyBubble SafetyBubbleApplyBehaviorsSet">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySpawnEggPrep MurkyRogueEggPrepDummy">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_MurkySpawnEggCreated MurkyRespawnEggCreateEggSet">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="UnitDied libAffx_MurkySpawnUnitDied">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="HeroKilled libAffx_MurkyQuestDeath">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="1 1 Set Abil,MurkyRespawnEgg,Cost[0].Cooldown.TimeUse 15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 1 Set Abil,MurkyRespawnEgg,CastIntroTime 0.5">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="MurkyRogueSpawnQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyMurlocWarleader">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_temp_war3_btnmurlocnightcrawler.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,MurkyRogueMurklingWeaponDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueMegafinWeaponDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueCopySlimeDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueCopySlimeBonusDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueMegaSlimeDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+            <String String="1 2 Set Effect,MurkyRogueMegaSlimeBonusDamage,MultiplicativeModifierArray[MurkyRogueWarleader].Modifier 0.15">
+                <Field Id="CatalogModification" Index="5" />
+            </String>
+            <String String="1 2 Set Effect,MurkyPufferfishDamage,MultiplicativeModifierArray[MurkyRogueWarleaderFish].Modifier 0.15">
+                <Field Id="CatalogModification" Index="6" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyBiggerClutch">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_murky_trait_spawnegg_var1.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkySwitcheroo">
+            <String String="Assets/Textures/storm_ui_icon_murky_egghunt.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 1 Set Abil,MurkyRespawnEgg,Range 500">
+                <Field Id="CatalogModification" />
+            </String>
+        </Instances>
+        <Instances Id="MurkyPopGoesTheMurk">
+            <String String="Assets/Textures/storm_ui_icon_zagara_banelingbarrage_a.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyMegafin">
+            <String String="Assets/Textures/storm_ui_icon_abathur_ultimateevolution.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="MurkyRottenEggs">
+            <String String="Assets/Textures/storm_ui_icon_abathur_toxicnest.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Murky">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="MurkySpawningSeason">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 7 Multiply Unit,MurkyRespawnEgg,LifeMax -0.5">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 7 Multiply Unit,MurkyRespawnEgg,LifeStart -0.5">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 7 Multiply Unit,MurkyRogueEgg,LifeMax -0.5">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 7 Multiply Unit,MurkyRogueEgg,LifeStart -0.5">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasSoulReaper">
+            <String String="Assets/Textures/storm_ui_icon_arthas_frostmournehungers_on.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="ArthasMasteryFrostPresenceHowlingBlast">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="ArthasMasteryFrostStrikeFrostmourneHungers">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="ArthasMasteryFrostmourneFeedsFrostmourneHungers">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="ArthasRogueReaperMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 ArthasRogueReaperCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 ArthasRogueHungerToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="AffixAdded libAffx_ArthasReaperAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Periodic libAffx_ArthasReaperPeriodic 0.5">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasHungerGained ArthasRogueHungerAdd">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasReaperStrike ArthasRogueReaperStrike">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasReaperUsed ArthasFrostmourneHungersInitialSet">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="HeroKilled libAffx_ArthasReaperDeath">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="ArthasFrostmourneHungersTokenCounter 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasRazorice">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_arthas_frostmournehungers_off.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,ArthasFrostmourneHungersDamage,MultiplicativeModifierArray[ArthasRogueRazorice].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,ArthasFrostmourneHungersFrostStrikeTalentDamage,MultiplicativeModifierArray[ArthasRogueRazorice].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueFuryDamage,MultiplicativeModifierArray[ArthasRogueRazorice].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasWintersReach">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_arthas_howlingblast.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_ArthasBlastRadius">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasDeathsReach">
+            <String String="Assets/Textures/storm_ui_icon_arthas_frosentempest.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueDeathsReachCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="Periodic libAffx_ArthasDeathsReach 0.125">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasObliterate">
+            <String String="Assets/Textures/storm_ui_icon_arthas_runetap.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="UnitDamaged libAffx_ArthasObliterate">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasFuryOfFrostmourne">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_SummonSindragosa.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="PlayerEffectUsed libAffx_ArthasFuryCount ArthasRogueReaperStrike">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Scaling libAffx_ArthasFuryScaling">
+                <Field Id="Trigger" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasUnquenched">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_Sacrifice.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="ArthasSoulReaper">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueUnquenchedCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasLordOfTheScourge">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_ArmyOfTheDead.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="ArthasMasteryImmortalCoilDeathCoil">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="ArthasDeathlord">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="ArthasGorefiendsGrasp">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="ArthasRogueScourgeMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 ArthasRogueScourgeCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 ArthasRogueRaiseQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="AffixAdded libAffx_ArthasScourgeAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="UnitDied libAffx_ArthasRaise">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="UnitCreated libAffx_ArthasArmyGhoulCreated">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="HeroKilled libAffx_ArthasScourgeDeath">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="Scaling libAffx_ArthasScourgeScaling">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="Periodic libAffx_ArthasScourgePeriodic 1">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasStrikeRaise ArthasRogueScourgeStrikeRaise">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="ArthasRogueRaiseQuestToken 0.5">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasUnholyMight">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_arthas_deathcoil.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,ArthasDeathCoilDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueCorpseDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueGhoulCoilDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueHammerDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier 0.15">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueGhoulHammerDamage,MultiplicativeModifierArray[ArthasRogueUnholyMight].Modifier 0.15">
+                <Field Id="CatalogModification" Index="4" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasSpreadingPlague">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_Arthas_DeathCoil.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 3 Add Effect,ArthasRogueCoilSearch,AreaArray[0].MaxCount 1">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 3 Add Effect,ArthasRogueCorpseCoilSearch,AreaArray[0].MaxCount 1">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 3 Add Effect,ArthasRogueCoilSearch,MaxCount 1">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+            <String String="1 3 Add Effect,ArthasRogueCorpseCoilSearch,MaxCount 1">
+                <Field Id="CatalogModification" Index="3" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasCorpseExplosion">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_Sacrifice.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueCorpseCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasCorpseExplode ArthasRogueCorpseImpactSet">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasUnholyAura">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_ArmyOfTheDead.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueUnholyAuraCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasArmyOfTheDamned">
+            <String String="Assets/Textures/storm_ui_icon_arthas_deathcoil.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="PlayerEffectUsed libAffx_ArthasDamned ArthasDeathCoilEnemySet">
+                <Field Id="Trigger" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasDamned ArthasRogueCorpseLaunch">
+                <Field Id="Trigger" Index="1" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasRottingFlesh">
+            <String String="Assets/Textures/storm_ui_icon_Arthas_Sacrifice.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="ArthasLordOfTheScourge">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="AffixAdded libAffx_ArthasRottingFlesh">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasSilverHand">
+            <String String="Assets/Textures/storm_ui_icon_yrel_sacred_ground.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Starter">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <String String="ArthasRime">
+                <Field Id="TalentsAdd" />
+            </String>
+            <String String="ArthasShatteredArmor">
+                <Field Id="TalentsAdd" Index="1" />
+            </String>
+            <String String="ArthasRuneTap">
+                <Field Id="TalentsAdd" Index="2" />
+            </String>
+            <String String="ArthasRogueSilverMarker">
+                <Field Id="TalentsAdd" Index="3" />
+            </String>
+            <String String="1 0 ArthasRogueSilverCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="1 0 ArthasRogueSilverQuestToken">
+                <Field Id="Behavior" Index="1" />
+            </String>
+            <String String="AffixAdded libAffx_ArthasSilverAdded">
+                <Field Id="Trigger" />
+            </String>
+            <String String="Periodic libAffx_ArthasSilverPeriodic 0.25">
+                <Field Id="Trigger" Index="1" />
+            </String>
+            <String String="UnitDied libAffx_ArthasSilverKill">
+                <Field Id="Trigger" Index="2" />
+            </String>
+            <String String="HeroKilled libAffx_ArthasSilverDeath">
+                <Field Id="Trigger" Index="3" />
+            </String>
+            <String String="HeroGainTalent libAffx_ArthasSilverTalent">
+                <Field Id="Trigger" Index="4" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasDivineStormCast ArthasRogueDivineStormSet">
+                <Field Id="Trigger" Index="5" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasArdentCast ArthasRogueArdentApply">
+                <Field Id="Trigger" Index="6" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasChargeStart ArthasRogueChargeSet">
+                <Field Id="Trigger" Index="7" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasChargeSlam ArthasRogueChargeSlamSet">
+                <Field Id="Trigger" Index="8" />
+            </String>
+            <String String="Scaling libAffx_ArthasSilverScaling">
+                <Field Id="Trigger" Index="9" />
+            </String>
+            <String String="ArthasRogueSilverQuestToken 0.25">
+                <Field Id="QuestRetain" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasHallowedGround">
+            <Int Int="0">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_uther_holyfire.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 2 Set Effect,ArthasFrozenTempestDamage,MultiplicativeModifierArray[ArthasRogueHallowed].Modifier 0.15">
+                <Field Id="CatalogModification" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueSealDamage,MultiplicativeModifierArray[ArthasRogueHallowed].Modifier 0.15">
+                <Field Id="CatalogModification" Index="1" />
+            </String>
+            <String String="1 2 Set Effect,ArthasRogueVerdictDamage,MultiplicativeModifierArray[ArthasRogueHallowed].Modifier 0.15">
+                <Field Id="CatalogModification" Index="2" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasAuraMastery">
+            <Int Int="2">
+                <Field Id="Max" />
+            </Int>
+            <String String="Assets/Textures/storm_ui_icon_uther_holyradiance.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Uncommon">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="ArthasLightOfDawn">
+            <String String="Assets/Textures/storm_ui_icon_uther_benediction.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Rare">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueLightOfDawnCarry">
+                <Field Id="Behavior" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasDivinePurpose">
+            <String String="Assets/Textures/storm_ui_icon_yrel_divine_purpose.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Epic">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+            <String String="1 0 ArthasRogueDivinePurposeCarry">
+                <Field Id="Behavior" />
+            </String>
+            <String String="PlayerEffectUsed libAffx_ArthasDivinePurpose ArthasRogueDivinePurposeCount">
+                <Field Id="Trigger" />
+            </String>
+        </Instances>
+        <Instances Id="ArthasAvengingWrath">
+            <String String="Assets/Textures/storm_ui_icon_yrel_avenging_wrath.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Legendary">
+                <Field Id="Rarity" />
+            </String>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
+        <Instances Id="ArthasWaveringFaith">
+            <String String="Assets/Textures/storm_ui_icon_uther_eternaldevotion.dds">
+                <Field Id="Icon" />
+            </String>
+            <String String="Common">
+                <Field Id="Rarity" />
+            </String>
+            <Int Int="1">
+                <Field Id="Curse" />
+            </Int>
+            <String String="Arthas">
+                <Field Id="HeroSpecific" />
+            </String>
+            <Int Int="1">
+                <Field Id="SkipCurses" />
+            </Int>
+            <User Type="Affix" Instance="ArthasSilverHand">
+                <Field Id="AffixesRequired" />
+            </User>
+        </Instances>
         <Instances Id="CounterHealing">
             <Int Int="0">
                 <Field Id="Max" />

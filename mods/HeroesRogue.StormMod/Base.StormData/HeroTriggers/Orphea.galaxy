@@ -1,0 +1,343 @@
+include "AffixTriggers"
+
+// ===========================================================================
+// Orphea - Rogue mode archetypes
+//   Danse Macabre   (Shadow Waltz)  - Long Strides size variants, Encore
+//   Abyssal Beast   (Chomp)         - Wide Maw size markers, shield scaling, Endless Feast, curse
+//   Herald of Dread (Dread)         - Dread charges, scaling
+// Data lives in GameData/HeroData/OrpheaData.xml. Shadow Waltz / Chomp sizes are
+// data variants selected by hidden marker talents (see OrpheaData.xml).
+// ===========================================================================
+
+fixed libAffx_OrpheaLastChompHit = 0.0;
+int libAffx_OrpheaRadiusTokens = -1;      // last applied Herald quest stacks (eruption radius)
+int libAffx_OrpheaRadiusSpreading = -1;   // last applied Spreading Dread count
+int libAffx_OrpheaScaleTiers = 0;          // eruption visual scale tiers granted (OrpheaEruptScale<k>)
+
+// ---------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------
+int libAffx_OrpheaAffixCount (string affixName) {
+    int affix = libAffx_GetAffixId(affixName);
+    if (affix == 0) {
+        return 0;
+    }
+    return libAffx_affixes[affix].count;
+}
+
+bool libAffx_OrpheaIsOwnOrphea (unit caster) {
+    if (caster == null) {
+        return false;
+    }
+    if (UnitGetOwner(caster) != libAffx_player) {
+        return false;
+    }
+    return (UnitGetType(caster) == "HeroOrphea");
+}
+
+// Grants a hidden marker talent once (read by OrpheaData.xml switches and actor events).
+void libAffx_OrpheaGrantMarker (string talent) {
+    if (PlayerHasTalent(libAffx_player, talent)) {
+        return;
+    }
+    libAffx_AddTalent(libAffx_player, talent);
+}
+
+bool libAffx_OrpheaEnemyNear (unit hero, fixed radius) {
+    unitfilter enemyFilter = UnitFilter(0, 0, (1 << c_targetFilterPlayer) | (1 << c_targetFilterAlly) | (1 << c_targetFilterNeutral) | (1 << c_targetFilterMissile) | (1 << c_targetFilterItem) | (1 << c_targetFilterStructure), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterBenign - 32)));
+    unitgroup nearby = UnitGroup(null, c_playerAny, RegionCircle(UnitGetPosition(hero), radius), UnitFilter(0, 0, (1 << c_targetFilterMissile), (1 << (c_targetFilterDead - 32))), 0);
+    int i = UnitGroupCount(nearby, c_unitCountAll);
+    unit unitVar;
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        unitVar = UnitGroupUnitFromEnd(nearby, i);
+        if (unitVar == null || unitVar == hero) { continue; }
+        if (UnitFilterMatch(unitVar, libAffx_player, enemyFilter)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ===========================================================================
+// DANSE MACABRE
+// ===========================================================================
+
+// Sets a numeric catalog field to (base value * scale) for the affix player.
+void libAffx_OrpheaScaleReference (string reference, fixed scale) {
+    fixed baseValue = StringToFixed(CatalogReferenceGet(reference, 0));
+    libAffx_CatalogReferenceSet(reference, libAffx_player, FixedToString(baseValue * scale, 4));
+}
+
+// Turns an effect on (Chance 1) or off (Chance 0) for the affix player.
+void libAffx_OrpheaSetChance (string effect, bool enabled) {
+    string chance = "0";
+    if (enabled) {
+        chance = "1";
+    }
+    libAffx_CatalogReferenceSet("Effect," + effect + ",Chance", libAffx_player, chance);
+}
+
+// Long Strides: swap Shadow Waltz (and Danse Macabre's echo) for the x1.15 / x1.3 copy.
+// The marker talents make the targeting preview scale itself (see OrpheaData.xml).
+bool libAffx_OrpheaLongStridesAffixAdded (bool testConds, bool runActions) {
+    int count = libAffx_OrpheaAffixCount("OrpheaLongStrides");
+    fixed scale = 1.15;
+    if (!runActions) {
+        return true;
+    }
+    if (count <= 0) {
+        return true;
+    }
+    if (count >= 2) {
+        scale = 1.3;
+    }
+    libAffx_OrpheaGrantMarker("OrpheaLongStridesMarker1");
+    if (count >= 2) {
+        libAffx_OrpheaGrantMarker("OrpheaLongStridesMarker2");
+    }
+    // Shadow Waltz itself
+    libAffx_OrpheaSetChance("OrpheaShadowWaltzPersistent", false);
+    libAffx_OrpheaSetChance("OrpheaDMWaltzPersistent115", count == 1);
+    libAffx_OrpheaSetChance("OrpheaDMWaltzFX115", count == 1);
+    libAffx_OrpheaSetChance("OrpheaDMWaltzPersistent130", count >= 2);
+    libAffx_OrpheaSetChance("OrpheaDMWaltzFX130", count >= 2);
+    // Danse Macabre echo
+    libAffx_OrpheaSetChance("OrpheaDMEchoPersistent100", false);
+    libAffx_OrpheaSetChance("OrpheaDMEchoFXPersistent100", false);
+    libAffx_OrpheaSetChance("OrpheaDMEchoPersistent115", count == 1);
+    libAffx_OrpheaSetChance("OrpheaDMEchoFXPersistent115", count == 1);
+    libAffx_OrpheaSetChance("OrpheaDMEchoPersistent130", count >= 2);
+    libAffx_OrpheaSetChance("OrpheaDMEchoFXPersistent130", count >= 2);
+    // Preview unit-highlight region
+    libAffx_OrpheaScaleReference("Actor,OrpheaShadowWaltzRegion,Height", scale);
+    libAffx_OrpheaScaleReference("Actor,OrpheaShadowWaltzRegion,Width", scale);
+    return true;
+}
+
+void libAffx_OrpheaReduceToccataCooldown (fixed amount) {
+    string cooldownLink = CatalogFieldValueGet(c_gameCatalogAbil, "OrpheaFinalToccata", "Cost[0].Cooldown.Link", libAffx_player);
+    fixed remaining;
+    if (cooldownLink == "" || cooldownLink == null) {
+        cooldownLink = "Abil/OrpheaFinalToccata";
+    }
+    remaining = PlayerGetCooldown(libAffx_player, cooldownLink);
+    if (remaining <= 0.0) {
+        return;
+    }
+    libNtve_gf_PlayerRemoveCooldown(libAffx_player, cooldownLink);
+    if (remaining > amount) {
+        PlayerAddCooldown(libAffx_player, cooldownLink, remaining - amount);
+    }
+}
+
+// Encore: each Shadow Waltz dash (OrpheaShadowWaltzDashTalentSet) takes 1s off Final Toccata.
+bool libAffx_OrpheaEncoreDash (bool testConds, bool runActions) {
+    unit hero = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (!libAffx_OrpheaIsOwnOrphea(hero)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaReduceToccataCooldown(1.0);
+    return true;
+}
+
+// ===========================================================================
+// ABYSSAL BEAST
+// ===========================================================================
+
+// Wide Maw: each stack unlocks the next Chomp size variant.
+bool libAffx_OrpheaWideMawAffixAdded (bool testConds, bool runActions) {
+    int count = libAffx_OrpheaAffixCount("OrpheaWideMaw");
+    if (!runActions) {
+        return true;
+    }
+    if (count >= 1) {
+        libAffx_OrpheaGrantMarker("OrpheaWideMawMarker1");
+    }
+    if (count >= 2) {
+        libAffx_OrpheaGrantMarker("OrpheaWideMawMarker2");
+    }
+    return true;
+}
+
+// Half-strength Abyssal Symbiosis Shield for non-Heroes, +50% per Thick Hide.
+void libAffx_OrpheaApplyBeastShield (int player) {
+    string reference = "Behavior,OrpheaBeastSymbiosisShield,DamageResponse.ModifyLimit";
+    fixed multiplier = 1.0 + 0.5 * IntToFixed(libAffx_OrpheaAffixCount("OrpheaThickHide"));
+    libAffx_SetLevelScalingAndValue(reference, player, 0.04, StringToFixed(CatalogReferenceGet(reference, 0)) * multiplier);
+}
+
+bool libAffx_OrpheaAbyssalBeastAffixAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaApplyBeastShield(libAffx_player);
+    return true;
+}
+
+bool libAffx_OrpheaThickHideAffixAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaApplyBeastShield(libAffx_player);
+    return true;
+}
+
+bool libAffx_OrpheaAbyssalBeastScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaApplyBeastShield(player);
+    return true;
+}
+
+// Endless Feast: every Eternal Feast strike is centered on Orphea.
+bool libAffx_OrpheaEndlessFeastAffixAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    CatalogFieldValueSet(c_gameCatalogEffect, "OrpheaEternalFeastCreateInitialPersistent", "WhichLocation.Value", libAffx_player, "CasterPoint");
+    CatalogFieldValueSet(c_gameCatalogEffect, "OrpheaEternalFeastCreatePersistent", "WhichLocation.Value", libAffx_player, "CasterPoint");
+    CatalogFieldValueSet(c_gameCatalogEffect, "OrpheaEternalFeastCreateVisualPersistent", "WhichLocation.Value", libAffx_player, "CasterPoint");
+    return true;
+}
+
+// Insatiable Hunger (curse)
+bool libAffx_OrpheaInsatiableHungerFed (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (!libAffx_OrpheaIsOwnOrphea(caster)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaLastChompHit = GameGetMissionTime();
+    return true;
+}
+
+bool libAffx_OrpheaInsatiableHungerAffixAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaLastChompHit = GameGetMissionTime();
+    return true;
+}
+
+bool libAffx_OrpheaInsatiableHungerPeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    fixed life;
+    fixed lifeMax;
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_OrpheaIsOwnOrphea(hero) || !UnitIsAlive(hero)) {
+        libAffx_OrpheaLastChompHit = GameGetMissionTime();
+        return true;
+    }
+    if ((GameGetMissionTime() - libAffx_OrpheaLastChompHit) < 5.0) {
+        return true;
+    }
+    // Only drains while fighting
+    if (!libAffx_OrpheaEnemyNear(hero, 10.0)) {
+        return true;
+    }
+    life = UnitGetPropertyFixed(hero, c_unitPropLife, c_unitPropCurrent);
+    lifeMax = UnitGetPropertyFixed(hero, c_unitPropLifeMax, c_unitPropCurrent);
+    if (life <= (lifeMax * 0.25)) {
+        return true;
+    }
+    UnitSetPropertyFixed(hero, c_unitPropLife, MaxF(lifeMax * 0.25, life - (lifeMax * 0.03)));
+    return true;
+}
+
+// ===========================================================================
+// HERALD OF DREAD
+// ===========================================================================
+bool libAffx_OrpheaHeraldAffixAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    // Dread: 2 charges (same pattern as Muradin's Dual Hammer)
+    libAffx_CatalogReferenceSet("Abil,OrpheaDread,Cost[0].Charge.CountMax", libAffx_player, "2");
+    libAffx_CatalogReferenceSet("Abil,OrpheaDread,Cost[0].Charge.CountStart", libAffx_player, "2");
+    libAffx_CatalogReferenceSet("Abil,OrpheaDread,Cost[0].Charge.CountUse", libAffx_player, "1");
+    libAffx_CatalogReferenceSet("Abil,OrpheaDread,Cost[0].Charge.TimeUse", libAffx_player, "14");
+    libAffx_CatalogReferenceSet("Abil,OrpheaDread,Cost[0].Cooldown.TimeUse", libAffx_player, "0.5");
+    // Monster Within also speeds up the recharging Dread charge
+    libAffx_CatalogReferenceSet("Effect,OrpheaEternalFeastMonsterWithinCooldownReduction,Cost[2].ChargeTimeUse", libAffx_player, "-0.0937");
+    return true;
+}
+
+// Eruption radius = base x (1 + 30% per Spreading Dread + 1% per Herald quest stack).
+// Applies to the eruption, the Nightmare Rift, re-eruptions, Aftershocks and the quest search. Re-applied only when a value changes.
+// The visuals follow through hidden marker talents OrpheaEruptScale<k> (one per +5% radius, up to 60 = x4):
+// the eruption, warning, re-eruption, Rift and Aftershock actors SetScale on creation from the highest tier owned.
+void libAffx_OrpheaApplyEruptionRadius () {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    int tokens = 0;
+    int spreading = libAffx_OrpheaAffixCount("OrpheaSpreadingDread");
+    int tier;
+    string talentName;
+    fixed scale;
+    if (hero != null) {
+        tokens = FixedToInt(UnitGetTokenCount(hero, "OrpheaHeraldQuestToken"));
+    }
+    if (tokens == libAffx_OrpheaRadiusTokens && spreading == libAffx_OrpheaRadiusSpreading) {
+        return;
+    }
+    libAffx_OrpheaRadiusTokens = tokens;
+    libAffx_OrpheaRadiusSpreading = spreading;
+    scale = 1.0 + 0.3 * IntToFixed(spreading) + 0.01 * IntToFixed(tokens);
+    libAffx_OrpheaScaleReference("Effect,OrpheaDreadFinalSearchArea,AreaArray[0].Radius", scale);
+    libAffx_OrpheaScaleReference("Effect,OrpheaHeraldRiftSearch,AreaArray[0].Radius", scale);
+    libAffx_OrpheaScaleReference("Effect,OrpheaHeraldReEruptSearch,AreaArray[0].Radius", scale);
+    libAffx_OrpheaScaleReference("Effect,OrpheaAftershockSearch,AreaArray[0].Radius", scale);
+    libAffx_OrpheaScaleReference("Effect,OrpheaHeraldQuestSearch,AreaArray[0].Radius", scale);
+    tier = (30 * spreading + tokens) / 5;
+    if (tier > 60) {
+        tier = 60;
+    }
+    while (libAffx_OrpheaScaleTiers < tier) {
+        libAffx_OrpheaScaleTiers += 1;
+        talentName = "OrpheaEruptScale" + IntToString(libAffx_OrpheaScaleTiers);
+        if (!PlayerHasTalent(libAffx_player, talentName)) {
+            PlayerAddTalent(libAffx_player, talentName);
+        }
+    }
+}
+
+bool libAffx_OrpheaHeraldRadiusPeriodic (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_OrpheaApplyEruptionRadius();
+    return true;
+}
+
+bool libAffx_OrpheaHeraldScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,OrpheaAftershockDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,OrpheaHeraldReEruptDamage,Amount", player);
+    return true;
+}

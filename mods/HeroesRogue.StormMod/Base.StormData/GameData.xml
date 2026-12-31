@@ -43,10 +43,16 @@
   <Catalog path="GameData/HeroData/UtherData.xml"/>
   <Catalog path="GameData/HeroData/WhitemaneData.xml"/>
   <Catalog path="GameData/HeroData/DeathwingData.xml"/>
+  <Catalog path="GameData/HeroData/MurkyData.xml"/>
+  <Catalog path="GameData/HeroData/ArthasData.xml"/>
   <Catalog path="GameData/HeroData/GazloweData.xml"/>
   <Catalog path="GameData/HeroData/SonyaData.xml"/>
   <Catalog path="GameData/HeroData/HoggerData.xml"/>
   <Catalog path="GameData/HeroData/ValeeraData.xml"/>
   <Catalog path="GameData/HeroData/ZaryaData.xml"/>
   <Catalog path="GameData/HeroData/ChenData.xml"/>
+  <Catalog path="GameData/HeroData/OrpheaData.xml"/>
+  <Catalog path="GameData/HeroData/KaelthasData.xml"/>
+  <Catalog path="GameData/HeroData/JainaData.xml"/>
+  <Catalog path="GameData/HeroData/XalatathData.xml"/>
 </Includes>

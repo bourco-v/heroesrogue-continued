@@ -1,0 +1,80 @@
+include "AffixTriggers"
+
+// ---------------------------------------------------------------
+// Frost Volley
+// ---------------------------------------------------------------
+// New Frostbolt damage effects (children of JainaFrostboltDamageChilled)
+// don't get the hero's level scaling, so scale them like Jaina's own.
+bool libAffx_JainaFrostVolleyScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,JainaRogueGlacialSpikeDamage,Amount", player);
+    return true;
+}
+
+// Quest: lose 50 stacks (never below 0) each time Jaina dies.
+bool libAffx_JainaFrostVolleyQuestDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    fixed stacks;
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "JainaRogueFrostVolleyQuestToken")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    stacks = UnitGetTokenCount(deadUnit, "JainaRogueFrostVolleyQuestToken");
+    UnitSetTokenCount(deadUnit, "JainaRogueFrostVolleyQuestToken", MaxF(0, stacks - 50), deadUnit);
+    return true;
+}
+
+// ---------------------------------------------------------------
+// Frost Nova
+// ---------------------------------------------------------------
+bool libAffx_JainaNovaScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,JainaRogueNovaShatterDamage,Amount", player);
+    return true;
+}
+
+// ---------------------------------------------------------------
+// Eternal Winter
+// ---------------------------------------------------------------
+bool libAffx_JainaWinterScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,JainaRogueBlizzardCenterDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,JainaRogueBlizzardCenterDamageChilled,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,JainaRogueHailstoneDamage,Amount", player);
+    return true;
+}

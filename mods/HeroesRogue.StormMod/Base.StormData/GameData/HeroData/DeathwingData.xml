@@ -1,11 +1,1502 @@
 <?xml version="1.0" encoding="us-ascii"?>
 <Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/jamiephan/HeroesOfTheStorm_Gamedata/master/xsd/latest.xsd">
-  
+
   <CBehaviorBuff id="DeathwingDragonStaminaCarry" parent="CarryBehaviorParent">
     <Modification>
       <VitalMaxArray index="Energy" value="25" />
     </Modification>
   </CBehaviorBuff>
+
+  <!-- ================================================================== -->
+  <!-- Deathwing Rogue archetypes: Wrath of Neltharion (Molten Flame),     -->
+  <!-- Fiery Grip (Onslaught: Seize, Hurl, Devour) and The Shattering      -->
+  <!-- (Cataclysm touchdowns, instant Lava Burst, 4-line Earth Shatter).   -->
+  <!-- New entries are prefixed DeathwingRogue. Every new effect hooked    -->
+  <!-- into a base Deathwing set is gated by its archetype's carry         -->
+  <!-- behavior (on the hero) or starts at Chance 0 and is switched on per -->
+  <!-- player by its affix, so other Deathwings keep the base behavior.    -->
+  <!-- Galaxy side: HeroTriggers/Deathwing.galaxy.                         -->
+  <!-- Design: D:\GameDev\Mods\HOTS\Deathwing_Rogue_Archetypes.md          -->
+  <!-- ================================================================== -->
+
+  <!-- ============================ Shared ============================== -->
+  <CBehaviorBuff id="DeathwingRogueWrathCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueGripCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueShatterCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <!-- The Shattering's Quest: +0.5% Spell Power per stack (since 2026-12-06; it was World Breaker damage) -->
+    <Modification>
+      <DamageDealtFraction index="Ability" value="0">
+        <AccumulatorArray value="DeathwingRogueShatterQuestAccumulator" />
+      </DamageDealtFraction>
+    </Modification>
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueStrafingCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueSkippingCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueMightyCarry" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+  </CBehaviorBuff>
+
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasWrath">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueWrathCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterLacksWrath">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueWrathCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasGrip">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueGripCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasShatter">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueShatterCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasStrafing">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueStrafingCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasSkipping">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueSkippingCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHasMighty">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueMightyCarry" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+
+  <CValidatorUnitFilters id="DeathwingRogueTargetIsBoss">
+    <Filters value="MapBoss;-" />
+  </CValidatorUnitFilters>
+  <CValidatorUnitFilters id="DeathwingRogueTargetNotStructure">
+    <Filters value="-;Structure" />
+  </CValidatorUnitFilters>
+  <CValidatorCombine id="DeathwingRogueTargetIsHeroOrBoss">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="DeathwingRogueTargetIsBoss" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingRogueTargetIsHeroOrStructure">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingRogueTargetIsBossOrStructure">
+    <Type value="Or" />
+    <CombineArray value="DeathwingRogueTargetIsBoss" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingRogueTargetIsHeroBossOrStructure">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="DeathwingRogueTargetIsBoss" />
+    <CombineArray value="IsStructureTarget" />
+  </CValidatorCombine>
+
+  <!-- Empty set for switch cases that do nothing -->
+  <CEffectSet id="DeathwingRogueNoop" />
+
+  <!-- ====================== WRATH OF NELTHARION ======================== -->
+  <!-- Molten Flame. Galaxy (0.0625s periodic while the breath channels)   -->
+  <!-- turns Deathwing toward the cursor at 30 degrees per second, at most -->
+  <!-- 45 degrees from the cast direction, and drops the burning ground,   -->
+  <!-- the eruptions and the Legendary side streams. The stream itself is  -->
+  <!-- a copy of the base search centered on the caster UNIT, so it turns  -->
+  <!-- with his facing (the base search uses CasterPoint).                 -->
+
+  <!-- Quest: +0.1% Molten Flame damage per stack (accumulator) -->
+  <CBehaviorTokenCounter id="DeathwingRogueWrathQuestToken" parent="StormQuestToken">
+    <Face value="DeathwingRogueWrathQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="DeathwingRogueWrathQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_deathwing_molten_flame.dds" />
+  </CButton>
+  <CAccumulatorToken id="DeathwingRogueWrathQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="DeathwingRogueWrathQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.001" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+
+  <!-- Stream damage: quest and Searing Breath. The 20% heal is a per-player -->
+  <!-- LeechFraction set by the Starter.                                     -->
+  <CEffectDamage id="DeathwingMoltenFlameDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueWrathQuest" Accumulator="DeathwingRogueWrathQuestAccumulator" />
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Turning stream: base search for everyone else, unit-centered copy for Wrath -->
+  <CEffectEnumArea id="DeathwingRogueBreathSearch">
+    <ValidatorArray value="DeathwingRogueCasterHasWrath" />
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <SearchFlags index="DoActorSearch" value="1" />
+    <AreaArray Arc="0" Effect="DeathwingMoltenFlameImpactSet">
+      <RectangleWidth value="3.5" />
+      <RectangleHeight value="12" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <AreaRelativeOffset Y="-7.5" />
+    <LaunchLocation Value="CasterUnit" />
+    <ImpactLocation Value="CasterUnit" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueBreathBaseSet">
+    <ValidatorArray value="DeathwingRogueCasterLacksWrath" />
+    <EffectArray value="DeathwingMoltenFlameSearch" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueBreathTickSet">
+    <EffectArray value="DeathwingRogueBreathBaseSet" />
+    <EffectArray value="DeathwingRogueBreathSearch" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="DeathwingMoltenFlameChannelPersistent">
+    <PeriodicEffectArray index="0" value="DeathwingRogueBreathTickSet" />
+    <InitialEffect value="DeathwingRogueBreathTickSet" />
+  </CEffectCreatePersistent>
+
+  <!-- Breath start: Galaxy reads the cast direction from this dummy's target -->
+  <!-- point. Half cost: the up-front cost is set to 5 per player, and while  -->
+  <!-- breathing a +10 Energy regen refund halves the drain (30 - 10 Wicked   -->
+  <!-- Inferno - 10 refund = 10 per second; Short Breath sets the refund to 5). -->
+  <CEffectSet id="DeathwingRogueBreathStartDummy">
+    <ValidatorArray value="DeathwingRogueCasterHasWrath" />
+  </CEffectSet>
+  <CBehaviorBuff id="DeathwingRogueWrathRefund">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <VitalRegenArray index="Energy" value="10" />
+    </Modification>
+    <RemoveValidatorArray value="DeathwingMoltenFlameCasterHasCasterBehavior" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueWrathRefundApply">
+    <ValidatorArray value="DeathwingRogueCasterHasWrath" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueWrathRefund" />
+  </CEffectApplyBehavior>
+
+  <!-- Strafing Breath (Epic): move at 50% speed while breathing. Galaxy     -->
+  <!-- (libAffx_DeathwingStrafingOncePerGame) swaps "move" out of the caster -->
+  <!-- behavior's disable list per player (a link value, so not a catalog    -->
+  <!-- mod: those only take numbers); SuppressTurning keeps the body (and    -->
+  <!-- the breath) on the cursor, which Galaxy keeps setting.                -->
+  <CBehaviorBuff id="DeathwingRogueStrafeBuff">
+    <InfoFlags index="Hidden" value="1" />
+    <Modification>
+      <ModifyFlags index="SuppressTurning" value="1" />
+      <UnifiedMoveSpeedFactor value="-0.5" />
+    </Modification>
+    <RemoveValidatorArray value="DeathwingMoltenFlameCasterHasCasterBehavior" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueStrafeApply">
+    <ValidatorArray value="DeathwingRogueCasterHasStrafing" />
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueStrafeBuff" />
+  </CEffectApplyBehavior>
+
+  <CEffectSet id="DeathwingMoltenFlameStartSet">
+    <EffectArray value="DeathwingRogueBreathStartDummy" />
+    <EffectArray value="DeathwingRogueWrathRefundApply" />
+    <EffectArray value="DeathwingRogueStrafeApply" />
+  </CEffectSet>
+
+  <!-- "Burning" for the quest: hit by the stream, an eruption or the burning -->
+  <!-- ground in the last second, or burning from Conflagration. Permanent so -->
+  <!-- UnitDied can still read it (same as Xal'atath's rise mark).            -->
+  <CBehaviorBuff id="DeathwingRogueBurnMark" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueBurnMarkApply">
+    <ValidatorArray value="DeathwingRogueCasterHasWrath" />
+    <Behavior value="DeathwingRogueBurnMark" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="DeathwingMoltenFlameImpactSet">
+    <EffectArray value="DeathwingRogueBurnMarkApply" />
+  </CEffectSet>
+
+  <!-- Burning Ground: Galaxy drops 4 circles along the stream every 0.5s     -->
+  <!-- (radius 1.9, +15% per Roaring Flame). Each burns for 6s (Stood in the  -->
+  <!-- Fire is part of the Starter): 9 per 0.25s = 36 per second, refreshed,  -->
+  <!-- never stacked. A copy of Cataclysm's ground without Hour of Twilight. -->
+  <CEffectCreatePersistent id="DeathwingRogueGroundPersistent">
+    <PeriodCount value="24" />
+    <PeriodicPeriodArray value="0.25" />
+    <PeriodicEffectArray value="DeathwingRogueGroundSearch" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="DeathwingRogueGroundSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueGroundImpactSet">
+      <Radius value="1.9" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueGroundImpactSet">
+    <EffectArray value="DeathwingRogueGroundDoTApply" />
+    <EffectArray value="DeathwingRogueGroundSlowApply" />
+    <EffectArray value="DeathwingRogueBurnMarkApply" />
+  </CEffectSet>
+  <CBehaviorBuff id="DeathwingRogueGroundDoT">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.25" />
+    <Period value="0.25" />
+    <PeriodicEffect value="DeathwingRogueGroundDoTDamage" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueGroundDoTApply">
+    <Behavior value="DeathwingRogueGroundDoT" />
+  </CEffectApplyBehavior>
+  <CEffectDamage id="DeathwingRogueGroundDoTDamage" parent="StormSpellDot">
+    <Amount value="9" />
+    <MultiplicativeModifierArray index="Burn" Validator="DeathwingHasBurnBeneathMyShadowTalent" Modifier="0.8" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="DeathwingRogueWrathQuest" Accumulator="DeathwingRogueWrathQuestAccumulator" />
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+    <Visibility value="Visible" />
+    <SourceButtonFace value="DeathwingMoltenFlame" />
+  </CEffectDamage>
+  <CEffectApplyBehavior id="DeathwingRogueGroundSlowApply">
+    <ValidatorArray value="DeathwingHasStoodInTheFireTalent" />
+    <Behavior value="DeathwingCataclysmStoodInTheFireSlow" />
+  </CEffectApplyBehavior>
+  <CActorModel id="DeathwingRogueGroundFX" parent="StormModelAnimationStyleContinuous">
+    <On Terms="Effect.DeathwingRogueGroundPersistent.Start" Send="Create" />
+    <On Terms="Effect.DeathwingRogueGroundPersistent.Stop" Send="AnimBracketStop BSD" />
+    <Model value="DeathwingLavaBurstBurnFX" />
+    <Scale value="0.650000" />
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+
+  <!-- Molten Eruptions (Rare): Galaxy runs this at the stream's tip every second -->
+  <CEffectEnumArea id="DeathwingRogueEruptionSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueEruptionImpactSet">
+      <Radius value="2.5" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueEruptionImpactSet">
+    <EffectArray value="DeathwingRogueEruptionDamage" />
+    <EffectArray value="DeathwingRogueBurnMarkApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueEruptionDamage" parent="StormSpell">
+    <Amount value="120" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="DeathwingRogueWrathQuest" Accumulator="DeathwingRogueWrathQuestAccumulator" />
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+    <SourceButtonFace value="DeathwingMoltenFlame" />
+  </CEffectDamage>
+  <CActorModel id="DeathwingRogueEruptionFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.DeathwingRogueEruptionSearch.Start" Send="Create" />
+    <Model value="DeathwingFirestormExplosionFX" />
+    <Scale value="1.500000" />
+  </CActorModel>
+
+  <!-- Wrath of the Black Dragonflight (Legendary): two more streams 30 degrees  -->
+  <!-- to each side. Galaxy runs a chain of these circles along each one every  -->
+  <!-- 0.125s; they use the stream's own impact set (heal, Conflagration, quest). -->
+  <!-- The circles overlap, so a short lock keeps it to one hit per tick.        -->
+  <CEffectEnumArea id="DeathwingRogueSideStreamSearch">
+    <SearchFilters value="-;Self,Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueSideImpactSet">
+      <Radius value="1.75" />
+    </AreaArray>
+  </CEffectEnumArea>
+  <CBehaviorBuff id="DeathwingRogueSideHitLock">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="0.0625" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetNoSideLock">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueSideHitLock" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="DeathwingRogueSideHitLockApply">
+    <Behavior value="DeathwingRogueSideHitLock" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="DeathwingRogueSideImpactSet">
+    <ValidatorArray value="DeathwingRogueTargetNoSideLock" />
+    <EffectArray value="DeathwingRogueSideHitLockApply" />
+    <EffectArray value="DeathwingMoltenFlameImpactSet" />
+  </CEffectSet>
+  <CTalent id="DeathwingRogueBlackFlightMarker">
+    <Face value="DeathwingMoltenFlame" />
+  </CTalent>
+  <CValidatorPlayerTalent id="DeathwingRoguePlayerHasBlackFlight">
+    <Find value="1" />
+    <Value value="DeathwingRogueBlackFlightMarker" />
+  </CValidatorPlayerTalent>
+  <CActorSiteOpRotationExplicit id="DeathwingRogueSOpRotate30CW">
+    <Forward X="-0.500000" Y="-0.866000" />
+    <IsLocal value="1" />
+  </CActorSiteOpRotationExplicit>
+  <CActorSiteOpRotationExplicit id="DeathwingRogueSOpRotate30CCW">
+    <Forward X="0.500000" Y="-0.866000" />
+    <IsLocal value="1" />
+  </CActorSiteOpRotationExplicit>
+  <CActorModel id="DeathwingRogueSideBreathCW" parent="StormModelNoAnimsUnit">
+    <Aliases value="_TimeStopAffectedActor" />
+    <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death 0 1.000000 AsTimeScale" />
+    <On Terms="Effect.DeathwingMoltenFlameChannelPersistent.Start; At Caster; ValidatePlayer DeathwingRoguePlayerHasBlackFlight" Send="Create" />
+    <On Terms="Effect.DeathwingMoltenFlameChannelPersistent.Stop" Send="AnimBracketStop BSD" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="AnimBracketState.*.AfterClosing; AnimPlaying BSD" Send="Destroy" />
+    <On Terms="Behavior.Dead.On" Send="Destroy Immediate" />
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar1" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar2" Send="SetScale 1.320000" />
+    <HostSiteOps Ops="SOpAttachWeapon DeathwingRogueSOpRotate30CW" />
+    <ModelFlags index="AllowHitTest" value="0" />
+    <ModelFlags index="AutomateGlobalLoops" value="1" />
+    <Model value="DeathwingMoltenFlame" />
+    <Scale value="1.200000" />
+  </CActorModel>
+  <CActorModel id="DeathwingRogueSideBreathCCW" parent="StormModelNoAnimsUnit">
+    <Aliases value="_TimeStopAffectedActor" />
+    <On Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death 0 1.000000 AsTimeScale" />
+    <On Terms="Effect.DeathwingMoltenFlameChannelPersistent.Start; At Caster; ValidatePlayer DeathwingRoguePlayerHasBlackFlight" Send="Create" />
+    <On Terms="Effect.DeathwingMoltenFlameChannelPersistent.Stop" Send="AnimBracketStop BSD" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="AnimBracketState.*.AfterClosing; AnimPlaying BSD" Send="Destroy" />
+    <On Terms="Behavior.Dead.On" Send="Destroy Immediate" />
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar1" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar2" Send="SetScale 1.320000" />
+    <HostSiteOps Ops="SOpAttachWeapon DeathwingRogueSOpRotate30CCW" />
+    <ModelFlags index="AllowHitTest" value="0" />
+    <ModelFlags index="AutomateGlobalLoops" value="1" />
+    <Model value="DeathwingMoltenFlame" />
+    <Scale value="1.200000" />
+  </CActorModel>
+
+  <!-- Roaring Flame (Uncommon, max 2): search sizes by affix; the breath    -->
+  <!-- model grows by tier talents that Galaxy grants (SetScale multiplies). -->
+  <CTalent id="DeathwingRogueRoarTier1">
+    <Face value="DeathwingMoltenFlame" />
+  </CTalent>
+  <CTalent id="DeathwingRogueRoarTier2">
+    <Face value="DeathwingMoltenFlame" />
+  </CTalent>
+  <CValidatorPlayerTalent id="DeathwingRoguePlayerHasRoar1">
+    <Find value="1" />
+    <Value value="DeathwingRogueRoarTier1" />
+  </CValidatorPlayerTalent>
+  <CValidatorPlayerTalent id="DeathwingRoguePlayerHasRoar2">
+    <Find value="1" />
+    <Value value="DeathwingRogueRoarTier2" />
+  </CValidatorPlayerTalent>
+  <CActorModel id="DeathwingMoltenFlame">
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar1" Send="SetScale 1.150000" />
+    <On Terms="ActorCreation; ValidatePlayer DeathwingRoguePlayerHasRoar2" Send="SetScale 1.320000" />
+  </CActorModel>
+
+  <!-- Conflagration on any enemy. The tracker's TargetIsHero (index 3) becomes -->
+  <!-- "Hero, or any non-Structure enemy for Wrath". Galaxy counts the 320     -->
+  <!-- damage for enemies the base trigger skips (it only counts players 1-10). -->
+  <CValidatorCombine id="DeathwingRogueWrathNonStructure">
+    <Type value="And" />
+    <CombineArray value="DeathwingRogueCasterHasWrath" />
+    <CombineArray value="DeathwingRogueTargetNotStructure" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingRogueConflagTarget">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="DeathwingRogueWrathNonStructure" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="DeathwingConflagrationTrackerApply">
+    <ValidatorArray index="3" value="DeathwingRogueConflagTarget" />
+  </CEffectApplyBehavior>
+  <!-- Burns on non-Heroes explode for 50% (80 -> 40); an enemy takes at most -->
+  <!-- one explosion per second (lock applied for Wrath only).                -->
+  <CEffectSwitch id="DeathwingRogueConflagExplodeSwitch">
+    <CaseArray Validator="TargetIsHero" Effect="DeathwingConflagrationExplosionSearch" />
+    <CaseDefault value="DeathwingRogueConflagHalfSearch" />
+  </CEffectSwitch>
+  <CEffectSet id="DeathwingConflagrationPeriodicSet">
+    <EffectArray index="0" value="DeathwingRogueConflagExplodeSwitch" />
+    <EffectArray value="DeathwingRogueBurnMarkApply" />
+  </CEffectSet>
+  <CEffectEnumArea id="DeathwingRogueConflagHalfSearch" parent="DeathwingConflagrationExplosionSearch">
+    <AreaArray index="0" Effect="DeathwingRogueConflagHalfImpactSet" />
+  </CEffectEnumArea>
+  <CBehaviorBuff id="DeathwingRogueConflagLock">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetNoConflagLock">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueConflagLock" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="DeathwingRogueConflagLockApply">
+    <ValidatorArray value="DeathwingRogueCasterHasWrath" />
+    <Behavior value="DeathwingRogueConflagLock" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="DeathwingRogueConflagHalfImpactSet">
+    <ValidatorArray value="DeathwingRogueTargetNoConflagLock" />
+    <EffectArray value="DeathwingRogueConflagHalfDamage" />
+    <EffectArray value="DeathwingRogueConflagLockApply" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingConflagrationExplosionImpactSet">
+    <ValidatorArray value="DeathwingRogueTargetNoConflagLock" />
+    <EffectArray value="DeathwingRogueConflagLockApply" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueConflagHalfDamage" parent="StormSpellDot">
+    <Amount value="40" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+    <SourceButtonFace value="DeathwingConflagration" />
+  </CEffectDamage>
+  <CEffectDamage id="DeathwingConflagrationExplosionDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="DeathwingConflagrationDoTDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueSearingBreath" Modifier="0" />
+  </CEffectDamage>
+  <CActorModel id="DeathwingRogueConflagHalfFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.DeathwingRogueConflagHalfSearch.Start" Send="Create" />
+    <Model value="DeathwingConflagrationExplosionFX" />
+  </CActorModel>
+
+  <!-- Stood in the Fire Slows any enemy (Cataclysm's ground too) -->
+  <CValidatorCombine id="DeathwingRogueHeroOrWrath">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="DeathwingRogueCasterHasWrath" />
+  </CValidatorCombine>
+  <CEffectApplyBehavior id="DeathwingCataclysmStoodInTheFireSlowApplyBehavior">
+    <ValidatorArray index="0" value="DeathwingRogueHeroOrWrath" />
+  </CEffectApplyBehavior>
+
+  <!-- ============================ FIERY GRIP =========================== -->
+  <!-- Onslaught's bite seizes the first enemy (Wide Maw: 2, 3): it is      -->
+  <!-- stunned and burns (60 per second) for 3s, 1s for Heroes. Galaxy keeps -->
+  <!-- it at Deathwing's mouth. While he holds something, Onslaught's button -->
+  <!-- becomes Hurl (a Garrosh Wrecking Ball throw of every held unit to the -->
+  <!-- target point). If the hold ends without a throw, Galaxy devours it.   -->
+
+  <CBehaviorTokenCounter id="DeathwingRogueGripQuestToken" parent="StormQuestToken">
+    <Face value="DeathwingRogueGripQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="DeathwingRogueGripQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_deathwing_onslaught.dds" />
+  </CButton>
+  <CAccumulatorToken id="DeathwingRogueGripQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="DeathwingRogueGripQuestToken" />
+    <UnitSource Value="Caster" />
+    <Scale value="0.002" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+
+  <!-- Seized enemies (the tracker drops a unit as soon as it loses both behaviors) -->
+  <CBehaviorBuff id="DeathwingRogueSeized" parent="StormStun">
+    <Duration value="3" />
+    <Period value="0.25" />
+    <PeriodicEffect value="DeathwingRogueSeizeBurnDamage" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueSeizedHero" parent="StormStun">
+    <Duration value="1" />
+    <Period value="0.25" />
+    <PeriodicEffect value="DeathwingRogueSeizeBurnDamage" />
+  </CBehaviorBuff>
+  <CEffectDamage id="DeathwingRogueSeizeBurnDamage" parent="StormSpellDot">
+    <Amount value="15" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="DeathwingRogueCrushingJaws" Modifier="0" />
+    <SourceButtonFace value="DeathwingOnslaught" />
+  </CEffectDamage>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetHasSeized">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueSeized" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetHasSeizedHero">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueSeizedHero" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="DeathwingRogueTargetIsSeized">
+    <Type value="Or" />
+    <CombineArray value="DeathwingRogueTargetHasSeized" />
+    <CombineArray value="DeathwingRogueTargetHasSeizedHero" />
+  </CValidatorCombine>
+  <CBehaviorUnitTracker id="DeathwingRogueSeizeTracker">
+    <TrackingValidatorArray value="DeathwingRogueTargetIsSeized" />
+    <MaxTrackedUnits value="3" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <UnitAddedAtMaxRule value="ReplaceOldest" />
+  </CBehaviorUnitTracker>
+
+  <!-- Holding (on Deathwing): shows Hurl and hides Onslaught. Galaxy removes it -->
+  <!-- as soon as nothing is held any more.                                      -->
+  <CBehaviorBuff id="DeathwingRogueHolding">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="3" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterHolding">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueHolding" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterNotHolding">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueHolding" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="DeathwingRogueHoldingApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueHolding" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="DeathwingRogueHoldingRemove">
+    <WhichUnit Value="Caster" />
+    <BehaviorLink value="DeathwingRogueHolding" />
+  </CEffectRemoveBehavior>
+
+  <!-- Seize: runs right after the bite (index 7 of the search persistent).  -->
+  <!-- No Structures; no bosses unless Seize the Mighty (its own copy below). -->
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterLacksMighty">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueMightyCarry" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectEnumArea id="DeathwingRogueSeizeSearch">
+    <ValidatorArray value="DeathwingRogueCasterHasGrip" />
+    <ValidatorArray value="DeathwingRogueCasterLacksMighty" />
+    <ValidatorArray value="CasterNotDazedOrDeadOrPolymorphedOrRootedOrStasisOrStunnedExceptTimeStop" />
+    <LaunchLocation Value="OriginPoint" />
+    <ImpactLocation Value="TargetPoint" />
+    <SearchFilters value="-;Player,Ally,Neutral,Structure,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable,MapBoss" />
+    <AreaArray MaxCount="1" Effect="DeathwingRogueSeizeImpactSet">
+      <Radius value="1.25" />
+    </AreaArray>
+    <TargetSorts>
+      <SortArray value="TSDistance" />
+    </TargetSorts>
+  </CEffectEnumArea>
+  <CEffectEnumArea id="DeathwingRogueSeizeSearchMighty" parent="DeathwingRogueSeizeSearch">
+    <ValidatorArray index="1" value="DeathwingRogueCasterHasMighty" />
+    <SearchFilters value="-;Player,Ally,Neutral,Structure,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueSeizeImpactSet">
+    <EffectArray value="DeathwingRogueSeizeApplySwitch" />
+    <EffectArray value="DeathwingRogueSeizeTrackerAdd" />
+    <EffectArray value="DeathwingRogueHoldingApply" />
+    <EffectArray value="DeathwingRogueSeizeDummy" />
+  </CEffectSet>
+  <CEffectSwitch id="DeathwingRogueSeizeApplySwitch">
+    <CaseArray Validator="TargetIsHero" Effect="DeathwingRogueSeizedHeroApply" />
+    <CaseDefault value="DeathwingRogueSeizedApply" />
+  </CEffectSwitch>
+  <CEffectApplyBehavior id="DeathwingRogueSeizedApply">
+    <Behavior value="DeathwingRogueSeized" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="DeathwingRogueSeizedHeroApply">
+    <Behavior value="DeathwingRogueSeizedHero" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="DeathwingRogueSeizedRemove">
+    <BehaviorLink value="DeathwingRogueSeized" />
+  </CEffectRemoveBehavior>
+  <CEffectRemoveBehavior id="DeathwingRogueSeizedHeroRemove">
+    <BehaviorLink value="DeathwingRogueSeizedHero" />
+  </CEffectRemoveBehavior>
+  <CEffectAddTrackedUnit id="DeathwingRogueSeizeTrackerAdd">
+    <BehaviorLink value="DeathwingRogueSeizeTracker" />
+    <TrackedUnit Value="Target" />
+  </CEffectAddTrackedUnit>
+  <CEffectSet id="DeathwingRogueSeizeDummy" />
+  <CEffectSet id="DeathwingRogueBiteSet">
+    <EffectArray value="DeathwingOnslaughtBiteSearch" />
+    <EffectArray value="DeathwingRogueSeizeSearch" />
+    <EffectArray value="DeathwingRogueSeizeSearchMighty" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="DeathwingOnslaughtSearchPersistent">
+    <PeriodicEffectArray index="7" value="DeathwingRogueBiteSet" />
+  </CEffectCreatePersistent>
+
+  <!-- Bite: +100% against bosses and Structures (Starter); Crushing Jaws -->
+  <CEffectDamage id="DeathwingOnslaughtBiteDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueGripBite" Validator="DeathwingRogueTargetIsBossOrStructure" Modifier="0" />
+    <MultiplicativeModifierArray index="DeathwingRogueCrushingJaws" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="DeathwingOnslaughtDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueCrushingJaws" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Onslaught hides while Deathwing holds something (Hurl takes its slot) -->
+  <CValidatorCombine id="DeathwingRogueOnslaughtShow">
+    <Type value="And" />
+    <CombineArray value="DeathwingHasDestroyerFormCaster" />
+    <CombineArray value="DeathwingRogueCasterNotHolding" />
+  </CValidatorCombine>
+  <CAbilEffectTarget id="DeathwingOnslaught">
+    <CmdButtonArray index="Execute" ShowValidator="DeathwingRogueOnslaughtShow" />
+  </CAbilEffectTarget>
+
+  <!-- Hurl: no cost, no cast, range 9. Every held unit is thrown to the point. -->
+  <CAbilEffectTarget id="DeathwingRogueHurl">
+    <Effect value="DeathwingRogueHurlInitialSet" />
+    <Flags index="ClearLastAttackTarget" value="1" />
+    <Flags index="ClearLastMoveTarget" value="1" />
+    <Flags index="RequireTargetVision" value="0" />
+    <Cost>
+      <Cooldown TimeUse="0.25" />
+    </Cost>
+    <Range value="9" />
+    <Arc value="360" />
+    <CursorRangeFlags index="ClampMax" value="1" />
+    <CursorEffect value="DeathwingRogueHurlLandSearch" />
+    <CmdButtonArray index="Execute" DefaultButtonFace="DeathwingRogueHurl" ShowValidator="DeathwingRogueCasterHolding">
+      <Flags index="AllowSelfCast" value="0" />
+    </CmdButtonArray>
+  </CAbilEffectTarget>
+  <CButton id="DeathwingRogueHurl" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_garrosh_wrecking_ball.dds" />
+  </CButton>
+  <!-- Hurl (Fiery Grip) and Release (charged Cataclysm, The Shattering) -->
+  <CUnit id="HeroDeathwing">
+    <AbilArray Link="DeathwingRogueHurl" />
+    <AbilArray Link="DeathwingRogueCataRelease" />
+    <AbilArray Link="DeathwingRogueCataFlight" />
+
+    <CardLayouts index="0">
+      <LayoutButtons Face="DeathwingRogueHurl" Type="AbilCmd" AbilCmd="DeathwingRogueHurl,Execute" Slot="Ability3" />
+      <LayoutButtons Face="DeathwingRogueCataRelease" Type="AbilCmd" AbilCmd="DeathwingRogueCataRelease,Execute" Slot="Heroic" />
+    </CardLayouts>
+  </CUnit>
+
+
+  <CEffectSet id="DeathwingRogueHurlInitialSet">
+    <EffectArray value="DeathwingRogueHurlPersistent" />
+    <EffectArray value="DeathwingRogueHurlDummy" />
+    <EffectArray value="DeathwingRogueHoldingRemove" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueHurlDummy">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="DeathwingRogueHurlPersistent">
+    <InitialEffect value="DeathwingRogueHurlEnum" />
+    <ExpireDelay value="2" />
+  </CEffectCreatePersistent>
+  <CEffectEnumTrackedUnits id="DeathwingRogueHurlEnum">
+    <BehaviorLink value="DeathwingRogueSeizeTracker" />
+    <Effect value="DeathwingRogueHurlLaunchSet" />
+    <TrackedUnitFilters value="-;Player,Ally,Missile,Stasis,Dead,Invulnerable" />
+  </CEffectEnumTrackedUnits>
+  <CEffectSet id="DeathwingRogueHurlLaunchSet">
+    <EffectArray value="DeathwingRogueThrownApply" />
+    <EffectArray value="DeathwingRogueHurlLaunch" />
+    <EffectArray value="DeathwingRogueSeizedRemove" />
+    <EffectArray value="DeathwingRogueSeizedHeroRemove" />
+  </CEffectSet>
+  <!-- The throw itself: Garrosh's Wrecking Ball launch and mover -->
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueHurlLaunch">
+    <ValidatorArray value="TargetNotDead" />
+    <LaunchLocation Value="TargetUnit" />
+    <ImpactLocation Effect="DeathwingRogueHurlPersistent" Value="TargetPoint" />
+    <LaunchEffect value="DeathwingRogueHurlDisplacementApply" />
+    <ImpactEffect value="DeathwingRogueHurlLandSet" />
+    <FinishEffect value="DeathwingRogueHurlFinishSet" />
+    <Movers Link="GarroshWreckingBallMissile" />
+    <DeathType value="Unknown" />
+    <Flags index="Placement" value="1" />
+    <PlacementRange value="8" />
+    <PeriodicValidator value="TargetNotStasisExceptTimeStop" />
+    <SharedFlags index="TravelValidation" value="1" />
+  </CEffectLaunchMissileAdvanced>
+  <CBehaviorBuff id="DeathwingRogueHurlDisplacement" parent="StormDisplacement">
+    <Duration value="3" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueHurlDisplacementApply">
+    <Behavior value="DeathwingRogueHurlDisplacement" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="DeathwingRogueHurlDisplacementRemove">
+    <WhichUnit Value="Source" />
+    <BehaviorLink value="DeathwingRogueHurlDisplacement" />
+  </CEffectRemoveBehavior>
+  <!-- Thrown: marks the flying unit (no landing stun for it, no devour) -->
+  <CBehaviorBuff id="DeathwingRogueThrown">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="2" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueThrownApply">
+    <Behavior value="DeathwingRogueThrown" />
+  </CEffectApplyBehavior>
+  <CEffectRemoveBehavior id="DeathwingRogueThrownRemove">
+    <WhichUnit Value="Source" />
+    <BehaviorLink value="DeathwingRogueThrown" />
+  </CEffectRemoveBehavior>
+  <CEffectSet id="DeathwingRogueHurlFinishSet">
+    <EffectArray value="DeathwingRogueHurlDisplacementRemove" />
+    <EffectArray value="DeathwingRogueThrownRemove" />
+  </CEffectSet>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetIsThrown">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueThrown" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorCombine id="DeathwingRogueThrownHeroOrBoss">
+    <Type value="And" />
+    <CombineArray value="DeathwingRogueTargetIsThrown" />
+    <CombineArray value="DeathwingRogueTargetIsHeroOrBoss" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingRogueMightyThrownTarget">
+    <Type value="And" />
+    <CombineArray value="DeathwingRogueThrownHeroOrBoss" />
+    <CombineArray value="DeathwingRogueCasterHasMighty" />
+  </CValidatorCombine>
+
+  <!-- Landing: 150 to every enemy within 3 (the thrown one too; 400 before -->
+  <!-- 2026-12-06), 1s stun to the thrown one, 0.5s to the others. Galaxy    -->
+  <!-- adds 2% (was 5%) of the thrown unit's max Health to the others        -->
+  <!-- (UnitDamage), Skipping Stone and Fumbled Prey.                        -->
+  <CEffectSet id="DeathwingRogueHurlLandSet">
+    <EffectArray value="DeathwingRogueHurlLandSearch" />
+    <EffectArray value="DeathwingRogueHurlLandDummy" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueHurlLandDummy">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectEnumArea id="DeathwingRogueHurlLandSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueHurlLandImpactSet">
+      <Radius value="3" />
+    </AreaArray>
+    <RevealerParams Duration="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueHurlLandImpactSet">
+    <EffectArray value="DeathwingRogueHurlDamage" />
+    <EffectArray value="DeathwingRogueHurlStunSwitch" />
+    <EffectArray value="DeathwingRogueHurlMarkApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueHurlDamage" parent="StormSpell">
+    <Amount value="150" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="DeathwingRogueCrushingJaws" Modifier="0" />
+    <MultiplicativeModifierArray index="DeathwingRogueGripQuest" Accumulator="DeathwingRogueGripQuestAccumulator" />
+    <MultiplicativeModifierArray index="DeathwingRogueMighty" Validator="DeathwingRogueThrownHeroOrBoss" Modifier="0" />
+    <SourceButtonFace value="DeathwingOnslaught" />
+  </CEffectDamage>
+  <!-- Bonus damage dealt by Galaxy (amount = 2% of the thrown unit's max Health) -->
+  <CEffectDamage id="DeathwingRogueHurlBonusDamage" parent="StormSpell">
+    <Amount value="0" />
+    <SourceButtonFace value="DeathwingOnslaught" />
+  </CEffectDamage>
+  <CBehaviorBuff id="DeathwingRogueHurlStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CBehaviorBuff id="DeathwingRogueHurlLongStun" parent="StormStun">
+    <Duration value="1.5" />
+  </CBehaviorBuff>
+  <!-- The thrown enemy itself: 1s stun on landing (Seize the Mighty: 1.5s for a Hero or boss) -->
+  <CBehaviorBuff id="DeathwingRogueHurlThrownStun" parent="StormStun">
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueHurlThrownStunApply">
+    <Behavior value="DeathwingRogueHurlThrownStun" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="DeathwingRogueHurlStunApply">
+    <Behavior value="DeathwingRogueHurlStun" />
+  </CEffectApplyBehavior>
+  <CEffectApplyBehavior id="DeathwingRogueHurlLongStunApply">
+    <Behavior value="DeathwingRogueHurlLongStun" />
+  </CEffectApplyBehavior>
+  <CEffectSwitch id="DeathwingRogueHurlStunSwitch">
+    <CaseArray Validator="DeathwingRogueMightyThrownTarget" Effect="DeathwingRogueHurlLongStunApply" />
+    <CaseArray Validator="DeathwingRogueTargetIsThrown" Effect="DeathwingRogueHurlThrownStunApply" />
+    <CaseDefault value="DeathwingRogueHurlStunApply" />
+  </CEffectSwitch>
+  <!-- Quest: enemies that die within 0.5s of a landing count as Hurl kills -->
+  <CBehaviorBuff id="DeathwingRogueHurlMark" parent="CarryBehaviorParent">
+    <InfoFlags index="Hidden" value="1" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueHurlMarkApply">
+    <Behavior value="DeathwingRogueHurlMark" />
+  </CEffectApplyBehavior>
+  <CActorModel id="DeathwingRogueHurlLandFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.DeathwingRogueHurlLandSearch.Start" Send="Create" />
+    <On Terms="Effect.DeathwingRogueBounceLandSearch.Start" Send="Create" />
+    <Model value="DeathwingFirestormExplosionFX" />
+    <Scale value="2.000000" />
+  </CActorModel>
+
+  <!-- Skipping Stone (Rare): Galaxy runs DeathwingRogueBounceAdd on the thrown -->
+  <!-- unit when it lands alive (bounce tracker), then creates the bounce       -->
+  <!-- persistent 4 farther on, which throws every tracked unit again.          -->
+  <CBehaviorBuff id="DeathwingRogueBounced">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="2" />
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetNotBounced">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueBounced" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueTargetHasBounced">
+    <WhichUnit Value="Target" />
+    <Behavior value="DeathwingRogueBounced" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CEffectApplyBehavior id="DeathwingRogueBouncedApply">
+    <Behavior value="DeathwingRogueBounced" />
+  </CEffectApplyBehavior>
+  <CBehaviorUnitTracker id="DeathwingRogueBounceTracker">
+    <TrackingValidatorArray value="DeathwingRogueTargetHasBounced" />
+    <MaxTrackedUnits value="3" />
+    <BehaviorFlags index="Permanent" value="1" />
+    <UnitAddedAtMaxRule value="ReplaceOldest" />
+  </CBehaviorUnitTracker>
+  <CEffectAddTrackedUnit id="DeathwingRogueBounceTrackerAdd">
+    <BehaviorLink value="DeathwingRogueBounceTracker" />
+    <TrackedUnit Value="Target" />
+  </CEffectAddTrackedUnit>
+  <CEffectRemoveTrackedUnit id="DeathwingRogueBounceTrackerRemove">
+    <BehaviorLink value="DeathwingRogueBounceTracker" />
+    <TrackedUnit Value="Target" />
+  </CEffectRemoveTrackedUnit>
+  <CEffectSet id="DeathwingRogueBounceAdd">
+    <ValidatorArray value="DeathwingRogueCasterHasSkipping" />
+    <ValidatorArray value="DeathwingRogueTargetNotBounced" />
+    <ValidatorArray value="TargetNotDead" />
+    <EffectArray value="DeathwingRogueBouncedApply" />
+    <EffectArray value="DeathwingRogueBounceTrackerAdd" />
+  </CEffectSet>
+  <CEffectCreatePersistent id="DeathwingRogueBouncePersistent">
+    <InitialEffect value="DeathwingRogueBounceEnum" />
+    <ExpireDelay value="2" />
+  </CEffectCreatePersistent>
+  <CEffectEnumTrackedUnits id="DeathwingRogueBounceEnum">
+    <BehaviorLink value="DeathwingRogueBounceTracker" />
+    <Effect value="DeathwingRogueBounceLaunchSet" />
+    <TrackedUnitFilters value="-;Player,Ally,Missile,Stasis,Dead,Invulnerable" />
+  </CEffectEnumTrackedUnits>
+  <CEffectSet id="DeathwingRogueBounceLaunchSet">
+    <EffectArray value="DeathwingRogueThrownApply" />
+    <EffectArray value="DeathwingRogueBounceLaunch" />
+    <EffectArray value="DeathwingRogueBounceTrackerRemove" />
+  </CEffectSet>
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueBounceLaunch" parent="DeathwingRogueHurlLaunch">
+    <ImpactLocation Effect="DeathwingRogueBouncePersistent" Value="TargetPoint" />
+    <ImpactEffect value="DeathwingRogueBounceLandSet" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectSet id="DeathwingRogueBounceLandSet">
+    <EffectArray value="DeathwingRogueBounceLandSearch" />
+    <EffectArray value="DeathwingRogueBounceLandDummy" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueBounceLandDummy">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectEnumArea id="DeathwingRogueBounceLandSearch" parent="DeathwingRogueHurlLandSearch">
+    <AreaArray index="0" Effect="DeathwingRogueBounceLandImpactSet" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueBounceLandImpactSet">
+    <EffectArray value="DeathwingRogueBounceDamage" />
+    <EffectArray value="DeathwingRogueHurlStunSwitch" />
+    <EffectArray value="DeathwingRogueHurlMarkApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueBounceDamage" parent="DeathwingRogueHurlDamage">
+    <Amount value="75" />
+  </CEffectDamage>
+
+  <!-- Devour (Galaxy): kill + 8% max Health heal -->
+  <CEffectDamage id="DeathwingRogueDevourDamage" parent="StormSpell">
+    <Amount value="0" />
+    <SourceButtonFace value="DeathwingOnslaught" />
+  </CEffectDamage>
+  <CEffectModifyUnit id="DeathwingRogueDevourHeal">
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Life">
+      <ChangeFraction value="0.08" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CActorModel id="DeathwingRogueDevourFX" parent="StormModelAnimationStyleOneShotUnit">
+    <On Terms="Effect.DeathwingRogueDevourHeal.Start" Send="Create" />
+    <Model value="DeathwingOnslaughtBiteImpactFX" />
+  </CActorModel>
+
+  <!-- Basic Attacks restore 8 Energy -->
+  <CEffectModifyUnit id="DeathwingRogueGripAttackEnergy">
+    <ValidatorArray value="DeathwingRogueCasterHasGrip" />
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="8" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectSet id="DeathwingWeaponPostImpactSet">
+    <EffectArray value="DeathwingRogueGripAttackEnergy" />
+  </CEffectSet>
+
+  <!-- Fire and Fury and Draconic Might on any enemy -->
+  <CValidatorCombine id="DeathwingRogueHeroOrGrip">
+    <Type value="Or" />
+    <CombineArray value="TargetIsHero" />
+    <CombineArray value="DeathwingRogueCasterHasGrip" />
+  </CValidatorCombine>
+  <CValidatorCombine id="DeathwingFireAndFuryAttackValidator">
+    <CombineArray index="2" value="DeathwingRogueHeroOrGrip" />
+  </CValidatorCombine>
+  <CEffectModifyUnit id="DeathwingFireAndFuryCooldownReductionModifyUnit">
+    <ValidatorArray index="1" value="DeathwingRogueHeroOrGrip" />
+  </CEffectModifyUnit>
+  <CValidatorCombine id="DeathwingTargetIsHeroAndHasDraconicMight">
+    <CombineArray index="0" value="DeathwingRogueHeroOrGrip" />
+  </CValidatorCombine>
+
+  <!-- =========================== THE SHATTERING ======================== -->
+  <!-- Cataclysm every 8s (affix: no cast time, one 8s charge, cooldown 0.5), -->
+  <!-- charged like Alarak's Deadly Charge (see "Charged Cataclysm" below).   -->
+  <!-- Each flight ends in a touchdown (appended to Cataclysm's final set):   -->
+  <!-- the landing slam (with its talents), plates and +15 Energy; he keeps   -->
+  <!-- his form (World Breaker was forced until 2026-12-06). Galaxy adds the   -->
+  <!-- meteors, Shattered Earth, Elementium Bolt,                              -->
+  <!-- Earthen Wake and Grounded. (Aftershock was removed on 2026-12-06.)      -->
+
+  <CBehaviorTokenCounter id="DeathwingRogueShatterQuestToken" parent="StormQuestToken">
+    <Face value="DeathwingRogueShatterQuestToken" />
+    <Max value="65535" />
+  </CBehaviorTokenCounter>
+  <CButton id="DeathwingRogueShatterQuestToken" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_deathwing_lava_burst.dds" />
+  </CButton>
+  <!-- Read by DeathwingRogueShatterCarry's Spell Power (like Murky's Living the Dream) -->
+  <CAccumulatorToken id="DeathwingRogueShatterQuestAccumulator" parent="BaseTokenAccumulator">
+    <ApplicationRule value="Add" />
+    <TokenId value="DeathwingRogueShatterQuestToken" />
+    <UnitSource Value="Source" />
+    <Scale value="0.005" />
+    <MinAccumulation value="0" />
+    <MaxAccumulation value="1000" />
+  </CAccumulatorToken>
+  <!-- +1 stack per Hero, boss or Structure hit (touchdown, Lava Burst explosion, -->
+  <!-- fissure; since 2026-12-06 also Incinerate and Onslaught's bite)          -->
+  <CEffectModifyTokenCount id="DeathwingRogueShatterQuestAdd" parent="BaseEffectModifyTokenCount">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <ValidatorArray value="DeathwingRogueTargetIsHeroBossOrStructure" />
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="DeathwingRogueShatterQuestToken" />
+    <Value value="1" />
+  </CEffectModifyTokenCount>
+  <!-- Cataclysm's own Quest: +1 per enemy hit by Cataclysm or a touchdown (+10 -->
+  <!-- for Heroes and Structures).                                              -->
+  <CEffectModifyTokenCount id="DeathwingRogueCataQuestAdd1" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="DeathwingCataclysmQuestTokenCounter" />
+    <Value value="1" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+  <CEffectModifyTokenCount id="DeathwingRogueCataQuestAdd10" parent="BaseEffectModifyTokenCount">
+    <WhichUnit Value="Caster" />
+    <CollationId value="" />
+    <TokenId value="DeathwingCataclysmQuestTokenCounter" />
+    <Value value="10" />
+    <EffectCategory index="Quest" value="1" />
+  </CEffectModifyTokenCount>
+  <CEffectSwitch id="DeathwingRogueCataQuestSwitch">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <CaseArray Validator="DeathwingRogueTargetIsHeroOrStructure" Effect="DeathwingRogueCataQuestAdd10" />
+    <CaseDefault value="DeathwingRogueCataQuestAdd1" />
+  </CEffectSwitch>
+
+  <!-- Galaxy hooks on Cataclysm: start (path start for Earthen Wake) and hits (Grounded) -->
+  <CEffectSet id="DeathwingRogueCataStartDummy">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueCataHitDummy">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingCataclysmInitialSet">
+    <EffectArray value="DeathwingRogueCataStartDummy" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingCataclysmImpactSet">
+    <EffectArray value="DeathwingRogueCataQuestSwitch" />
+    <EffectArray value="DeathwingRogueCataHitDummy" />
+  </CEffectSet>
+
+  <!-- Charged Cataclysm (Alarak's Deadly Charge): for the Shattering, R starts -->
+  <!-- a charge instead of the flight. Deathwing stands still and faces the    -->
+  <!-- cursor; R again (Release) takes off. The length is 11 with no charge,  -->
+  <!-- plus 11 per second of charge, past the base 22: 38.5 at the 2.5s      -->
+  <!-- auto-takeoff (Tweaks 3; it was 22 at 0.5s, capped, before). Moving, a -->
+  <!-- stun or a silence cancels the charge (Galaxy refunds it).             -->
+  <!-- The takeoff is an order of DeathwingRogueCataFlight (hidden, free,      -->
+  <!-- instant) at the landing point; see "Takeoff" below. Until 2026-12-06    -->
+  <!-- Galaxy rescaled the base flight persistent's offsets per player        -->
+  <!-- instead (Cho'gall's Surging Fist pattern); the second test reported    -->
+  <!-- the charge didn't work, cause unknown, so the takeoff was simplified.  -->
+  <CEffectSwitch id="DeathwingRogueCataEffectSwitch">
+    <CaseArray Validator="DeathwingRogueCasterHasShatter" Effect="DeathwingRogueCataChargeSet" />
+    <CaseDefault value="DeathwingCataclysmInitialSet" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSet id="DeathwingRogueCataChargeSet">
+    <EffectArray value="DeathwingRogueCataChargingApply" />
+    <EffectArray value="DeathwingRogueCataFaceMouse" />
+    <EffectArray value="DeathwingRogueCataChargeDummy" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingRogueCataChargeDummy">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectApplyBehavior id="DeathwingRogueCataChargingApply">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueCataCharging" />
+  </CEffectApplyBehavior>
+  <CEffectModifyUnit id="DeathwingRogueCataFaceMouse">
+    <ImpactUnit Value="Caster" />
+    <ModifyFlags index="InterpolateFacing" value="1" />
+    <FacingLocation Value="MousePoint" />
+    <FacingType value="LookAt" />
+  </CEffectModifyUnit>
+  <CBehaviorBuff id="DeathwingRogueCataCharging">
+    <InfoFlags index="Hidden" value="1" />
+    <Duration value="3" />
+    <Period value="0.0625" />
+    <InitialEffect value="ApplyMousePointUpdater" />
+    <PeriodicEffect value="DeathwingRogueCataFaceMouse" />
+    <FinalEffect value="RemoveMousePointUpdater" />
+    <RemoveValidatorArray value="CasterNotDeadOrCataegoryStunnedOrSilencedOrStasisOrDazedExceptTimeStop" />
+    <RemoveValidatorArray value="CasterNotMoving" />
+    <Modification>
+      <ModifyFlags index="DisableWeapons" value="1" />
+      <ModifyFlags index="SuppressTurning" value="1" />
+      <StateFlags index="SuppressFidgeting" value="1" />
+      <AbilClassDisableArray index="CAbilBehavior" value="1" />
+      <AbilClassDisableArray index="CAbilEffectInstant" value="1" />
+      <AbilClassDisableArray index="CAbilEffectTarget" value="1" />
+      <AbilLinkEnableArray value="DeathwingRogueCataRelease" />
+    </Modification>
+  </CBehaviorBuff>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterCharging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueCataCharging" />
+    <Compare value="GE" />
+    <Value value="1" />
+  </CValidatorUnitCompareBehaviorCount>
+  <CValidatorUnitCompareBehaviorCount id="DeathwingRogueCasterNotCharging">
+    <WhichUnit Value="Caster" />
+    <Behavior value="DeathwingRogueCataCharging" />
+    <Compare value="EQ" />
+    <Value value="0" />
+  </CValidatorUnitCompareBehaviorCount>
+  <!-- Cataclysm hides while charging (Release takes its slot) -->
+  <CValidatorCombine id="DeathwingRogueCataShow">
+    <Type value="And" />
+    <CombineArray value="CasterHasUltimate1Unlocked" />
+    <CombineArray value="DeathwingRogueCasterNotCharging" />
+  </CValidatorCombine>
+  <CAbilEffectTarget id="DeathwingCataclysm">
+    <Effect value="DeathwingRogueCataEffectSwitch" />
+    <CmdButtonArray index="Execute" ShowValidator="DeathwingRogueCataShow" />
+  </CAbilEffectTarget>
+  <!-- Release: no cost; its dummy tells Galaxy to launch -->
+  <CAbilEffectInstant id="DeathwingRogueCataRelease">
+    <Effect value="DeathwingRogueCataReleaseDummy" />
+    <Cost>
+      <Cooldown TimeUse="0.25" />
+    </Cost>
+    <CmdButtonArray index="Execute" DefaultButtonFace="DeathwingRogueCataRelease" ShowValidator="DeathwingRogueCasterCharging" />
+    <SharedFlags index="AllowQuickCastCustomization" value="0" />
+  </CAbilEffectInstant>
+  <CEffectSet id="DeathwingRogueCataReleaseDummy" />
+  <CAbilEffectTarget id="DeathwingRogueCataFlight">
+    <Effect value="DeathwingRogueCataFlightSet" />
+    <Flags index="ClearLastAttackTarget" value="1" />
+    <Flags index="ClearLastMoveTarget" value="1" />
+    <Flags index="RequireTargetVision" value="0" />
+    <Range value="500" />
+    <Arc value="360" />
+    <CmdButtonArray index="Execute" DefaultButtonFace="DeathwingCataclysm">
+      <Flags index="AllowSelfCast" value="0" />
+    </CmdButtonArray>
+  </CAbilEffectTarget>
+  <CButton id="DeathwingRogueCataRelease" parent="StormButtonParent">
+    <Icon value="Assets\Textures\storm_ui_icon_deathwing_skyfall.dds" />
+  </CButton>
+
+  <!-- Takeoff (2026-12-06, second test): Galaxy orders DeathwingRogueCataFlight -->
+  <!-- at the landing point itself (straight ahead at the charged length, or   -->
+  <!-- the farthest walkable spot before it). The set launches the base flight -->
+  <!-- (DeathwingCataclysmLaunchSet) straight at that point, with no per-player -->
+  <!-- edits of the base persistent's offsets.                                 -->
+  <!-- If the point isn't walkable after all, the base persistent searches for -->
+  <!-- a spot (up to 22) as a fallback.                                         -->
+  <CEffectSet id="DeathwingRogueCataFlightSet">
+    <EffectArray value="DeathwingDragonflightSetCooldown" />
+    <EffectArray value="DeathwingRogueCataStartDummy" />
+    <EffectArray value="DeathwingRogueCataFlightSwitch" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectSwitch id="DeathwingRogueCataFlightSwitch">
+    <CaseArray Validator="TargetPointWalkable" Effect="DeathwingCataclysmLaunchSet" />
+    <CaseDefault value="DeathwingCataclysmInitialPersistent" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <!-- Longer flights (Tweaks 3, 2026-12-06): the charge can reach 38.5. The   -->
+  <!-- base flight missile times out after 1.5s (about 25 at speed 17) and the -->
+  <!-- landing teleport reaches 33, so both are raised for everyone. The base  -->
+  <!-- Cataclysm (22 at most, about 1.3s) never gets near either limit.        -->
+  <CMoverMissile id="DeathwingCataclysmMissile">
+    <MotionPhases index="0">
+      <Timeout value="3" />
+    </MotionPhases>
+  </CMoverMissile>
+  <CEffectTeleport id="DeathwingCataclysmFinalTeleport">
+    <Range value="50" />
+  </CEffectTeleport>
+
+  <!-- Charge visuals on Deathwing: the base wind-up (Spell,H,Start, made for -->
+  <!-- the 2s cast) plays over 0.5s, then holds until takeoff. A ground line   -->
+  <!-- like Alarak's Deadly Charge guide grows from 11 by 11 per second, to   -->
+  <!-- 38.5 at the 2.5s auto-takeoff (11 to 22 over 0.5s before Tweaks 3): it -->
+  <!-- shows how far he would fly if Release were pressed now. The flight     -->
+  <!-- loop starts from our set.                                               -->
+  <CActorUnit id="HeroDeathwing">
+    <On Terms="Behavior.DeathwingRogueCataCharging.On" Send="AnimPlay Spell Spell,H,Start PlayForever,NonLooping 0.005000 0.250000 0.500000 AsDuration" />
+    <On Terms="Behavior.DeathwingRogueCataCharging.On" Send="Create DeathwingRogueCataChargeGuide" />
+    <On Terms="Behavior.DeathwingRogueCataCharging.Off" Target="DeathwingRogueCataChargeGuide" Send="Destroy" />
+    <On Terms="Effect.DeathwingRogueCataFlightSet.Start" Send="AnimClear Spell 0.100000" />
+    <On Terms="Effect.DeathwingRogueCataFlightSet.Start" Send="AnimBracketStart Cataclysm IGNORE Spell,H Spell,H,End" />
+    <On Terms="Behavior.DeathwingCataclysmFX.Off" Send="AnimClear Spell 0.250000" />
+  </CActorUnit>
+  <CActorQuad id="DeathwingRogueCataChargeGuide">
+    <Aliases value="_GuideVisual" />
+    <Aliases value="_Scalable" />
+    <On Terms="ActorCreation" Send="SetScale 1.000000,3.500000,1.000000 2.500000" />
+    <On Terms="ActorCreation" Send="SetTintColor 255,110,25 0.000000 OneShot BaseTint" />
+    <On Terms="ActorDestruction" Target="DeathwingRogueCataGuideLaunch" Send="Destroy" />
+    <On Terms="ActorDestruction" Target="DeathwingRogueCataGuideCenter" Send="Destroy" />
+    <On Terms="ActorDestruction" Target="DeathwingRogueCataGuideImpact" Send="Destroy" />
+    <On Terms="ActorOrphan" Send="Destroy" />
+    <On Terms="UnitDeath" Send="Destroy" />
+    <Host Subject="_Unit" />
+    <LaunchActor value="DeathwingRogueCataGuideLaunch" />
+    <LaunchHeight value="1.000000" />
+    <CenterActor value="DeathwingRogueCataGuideCenter" />
+    <CenterHeight value="1.000000" />
+    <ImpactActor value="DeathwingRogueCataGuideImpact" />
+    <ImpactHeight value="1.000000" />
+    <Quad value="-0.500000,-1.000000,0.500000,0.000000" />
+    <Height value="11.000000" />
+    <Width value="9.000000" />
+    <QuadFlags index="PreserveProportionsDuringWidthScaling" value="1" />
+    <QuadFlags index="RespectWidthScaling" value="1" />
+  </CActorQuad>
+  <CActorModel id="DeathwingRogueCataGuideLaunch" parent="StormGuideVisualQuadModel">
+    <Filter index="Ally" value="1" />
+    <Filter index="Enemy" value="1" />
+    <Inherits index="Visibility" value="0" />
+    <Model value="Storm_UI_AOEStretchLine_StartFade_Fantasy" />
+  </CActorModel>
+  <CActorModel id="DeathwingRogueCataGuideCenter" parent="StormGuideVisualQuadModel">
+    <Filter index="Ally" value="1" />
+    <Filter index="Enemy" value="1" />
+    <Inherits index="Visibility" value="0" />
+    <Model value="Storm_UI_AOEStretchLine_Mid_Fantasy" />
+  </CActorModel>
+  <CActorModel id="DeathwingRogueCataGuideImpact" parent="StormGuideVisualQuadModel">
+    <Filter index="Ally" value="1" />
+    <Filter index="Enemy" value="1" />
+    <Inherits index="Visibility" value="0" />
+    <Model value="Storm_UI_AOEStretchLine_End_Fantasy" />
+  </CActorModel>
+
+  <!-- Touchdown -->
+  <CEffectSet id="DeathwingRogueTouchdownSet">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <ValidatorArray value="CasterNotDead" />
+    <EffectArray value="DeathwingRogueTouchdownSearch" />
+    <EffectArray value="DeathwingAdamantineArmorPlatesApplySwitch" />
+    <EffectArray value="DeathwingRogueTouchdownEnergy" />
+    <EffectArray value="DeathwingRogueTouchdownDummy" />
+  </CEffectSet>
+  <CEffectSet id="DeathwingCataclysmFinalSet">
+    <EffectArray value="DeathwingRogueTouchdownSet" />
+  </CEffectSet>
+  <CEffectEnumArea id="DeathwingRogueTouchdownSearch">
+    <LaunchLocation Value="CasterUnit" />
+    <ImpactLocation Value="CasterUnit" />
+    <SearchFilters value="-;Player,Ally,Neutral,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueTouchdownImpactSet">
+      <Radius value="5" />
+    </AreaArray>
+    <RevealerParams Duration="0.75" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+    <SearchFlags index="DoActorSearch" value="1" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueTouchdownImpactSet">
+    <EffectArray value="DeathwingDragonflightLandImpactSet" />
+    <EffectArray value="DeathwingRogueCataQuestSwitch" />
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+  <CEffectModifyUnit id="DeathwingRogueTouchdownEnergy">
+    <ImpactUnit Value="Caster" />
+    <VitalArray index="Energy">
+      <Change value="15" />
+    </VitalArray>
+  </CEffectModifyUnit>
+  <CEffectSet id="DeathwingRogueTouchdownDummy">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CActorModel id="DeathwingRogueTouchdownFX" parent="StormModelAnimationStyleOneShotUnit">
+    <Remove Terms="ActorCreation" Send="AnimBracketStart BSD Birth Stand Death ContentPlayOnce" />
+    <On Terms="Effect.DeathwingRogueTouchdownSearch.Start" Send="Create" />
+    <On Terms="ActorCreation" Send="AnimPlay Landing Birth,B 0 0.000000 0.500000 1.000000 AsTimeScale" />
+    <Model value="DeathwingDragonflightLandingFX" />
+  </CActorModel>
+  <CActorModel id="DeathwingRogueTouchdownBlastFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.DeathwingRogueTouchdownSearch.Start" Send="Create" />
+    <Model value="DeathwingSkyfallExplosionFX" />
+  </CActorModel>
+
+  <!-- Lava Burst: half cast time (affix: cast 0.375 since 2026-12-06, was   -->
+  <!-- 0), no explosion delay (first period 0), +200% damage                 -->
+  <!-- (affix sets DeathwingRogueShattering to 2), Molten Core, World Breaker -->
+  <!-- quest. Lava Burst and Incinerate have 2 charges (Galaxy,              -->
+  <!-- libAffx_DeathwingShatterOncePerGame).                                 -->
+  <CEffectDamage id="DeathwingLavaBurstExplosionDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueShattering" Modifier="0" />
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="DeathwingLavaBurstBurnDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueShattering" Modifier="0" />
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+  </CEffectDamage>
+  <CEffectSet id="DeathwingLavaBurstExplosionImpactSet">
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+
+  <!-- Earth Shatter: 5 fissures in a wide fan (center, about 19 and 38       -->
+  <!-- degrees to each side). For the Shattering, the two base launches (set  -->
+  <!-- indices 1 and 2) are swapped for wider copies that keep the base search -->
+  <!-- (full damage to Structures); the center and the outer pair are new and -->
+  <!-- deal 25% to Structures. Other Deathwings keep the base pair.           -->
+  <CEffectDamage id="DeathwingEarthShatterDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+  </CEffectDamage>
+  <CEffectSet id="DeathwingEarthShatterImpactSet">
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+  <CEffectEnumArea id="DeathwingRogueFissureSearch" parent="DeathwingEarthShatterSearch">
+    <AreaArray index="0" Effect="DeathwingRogueFissureImpactSet" />
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueFissureImpactSet">
+    <ValidatorArray value="noMarkers" />
+    <EffectArray value="DeathwingRogueFissureDamage" />
+    <EffectArray value="DeathwingEarthShatterApplyStun" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueFissureDamage" parent="StormSpell">
+    <Amount value="90" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+    <SourceButtonFace value="DeathwingEarthShatter" />
+  </CEffectDamage>
+  <!-- Center: launched straight ahead (no side offset) -->
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueShatterCenter" parent="DeathwingEarthShatterLaunchLeftMissile">
+    <LaunchOffset X="0" Y="-1" />
+    <ImpactOffset X="0" />
+    <SearchEffect value="DeathwingRogueFissureSearch" />
+  </CEffectLaunchMissileAdvanced>
+  <!-- Inner pair: the base fissures, wider (base: launch 1.5, impact 3) -->
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueShatterLeftInner" parent="DeathwingEarthShatterLaunchLeftMissile">
+    <LaunchOffset X="2" Y="-1" />
+    <ImpactOffset X="6.5" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueShatterRightInner" parent="DeathwingEarthShatterLaunchRightMissile">
+    <LaunchOffset X="-2" Y="-1" />
+    <ImpactOffset X="-6.5" />
+  </CEffectLaunchMissileAdvanced>
+  <!-- Outer pair -->
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueShatterLeftOuter" parent="DeathwingEarthShatterLaunchLeftMissile">
+    <LaunchOffset X="3.5" Y="-1" />
+    <ImpactOffset X="13.5" />
+    <SearchEffect value="DeathwingRogueFissureSearch" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueShatterRightOuter" parent="DeathwingEarthShatterLaunchRightMissile">
+    <LaunchOffset X="-3.5" Y="-1" />
+    <ImpactOffset X="-13.5" />
+    <SearchEffect value="DeathwingRogueFissureSearch" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectSet id="DeathwingRogueShatterFanSet">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <EffectArray value="DeathwingRogueShatterCenter" />
+    <EffectArray value="DeathwingRogueShatterLeftInner" />
+    <EffectArray value="DeathwingRogueShatterRightInner" />
+    <EffectArray value="DeathwingRogueShatterLeftOuter" />
+    <EffectArray value="DeathwingRogueShatterRightOuter" />
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <!-- The base pair is skipped for the Shattering (the fan replaces it) -->
+  <CEffectSet id="DeathwingRogueNoopPoint">
+    <TargetLocationType value="Point" />
+  </CEffectSet>
+  <CEffectSwitch id="DeathwingRogueShatterBaseRight">
+    <CaseArray Validator="DeathwingRogueCasterHasShatter" Effect="DeathwingRogueNoopPoint" />
+    <CaseDefault value="DeathwingEarthShatterLaunchRightMissile" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSwitch id="DeathwingRogueShatterBaseLeft">
+    <CaseArray Validator="DeathwingRogueCasterHasShatter" Effect="DeathwingRogueNoopPoint" />
+    <CaseDefault value="DeathwingEarthShatterLaunchLeftMissile" />
+    <TargetLocationType value="Point" />
+  </CEffectSwitch>
+  <CEffectSet id="DeathwingEarthShatterInitialSet">
+    <EffectArray index="1" value="DeathwingRogueShatterBaseRight" />
+    <EffectArray index="2" value="DeathwingRogueShatterBaseLeft" />
+    <EffectArray value="DeathwingRogueShatterFanSet" />
+  </CEffectSet>
+
+  <!-- Onslaught: the bite at the end of the lunge stuns everything it hits for 1s -->
+  <CBehaviorBuff id="DeathwingRogueBiteStun" parent="StormStun">
+    <Duration value="1" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueBiteStunApply">
+    <ValidatorArray value="DeathwingRogueCasterHasShatter" />
+    <Behavior value="DeathwingRogueBiteStun" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="DeathwingOnslaughtBiteImpactSet">
+    <EffectArray value="DeathwingRogueBiteStunApply" />
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+  <!-- The Shattering's Quest counts Destroyer hits too (Incinerate, the bite above) -->
+  <CEffectSet id="DeathwingIncinerateImpactSet">
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+
+  <!-- Touchdown slam and Firestorm meteors count as World Breaker damage -->
+  <CEffectDamage id="DeathwingDragonflightLandDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+  </CEffectDamage>
+  <CEffectDamage id="DeathwingFirestormExplosionDamage">
+    <MultiplicativeModifierArray index="DeathwingRogueMoltenCore" Modifier="0" />
+  </CEffectDamage>
+
+  <!-- Earthen Wake (Rare) and Shattered Earth (Epic): fissures Galaxy fires   -->
+  <!-- from Deathwing to an exact point (no 14-distance projection).          -->
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueWakeLaunch">
+    <ValidatorArray value="CasterNotDead" />
+    <Marker>
+      <MatchFlags index="Id" value="1" />
+    </Marker>
+    <LaunchLocation Value="CasterUnit" />
+    <ImpactLocation Value="TargetPoint" />
+    <SharedFlags index="DynamicSearchArea" value="1" />
+    <AmmoUnit value="DeathwingEarthShatterLeftMissile" />
+    <SearchEffect value="DeathwingRogueWakeSearch" />
+  </CEffectLaunchMissileAdvanced>
+  <CEffectEnumArea id="DeathwingRogueWakeSearch" parent="DeathwingEarthShatterSearch">
+    <AreaArray index="0" Effect="DeathwingRogueWakeImpactSet" />
+  </CEffectEnumArea>
+  <CBehaviorBuff id="DeathwingRogueShortStun" parent="StormStun">
+    <Duration value="0.5" />
+  </CBehaviorBuff>
+  <CEffectApplyBehavior id="DeathwingRogueShortStunApply">
+    <Behavior value="DeathwingRogueShortStun" />
+  </CEffectApplyBehavior>
+  <CEffectSet id="DeathwingRogueWakeImpactSet">
+    <ValidatorArray value="noMarkers" />
+    <EffectArray value="DeathwingRogueFissureDamage" />
+    <EffectArray value="DeathwingRogueShortStunApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+    <EffectArray value="DeathwingRogueShatterQuestAdd" />
+  </CEffectSet>
+  <CEffectLaunchMissileAdvanced id="DeathwingRogueStarLaunch" parent="DeathwingRogueWakeLaunch">
+    <SearchEffect value="DeathwingRogueFissureSearch" />
+  </CEffectLaunchMissileAdvanced>
+
+  <!-- Elementium Bolt (Legendary): Galaxy creates this at every 3rd touchdown -->
+  <CEffectCreatePersistent id="DeathwingRogueBoltPersistent">
+    <PeriodCount value="1" />
+    <PeriodicPeriodArray value="2" />
+    <PeriodicEffectArray value="DeathwingRogueBoltSearch" />
+    <RevealRadius value="6" />
+    <RevealFlags index="Unfog" value="1" />
+  </CEffectCreatePersistent>
+  <CEffectEnumArea id="DeathwingRogueBoltSearch">
+    <SearchFilters value="-;Player,Ally,ImmuneToAOE,Missile,Item,Stasis,Dead,Hidden,Invulnerable" />
+    <AreaArray Effect="DeathwingRogueBoltImpactSet">
+      <Radius value="6" />
+    </AreaArray>
+    <RevealerParams Duration="1" ShapeExpansion="1">
+      <RevealFlags index="Unfog" value="1" />
+    </RevealerParams>
+  </CEffectEnumArea>
+  <CEffectSet id="DeathwingRogueBoltImpactSet">
+    <EffectArray value="DeathwingRogueBoltDamage" />
+    <EffectArray value="DeathwingRogueShortStunApply" />
+    <EffectArray value="ApplyAbilityImpactReveal" />
+  </CEffectSet>
+  <CEffectDamage id="DeathwingRogueBoltDamage" parent="StormSpell">
+    <Amount value="600" />
+    <MultiplicativeModifierArray index="HeroDamage" Validator="TargetIsHero" Modifier="1" />
+    <MultiplicativeModifierArray index="Structure" Validator="IsStructureTarget" Modifier="-0.75" />
+    <SourceButtonFace value="DeathwingCataclysm" />
+  </CEffectDamage>
+  <CActorModel id="DeathwingRogueBoltWarningFX" parent="StormModelAnimationStyleContinuous">
+    <On Terms="Effect.DeathwingRogueBoltPersistent.Start" Send="Create" />
+    <On Terms="Effect.DeathwingRogueBoltPersistent.Stop" Send="Destroy" />
+    <Model value="DeathwingSkyfallWarningSplat" />
+    <Scale value="2.000000" />
+    <HostSiteOps Ops="SOpTargetPointStationary SOpShadow" HoldPosition="1" HoldRotation="1" />
+  </CActorModel>
+  <CActorModel id="DeathwingRogueBoltImpactFX" parent="StormModelAnimationStyleOneShot">
+    <On Terms="Effect.DeathwingRogueBoltSearch.Start" Send="Create" />
+    <Model value="DeathwingSkyfallExplosionFX" />
+    <Scale value="2.000000" />
+  </CActorModel>
 
 </Catalog>

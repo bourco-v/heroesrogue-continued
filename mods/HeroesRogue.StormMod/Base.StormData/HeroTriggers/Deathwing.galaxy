@@ -1,0 +1,1010 @@
+include "AffixTriggers"
+
+// ===========================================================================
+// Deathwing - Rogue mode archetypes
+//   Wrath of Neltharion (Molten Flame) - breath follows the cursor (30 deg/s, +-45 deg), burning ground,
+//                                        Conflagration counter on non-player enemies, eruptions, side streams
+//   Fiery Grip          (Onslaught)    - held units glued to the mouth, Devour, Hurl landing bonus,
+//                                        Skipping Stone, Fumbled Prey, Fire and Fury charge regen
+//   The Shattering      (Cataclysm)    - charged Cataclysm (Alarak-style: hold to fly farther), touchdowns:
+//                                        Firestorm on any enemy, Shattered Earth, Elementium Bolt, Earthen Wake,
+//                                        Grounded; 2 charges on Lava Burst and Incinerate
+// Data lives in GameData/HeroData/DeathwingData.xml.
+// Design: D:\GameDev\Mods\HOTS\Deathwing_Rogue_Archetypes.md
+// ===========================================================================
+
+// ---------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------
+int libAffx_DwAffixCount (string affixName) {
+    int affix = libAffx_GetAffixId(affixName);
+    if (affix == 0) {
+        return 0;
+    }
+    return libAffx_affixes[affix].count;
+}
+
+bool libAffx_DwHeroReady (unit hero) {
+    if (hero == null) {
+        return false;
+    }
+    if (!UnitIsAlive(hero)) {
+        return false;
+    }
+    return (UnitGetType(hero) == "HeroDeathwing");
+}
+
+bool libAffx_DwIsBoss (unit target) {
+    return UnitFilterMatch(target, libAffx_player, UnitFilter(0, (1 << (c_targetFilterMapBoss - 32)), 0, 0));
+}
+
+bool libAffx_DwIsHeroic (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeHeroic);
+}
+
+bool libAffx_DwIsHeroicOrBoss (unit target) {
+    if (libAffx_DwIsHeroic(target)) {
+        return true;
+    }
+    return libAffx_DwIsBoss(target);
+}
+
+bool libAffx_DwIsStructure (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeStructure);
+}
+
+// Living, targetable enemies (structures included).
+unitfilter libAffx_DwEnemyFilter () {
+    return UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterItem), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterStasis - 32)));
+}
+
+// Signed difference a - b in degrees, in (-180, 180].
+fixed libAffx_DwAngleDiff (fixed a, fixed b) {
+    fixed diff = a - b;
+    while (diff > 180.0) {
+        diff -= 360.0;
+    }
+    while (diff <= -180.0) {
+        diff += 360.0;
+    }
+    return diff;
+}
+
+void libAffx_DwGrantTalent (string talentName) {
+    if (!PlayerHasTalent(libAffx_player, talentName)) {
+        PlayerAddTalent(libAffx_player, talentName);
+    }
+}
+
+void libAffx_DwLoseStacks (unit hero, string token, fixed amount) {
+    fixed stacks;
+    if (!UnitHasBehavior2(hero, token)) {
+        return;
+    }
+    stacks = UnitGetTokenCount(hero, token);
+    UnitSetTokenCount(hero, token, MaxF(0.0, stacks - amount), hero);
+}
+
+// Repeatable Quests: lose stacks when Deathwing dies (Wrath 20, Fiery Grip 20, Shattering 10).
+bool libAffx_DeathwingQuestDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (deadUnit == null || UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitGetType(deadUnit) != "HeroDeathwing") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwLoseStacks(deadUnit, "DeathwingRogueWrathQuestToken", 20.0);
+    libAffx_DwLoseStacks(deadUnit, "DeathwingRogueGripQuestToken", 20.0);
+    libAffx_DwLoseStacks(deadUnit, "DeathwingRogueShatterQuestToken", 10.0);
+    return true;
+}
+
+// ===========================================================================
+// WRATH OF NELTHARION
+// ===========================================================================
+bool libAffx_DwBreathOn = false;        // the stream is running (set by the start dummy)
+fixed libAffx_DwBreathBase = 0.0;       // cast direction in degrees (the +-45 clamp is measured from it)
+point libAffx_DwCursor;                 // last world position of the cursor (mouse-moved event)
+trigger libAffx_DwMouseTrigger = null;
+fixed libAffx_DwGroundTimer = 0.0;
+fixed libAffx_DwEruptTimer = 0.0;
+fixed libAffx_DwSideTimer = 0.0;
+
+void libAffx_DwRegisterMouse () {
+    if (libAffx_DwMouseTrigger != null) {
+        return;
+    }
+    libAffx_DwMouseTrigger = TriggerCreate("libAffx_DeathwingWrathMouse");
+    TriggerAddEventMouseMoved(libAffx_DwMouseTrigger, libAffx_player);
+}
+
+// Length of the stream (12, +15% per Roaring Flame).
+fixed libAffx_DwBreathLength () {
+    return 12.0 * (1.0 + 0.15 * IntToFixed(libAffx_DwAffixCount("DeathwingRoaringFlame")));
+}
+
+// Burning Ground: 4 circles along one stream.
+void libAffx_DwDropGround (unit hero, point heroPos, fixed facing, fixed len) {
+    int i;
+    for (i = 1; i <= 4; i += 1) {
+        UnitCreateEffectPoint(hero, "DeathwingRogueGroundPersistent", PointWithOffsetPolar(heroPos, 1.5 + len * (IntToFixed(i) - 0.5) / 4.0, facing));
+    }
+}
+
+// Wrath of the Black Dragonflight: one side stream = 5 circles (a unit is hit once per tick, data lock).
+void libAffx_DwSideStream (unit hero, point heroPos, fixed facing, fixed len) {
+    int i;
+    for (i = 1; i <= 5; i += 1) {
+        UnitCreateEffectPoint(hero, "DeathwingRogueSideStreamSearch", PointWithOffsetPolar(heroPos, 1.5 + len * (IntToFixed(i) - 0.5) / 5.0, facing));
+    }
+}
+
+bool libAffx_DeathwingWrathAdded (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwRegisterMouse();
+    return true;
+}
+
+bool libAffx_DeathwingWrathMouse (bool testConds, bool runActions) {
+    if (testConds) {
+        if (EventPlayer() != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwCursor = Point(EventMouseMovedPosXWorld(), EventMouseMovedPosYWorld());
+    return true;
+}
+
+// Molten Flame's stream starts (DeathwingRogueBreathStartDummy in DeathwingMoltenFlameStartSet).
+bool libAffx_DeathwingWrathBreathStart (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    point targetPos = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    point heroPos;
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroDeathwing") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwRegisterMouse();
+    heroPos = UnitGetPosition(caster);
+    if (targetPos != null && DistanceBetweenPoints(heroPos, targetPos) > 0.5) {
+        libAffx_DwBreathBase = AngleBetweenPoints(heroPos, targetPos);
+    } else {
+        libAffx_DwBreathBase = UnitGetFacing(caster);
+    }
+    if (libAffx_DwCursor == null) {
+        libAffx_DwCursor = PointWithOffsetPolar(heroPos, 8.0, libAffx_DwBreathBase);
+    }
+    libAffx_DwBreathOn = true;
+    libAffx_DwGroundTimer = 0.5;
+    libAffx_DwEruptTimer = 0.0;
+    libAffx_DwSideTimer = 0.125;
+    return true;
+}
+
+bool libAffx_DeathwingWrathPeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    point heroPos;
+    fixed facing;
+    fixed wantAngle;
+    fixed offsetAngle;
+    fixed turnStep;
+    fixed len;
+    bool blackFlight;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    if (!libAffx_DwHeroReady(hero)) {
+        libAffx_DwBreathOn = false;
+        return true;
+    }
+    if (!UnitHasBehavior2(hero, "DeathwingMoltenFlameCasterBehavior")) {
+        libAffx_DwBreathOn = false;
+        return true;
+    }
+    if (!libAffx_DwBreathOn) {
+        return true;
+    }
+    if (UnitHasBehaviorWithCategoryFlag(hero, c_behaviorCategoryTimeStop)) {
+        return true;
+    }
+
+    // Sweeping Breath: turn toward the cursor at 30 degrees per second (1.875 per 0.0625s tick),
+    // never more than 45 degrees from the cast direction.
+    heroPos = UnitGetPosition(hero);
+    facing = UnitGetFacing(hero);
+    wantAngle = facing;
+    if (libAffx_DwCursor != null && DistanceBetweenPoints(heroPos, libAffx_DwCursor) > 1.0) {
+        wantAngle = AngleBetweenPoints(heroPos, libAffx_DwCursor);
+    }
+    offsetAngle = libAffx_DwAngleDiff(wantAngle, libAffx_DwBreathBase);
+    offsetAngle = MaxF(-45.0, MinF(45.0, offsetAngle));
+    wantAngle = libAffx_DwBreathBase + offsetAngle;
+    turnStep = libAffx_DwAngleDiff(wantAngle, facing);
+    turnStep = MaxF(-1.875, MinF(1.875, turnStep));
+    if (AbsF(turnStep) > 0.05) {
+        facing = facing + turnStep;
+        UnitSetFacing(hero, facing, 0.0625);
+    }
+
+    len = libAffx_DwBreathLength();
+    blackFlight = (libAffx_DwAffixCount("DeathwingBlackDragonflight") > 0);
+
+    // Burning Ground every 0.5 seconds under each stream.
+    libAffx_DwGroundTimer += 0.0625;
+    if (libAffx_DwGroundTimer >= 0.5) {
+        libAffx_DwGroundTimer -= 0.5;
+        libAffx_DwDropGround(hero, heroPos, facing, len);
+        if (blackFlight) {
+            libAffx_DwDropGround(hero, heroPos, facing + 30.0, len);
+            libAffx_DwDropGround(hero, heroPos, facing - 30.0, len);
+        }
+    }
+
+    // Molten Eruptions: every second at the tip of each stream.
+    if (libAffx_DwAffixCount("DeathwingMoltenEruptions") > 0) {
+        libAffx_DwEruptTimer += 0.0625;
+        if (libAffx_DwEruptTimer >= 1.0) {
+            libAffx_DwEruptTimer -= 1.0;
+            UnitCreateEffectPoint(hero, "DeathwingRogueEruptionSearch", PointWithOffsetPolar(heroPos, 1.5 + len, facing));
+            if (blackFlight) {
+                UnitCreateEffectPoint(hero, "DeathwingRogueEruptionSearch", PointWithOffsetPolar(heroPos, 1.5 + len, facing + 30.0));
+                UnitCreateEffectPoint(hero, "DeathwingRogueEruptionSearch", PointWithOffsetPolar(heroPos, 1.5 + len, facing - 30.0));
+            }
+        }
+    }
+
+    // Wrath of the Black Dragonflight: the two side streams tick every 0.125s like the main one.
+    if (blackFlight) {
+        libAffx_DwSideTimer += 0.0625;
+        if (libAffx_DwSideTimer >= 0.125) {
+            libAffx_DwSideTimer -= 0.125;
+            libAffx_DwSideStream(hero, heroPos, facing + 30.0, len);
+            libAffx_DwSideStream(hero, heroPos, facing - 30.0, len);
+        }
+    }
+    return true;
+}
+
+// Conflagration on enemies the base counter skips (it only counts units owned by players 1-10).
+// Same rule as libhdea.galaxy: 320 Molten Flame damage while the tracker is on starts the burn.
+bool libAffx_DeathwingWrathConflagDamage (bool testConds, bool runActions) {
+    unit victim = EventUnit();
+    unit attacker = EventUnitDamageSourceUnit();
+    int victimOwner = UnitGetOwner(victim);
+    fixed needed;
+    if (testConds) {
+        if (EventUnitDamageEffect() != "DeathwingMoltenFlameDamage") {
+            return false;
+        }
+        if (attacker == null || UnitGetOwner(attacker) != libAffx_player) {
+            return false;
+        }
+        if (victimOwner > 0 && victimOwner <= libCore_gv_bALMaxPlayers) {
+            return false;
+        }
+        if (!UnitHasBehavior2(victim, "DeathwingConflagrationTracker")) {
+            return false;
+        }
+        if (UnitBehaviorEffectPlayer(victim, "DeathwingConflagrationTracker", c_effectPlayerCaster, 0) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    needed = CatalogFieldValueGetAsFixed(c_gameCatalogEffect, "DeathwingConflagrationRequiredDamage", "Amount", libAffx_player);
+    if (needed <= 0.0) {
+        needed = 320.0;
+    }
+    UnitSetCustomValue(victim, 48, UnitGetCustomValue(victim, 48) + MaxF(EventUnitDamageAmount(), EventUnitDamageAbsorbed()));
+    if (UnitGetCustomValue(victim, 48) >= needed) {
+        UnitBehaviorAdd(victim, "DeathwingConflagrationDoT", attacker, 1);
+        UnitSetCustomValue(victim, 48, 0.0);
+    }
+    return true;
+}
+
+// Quest: an enemy dies while burning (DeathwingRogueBurnMark: stream, ground, eruption or Conflagration).
+bool libAffx_DeathwingWrathUnitDied (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (testConds) {
+        if (deadUnit == null || UnitGetOwner(deadUnit) == libAffx_player) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "DeathwingRogueBurnMark")) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination) || libAffx_DwIsStructure(deadUnit)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (hero == null) {
+        return true;
+    }
+    if (libAffx_DwIsHeroicOrBoss(deadUnit)) {
+        libAffx_AddUnitTokenCount(hero, "DeathwingRogueWrathQuestToken", 10.0);
+    } else {
+        libAffx_AddUnitTokenCount(hero, "DeathwingRogueWrathQuestToken", 1.0);
+    }
+    return true;
+}
+
+// Strafing Breath: Molten Flame's caster behavior disables "move" at AbilLinkDisableArray[0]. That slot gets
+// Bellowing Roar (already disabled at [1]) for this player, so he can walk while breathing. A link value, so it
+// can't be a CatalogModification (those go through StringToFixed and a name becomes "0").
+bool libAffx_DeathwingStrafingOncePerGame (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_CatalogReferenceSet("Behavior,DeathwingMoltenFlameCasterBehavior,Modification.AbilLinkDisableArray[0]", libAffx_player, "DeathwingBellowingRoar");
+    return true;
+}
+
+// Roaring Flame: the breath models grow through two hidden tier talents (SetScale in data).
+bool libAffx_DeathwingRoaringFlameAdded (bool testConds, bool runActions) {
+    int roar = libAffx_DwAffixCount("DeathwingRoaringFlame");
+    if (!runActions) {
+        return true;
+    }
+    if (roar >= 1) {
+        libAffx_DwGrantTalent("DeathwingRogueRoarTier1");
+    }
+    if (roar >= 2) {
+        libAffx_DwGrantTalent("DeathwingRogueRoarTier2");
+    }
+    return true;
+}
+
+bool libAffx_DeathwingWrathScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueGroundDoTDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueEruptionDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueConflagHalfDamage,Amount", player);
+    return true;
+}
+
+// ===========================================================================
+// FIERY GRIP
+// ===========================================================================
+unit[4] libAffx_DwHeld;                 // seized units, oldest first (1..libAffx_DwHeldCount)
+int libAffx_DwHeldCount = 0;
+fixed libAffx_DwHurlAngle = 0.0;        // direction of the last Hurl (Skipping Stone bounces along it)
+fixed libAffx_DwLastFumble = -100.0;    // Fumbled Prey: once per Hurl
+
+void libAffx_DwHeldRemoveAt (int index) {
+    int i;
+    for (i = index; i < libAffx_DwHeldCount; i += 1) {
+        libAffx_DwHeld[i] = libAffx_DwHeld[i + 1];
+    }
+    libAffx_DwHeld[libAffx_DwHeldCount] = null;
+    libAffx_DwHeldCount -= 1;
+}
+
+void libAffx_DwHeldAdd (unit prey) {
+    int i;
+    for (i = 1; i <= libAffx_DwHeldCount; i += 1) {
+        if (libAffx_DwHeld[i] == prey) {
+            return;
+        }
+    }
+    if (libAffx_DwHeldCount >= 3) {
+        libAffx_DwHeldRemoveAt(1);
+    }
+    libAffx_DwHeldCount += 1;
+    libAffx_DwHeld[libAffx_DwHeldCount] = prey;
+}
+
+bool libAffx_DwIsSeized (unit prey) {
+    if (UnitHasBehavior2(prey, "DeathwingRogueSeized")) {
+        return true;
+    }
+    return UnitHasBehavior2(prey, "DeathwingRogueSeizedHero");
+}
+
+// Devour: a non-Heroic enemy that isn't a boss or Structure, below 50% Health (Insatiable: any),
+// dies and heals Deathwing for 8% of his max Health (DeathwingRogueDevourHeal). Anything else is dropped.
+void libAffx_DwDevour (unit hero, unit prey) {
+    fixed lifeNow;
+    if (libAffx_DwIsHeroicOrBoss(prey) || libAffx_DwIsStructure(prey)) {
+        return;
+    }
+    if (libAffx_DwAffixCount("DeathwingInsatiable") <= 0) {
+        if (UnitGetPropertyFixed(prey, c_unitPropLifePercent, c_unitPropCurrent) >= 50.0) {
+            return;
+        }
+    }
+    lifeNow = UnitGetPropertyFixed(prey, c_unitPropLife, c_unitPropCurrent);
+    UnitDamage(hero, "DeathwingRogueDevourDamage", prey, lifeNow * 4.0 + 100.0);
+    if (UnitIsAlive(prey)) {
+        UnitKill(prey);
+    }
+    UnitCreateEffectUnit(hero, "DeathwingRogueDevourHeal", hero);
+    libAffx_AddUnitTokenCount(hero, "DeathwingRogueGripQuestToken", 1.0);
+}
+
+// The bite seized a unit (DeathwingRogueSeizeDummy, target = the seized unit).
+bool libAffx_DeathwingGripSeize (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit prey = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (prey == null || prey == caster) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwHeldAdd(prey);
+    return true;
+}
+
+// Every 0.0625s: keep held units at Deathwing's mouth, release (and maybe devour) the ones whose hold ended.
+bool libAffx_DeathwingGripPeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    unit prey;
+    point heroPos;
+    point mouthPos;
+    fixed facing;
+    fixed sideOffset;
+    int i;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    if (libAffx_DwHeldCount == 0) {
+        return true;
+    }
+    if (!libAffx_DwHeroReady(hero)) {
+        // Deathwing died: the held units are simply dropped.
+        while (libAffx_DwHeldCount > 0) {
+            libAffx_DwHeldRemoveAt(libAffx_DwHeldCount);
+        }
+        return true;
+    }
+
+    i = 1;
+    while (i <= libAffx_DwHeldCount) {
+        prey = libAffx_DwHeld[i];
+        if (prey == null || !UnitIsAlive(prey)) {
+            libAffx_DwHeldRemoveAt(i);
+            continue;
+        }
+        if (!libAffx_DwIsSeized(prey)) {
+            // Thrown units are on their way (Hurl); the others are devoured or dropped.
+            if (!UnitHasBehavior2(prey, "DeathwingRogueThrown")) {
+                libAffx_DwDevour(hero, prey);
+            }
+            libAffx_DwHeldRemoveAt(i);
+            continue;
+        }
+        i += 1;
+    }
+
+    if (libAffx_DwHeldCount == 0) {
+        if (UnitHasBehavior2(hero, "DeathwingRogueHolding")) {
+            UnitBehaviorRemove(hero, "DeathwingRogueHolding", 1);
+        }
+        return true;
+    }
+
+    // Glue: 2.0 in front of him, side by side (1.0 apart) when he holds several.
+    heroPos = UnitGetPosition(hero);
+    facing = UnitGetFacing(hero);
+    for (i = 1; i <= libAffx_DwHeldCount; i += 1) {
+        prey = libAffx_DwHeld[i];
+        sideOffset = IntToFixed(i) - (IntToFixed(libAffx_DwHeldCount) + 1.0) / 2.0;
+        mouthPos = PointWithOffsetPolar(PointWithOffsetPolar(heroPos, 2.0, facing), sideOffset, facing + 90.0);
+        if (PointPathingPassable(mouthPos)) {
+            UnitSetPosition(prey, mouthPos, true);
+        }
+    }
+    return true;
+}
+
+// Hurl cast (DeathwingRogueHurlDummy): remember its direction for Skipping Stone.
+bool libAffx_DeathwingGripHurl (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    point targetPos = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (targetPos != null && DistanceBetweenPoints(UnitGetPosition(caster), targetPos) > 0.25) {
+        libAffx_DwHurlAngle = AngleBetweenPoints(UnitGetPosition(caster), targetPos);
+    } else {
+        libAffx_DwHurlAngle = UnitGetFacing(caster);
+    }
+    return true;
+}
+
+// A thrown unit lands (DeathwingRogueHurlLandDummy or DeathwingRogueBounceLandDummy; source = the thrown unit).
+// Data already dealt 150 (75 for a bounce) and the stuns. Here: +2% of the thrown unit's max Health
+// to the other enemies within 3 (x2 vs Heroes, x0.25 vs Structures), Fumbled Prey and Skipping Stone.
+bool libAffx_DeathwingGripLanding (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit thrown = EventPlayerEffectUsedUnit(c_effectUnitSource);
+    point landPos = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    bool isBounce = (EventPlayerEffectUsed() == "DeathwingRogueBounceLandDummy");
+    unitgroup nearby;
+    unit victim;
+    fixed bonus = 0.0;
+    fixed amount;
+    int others = 0;
+    int i;
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (landPos == null) {
+        if (thrown == null) {
+            return true;
+        }
+        landPos = UnitGetPosition(thrown);
+    }
+    if (thrown != null && thrown != caster) {
+        bonus = 0.02 * UnitGetPropertyFixed(thrown, c_unitPropLifeMax, c_unitPropCurrent);
+        bonus = bonus * (1.0 + 0.15 * IntToFixed(libAffx_DwAffixCount("DeathwingCrushingJaws")));
+        bonus = bonus * (1.0 + 0.002 * UnitGetTokenCount(caster, "DeathwingRogueGripQuestToken"));
+        if (libAffx_DwAffixCount("DeathwingSeizeTheMighty") > 0 && libAffx_DwIsHeroicOrBoss(thrown)) {
+            bonus = bonus * 3.0;
+        }
+        if (isBounce) {
+            bonus = bonus * 0.5;
+        }
+    }
+    nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(landPos, 3.0), libAffx_DwEnemyFilter(), 0);
+    i = UnitGroupCount(nearby, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        victim = UnitGroupUnitFromEnd(nearby, i);
+        if (victim == null || victim == thrown) {
+            continue;
+        }
+        others += 1;
+        if (bonus > 0.0) {
+            amount = bonus;
+            if (libAffx_DwIsHeroic(victim)) {
+                amount = amount * 2.0;
+            } else if (libAffx_DwIsStructure(victim)) {
+                amount = amount * 0.25;
+            }
+            UnitDamage(caster, "DeathwingRogueHurlBonusDamage", victim, amount);
+        }
+    }
+
+    // Fumbled Prey (curse): a Hurl landing that hits no other enemy adds 4s to Onslaught's cooldown.
+    if (!isBounce && others == 0 && libAffx_DwAffixCount("DeathwingFumbledPrey") > 0) {
+        if (GameGetMissionTime() - libAffx_DwLastFumble > 0.5) {
+            libAffx_DwLastFumble = GameGetMissionTime();
+            UnitModifyCooldown(caster, "Abil/DeathwingOnslaught", UnitGetCooldown(caster, "Abil/DeathwingOnslaught") + 4.0, c_cooldownOperationSet);
+        }
+    }
+
+    // Skipping Stone: a survivor bounces once, 4 farther along the throw.
+    if (!isBounce && thrown != null && libAffx_DwAffixCount("DeathwingSkippingStone") > 0) {
+        if (UnitIsAlive(thrown) && !UnitHasBehavior2(thrown, "DeathwingRogueBounced")) {
+            UnitCreateEffectUnit(caster, "DeathwingRogueBounceAdd", thrown);
+            Wait(0.125, c_timeGame);
+            if (UnitIsAlive(thrown) && UnitIsAlive(caster)) {
+                UnitCreateEffectPoint(caster, "DeathwingRogueBouncePersistent", PointWithOffsetPolar(landPos, 4.0, libAffx_DwHurlAngle));
+            }
+        }
+    }
+    return true;
+}
+
+// Quest: an enemy dies within 0.5s of a landing (DeathwingRogueHurlMark).
+bool libAffx_DeathwingGripUnitDied (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (testConds) {
+        if (deadUnit == null || UnitGetOwner(deadUnit) == libAffx_player) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "DeathwingRogueHurlMark")) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination) || libAffx_DwIsStructure(deadUnit)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (hero == null) {
+        return true;
+    }
+    if (libAffx_DwIsHeroicOrBoss(deadUnit)) {
+        libAffx_AddUnitTokenCount(hero, "DeathwingRogueGripQuestToken", 10.0);
+    } else {
+        libAffx_AddUnitTokenCount(hero, "DeathwingRogueGripQuestToken", 1.0);
+    }
+    return true;
+}
+
+// Fire and Fury's -0.5s also speeds up the Onslaught charge that is recharging.
+bool libAffx_DeathwingGripFireAndFury (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroDeathwing") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    UnitAddChargeRegenRemaining(caster, "Abil/DeathwingOnslaught", -0.5);
+    return true;
+}
+
+bool libAffx_DeathwingGripScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueSeizeBurnDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueHurlDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueBounceDamage,Amount", player);
+    return true;
+}
+
+// ===========================================================================
+// THE SHATTERING
+// ===========================================================================
+point libAffx_DwCataStart;              // where the last Cataclysm started (Earthen Wake runs back to it)
+bool libAffx_DwCataHit = false;         // the last Cataclysm hit an enemy (Grounded)
+int libAffx_DwTouchdowns = 0;           // Elementium Bolt: every 3rd touchdown
+
+// Firestorm at a touchdown: 7 meteors within 8, Heroes first, then the closest enemies (any kind),
+// then random spots. A copy of libHDEA_gf_HeroDeathwingFirestormGenerateFirestormatLocation.
+void libAffx_DwMeteors (unit hero, point center) {
+    unitgroup candidates = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(center, 8.0), libAffx_DwEnemyFilter(), 0);
+    unitgroup heroes = UnitGroupEmpty();
+    unit candidate;
+    unit best;
+    fixed bestDistance;
+    fixed distance;
+    int left = 7;
+    int i;
+    i = UnitGroupCount(candidates, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        candidate = UnitGroupUnitFromEnd(candidates, i);
+        if (candidate != null && libAffx_DwIsHeroic(candidate)) {
+            UnitGroupAdd(heroes, candidate);
+        }
+    }
+    i = UnitGroupCount(heroes, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0 || left <= 0) { break; }
+        candidate = UnitGroupUnitFromEnd(heroes, i);
+        if (candidate == null) {
+            continue;
+        }
+        UnitGroupRemove(candidates, candidate);
+        UnitCreateEffectPoint(hero, "DeathwingFirestormCreatePersistent", UnitGetPosition(candidate));
+        left -= 1;
+        Wait(0.0625, c_timeGame);
+    }
+    while (left > 0) {
+        best = null;
+        bestDistance = 100.0;
+        i = UnitGroupCount(candidates, c_unitCountAll);
+        for (;; i -= 1) {
+            if (i <= 0) { break; }
+            candidate = UnitGroupUnitFromEnd(candidates, i);
+            if (candidate == null || !UnitIsAlive(candidate)) {
+                continue;
+            }
+            distance = DistanceBetweenPoints(center, UnitGetPosition(candidate));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = candidate;
+            }
+        }
+        if (best == null) {
+            break;
+        }
+        UnitGroupRemove(candidates, best);
+        UnitCreateEffectPoint(hero, "DeathwingFirestormCreatePersistent", UnitGetPosition(best));
+        left -= 1;
+        Wait(0.0625, c_timeGame);
+    }
+    while (left > 0) {
+        UnitCreateEffectPoint(hero, "DeathwingFirestormCreatePersistent", RegionRandomPoint(RegionCircle(center, 8.0)));
+        left -= 1;
+        Wait(0.0625, c_timeGame);
+    }
+}
+
+bool libAffx_DeathwingShatterAdded (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (!runActions) {
+        return true;
+    }
+    // Cataclysm is ready at once (the base cooldown starts at 270s).
+    if (hero != null) {
+        UnitModifyCooldown(hero, "Abil/DeathwingCataclysm", 0.0, c_cooldownOperationSet);
+    }
+    return true;
+}
+
+// Cataclysm starts (DeathwingRogueCataStartDummy in DeathwingCataclysmInitialSet).
+bool libAffx_DeathwingShatterCataStart (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwCataStart = UnitGetPosition(caster);
+    libAffx_DwCataHit = false;
+    return true;
+}
+
+// Cataclysm hit an enemy (DeathwingRogueCataHitDummy in DeathwingCataclysmImpactSet).
+bool libAffx_DeathwingShatterCataHit (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwCataHit = true;
+    return true;
+}
+
+// ---------------------------------------------------------------
+// Charged Cataclysm (like Alarak's Deadly Charge). R applies DeathwingRogueCataCharging (he stands still and
+// faces the cursor); R again is Release. The flight is 11 long with no charge and grows 11 per second of charge,
+// past the base 22: 38.5 at the 2.5s auto-takeoff (Tweaks 3; it was 22 at 0.5s, capped, before).
+// The ground guide (DeathwingRogueCataChargeGuide, an actor) grows at the same rate.
+// ---------------------------------------------------------------
+bool libAffx_DwCharging = false;        // a charge is running (DeathwingRogueCataCharging is on him)
+fixed libAffx_DwChargeStart = 0.0;      // game time it started
+
+// Take off. The landing point is straight ahead at the charged length, or the farthest walkable spot before it
+// (the base flight also tries the farthest spot first). The hidden DeathwingRogueCataFlight launches the base
+// flight straight at that point (DeathwingRogueCataFlightSet). Until 2026-12-06 this rescaled the base flight
+// persistent's offsets per player instead; the second test reported the charge didn't work (cause unknown).
+void libAffx_DwCataLaunch (unit hero) {
+    fixed charged = GameGetMissionTime() - libAffx_DwChargeStart;
+    fixed dist = 11.0 + 11.0 * MinF(2.5, MaxF(0.0, charged));
+    fixed facing = UnitGetFacing(hero);
+    point heroPos = UnitGetPosition(hero);
+    point landPos = PointWithOffsetPolar(heroPos, dist, facing);
+    libAffx_DwCharging = false;
+    while (dist > 2.0 && !PointPathingPassable(landPos)) {
+        dist -= 1.0;
+        landPos = PointWithOffsetPolar(heroPos, dist, facing);
+    }
+    UnitBehaviorRemove(hero, "DeathwingRogueCataCharging", 1);
+    UnitIssueOrder(hero, OrderTargetingPoint(AbilityCommand("DeathwingRogueCataFlight", 0), landPos), c_orderQueueReplace);
+}
+
+// R pressed: the charge starts (DeathwingRogueCataChargeDummy in DeathwingRogueCataChargeSet).
+bool libAffx_DeathwingShatterChargeBegin (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwCharging = true;
+    libAffx_DwChargeStart = GameGetMissionTime();
+    return true;
+}
+
+// R pressed again (Release, DeathwingRogueCataReleaseDummy): take off.
+bool libAffx_DeathwingShatterRelease (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroDeathwing" || !UnitHasBehavior2(caster, "DeathwingRogueCataCharging")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_DwCharging) {
+        // The start event was missed: no charge time is known, so take off at the short length.
+        libAffx_DwChargeStart = GameGetMissionTime();
+    }
+    libAffx_DwCataLaunch(caster);
+    return true;
+}
+
+// Every 0.0625s: a charge held for 2.5s takes off on its own (38.5 long). A charge that ended without a
+// takeoff (he moved, or was stunned or silenced) gives the Cataclysm charge back and ends the glow.
+bool libAffx_DeathwingShatterChargePeriodic (bool testConds, bool runActions) {
+    unit hero = libGame_gv_players[libAffx_player].lv_heroUnit;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_gamePaused) {
+        return true;
+    }
+    if (!libAffx_DwHeroReady(hero)) {
+        libAffx_DwCharging = false;
+        return true;
+    }
+    if (UnitHasBehavior2(hero, "DeathwingRogueCataCharging")) {
+        if (!libAffx_DwCharging) {
+            libAffx_DwCharging = true;
+            libAffx_DwChargeStart = GameGetMissionTime();
+        } else if (GameGetMissionTime() - libAffx_DwChargeStart >= 2.5) {
+            libAffx_DwCataLaunch(hero);
+        }
+        return true;
+    }
+    if (libAffx_DwCharging) {
+        libAffx_DwCharging = false;
+        UnitAddChargeUsed(hero, "Abil/DeathwingCataclysm", -1.0);
+        UnitBehaviorRemove(hero, "DeathwingCataclysmFX", 1);
+    }
+    return true;
+}
+
+// Lava Burst and Incinerate: 2 charges, recharging in 6s (Lava Burst, base cooldown 9s; shortened 2026-12-06) and 7s (Incinerate, its base cooldown), 0.5s between casts.
+// Set from Galaxy because the Starter's catalog modifications would go past the 20 an affix can hold.
+void libAffx_DwSetTwoCharges (string abilLink, string chargeTime) {
+    string prefix = "Abil," + abilLink + ",Cost[0].";
+    libAffx_CatalogReferenceSet(prefix + "Charge.TimeUse", libAffx_player, chargeTime);
+    libAffx_CatalogReferenceSet(prefix + "Charge.CountMax", libAffx_player, "2");
+    libAffx_CatalogReferenceSet(prefix + "Charge.CountStart", libAffx_player, "2");
+    libAffx_CatalogReferenceSet(prefix + "Charge.CountUse", libAffx_player, "1");
+    libAffx_CatalogReferenceSet(prefix + "Charge.HideCount", libAffx_player, "0");
+    libAffx_CatalogReferenceSet(prefix + "Cooldown.TimeUse", libAffx_player, "0.5");
+}
+
+bool libAffx_DeathwingShatterOncePerGame (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_DwSetTwoCharges("DeathwingLavaBurst", "6");
+    libAffx_DwSetTwoCharges("DeathwingIncinerate", "7");
+    return true;
+}
+
+// Touchdown (DeathwingRogueTouchdownDummy at the end of DeathwingRogueTouchdownSet). The data part already ran:
+// slam, plates, +15 Energy, quests. He keeps his form (World Breaker was forced until 2026-12-06).
+
+bool libAffx_DeathwingShatterTouchdown (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    point landPos;
+    unitgroup nearby;
+    fixed facing;
+    int i;
+    if (testConds) {
+        if (caster == null || UnitGetOwner(caster) != libAffx_player) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroDeathwing") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    landPos = UnitGetPosition(caster);
+    facing = UnitGetFacing(caster);
+    libAffx_DwTouchdowns += 1;
+
+    // Grounded (curse): no enemy hit by the flight or the slam -> +6s on the Cataclysm charge.
+    if (libAffx_DwAffixCount("DeathwingGrounded") > 0 && !libAffx_DwCataHit) {
+        nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(landPos, 5.0), libAffx_DwEnemyFilter(), 0);
+        if (UnitGroupCount(nearby, c_unitCountAlive) == 0) {
+            UnitAddChargeRegenRemaining(caster, "Abil/DeathwingCataclysm", 6.0);
+        }
+    }
+
+    // Shattered Earth (Epic): 6 fissures outward in a star.
+    if (libAffx_DwAffixCount("DeathwingShatteredEarth") > 0) {
+        for (i = 0; i < 6; i += 1) {
+            UnitCreateEffectPoint(caster, "DeathwingRogueStarLaunch", PointWithOffsetPolar(landPos, 14.0, facing + 60.0 * IntToFixed(i)));
+        }
+    }
+
+    // Earthen Wake (Rare): a fissure along the whole flight path (from the landing back to the start).
+    if (libAffx_DwAffixCount("DeathwingEarthenWake") > 0 && libAffx_DwCataStart != null) {
+        if (DistanceBetweenPoints(landPos, libAffx_DwCataStart) > 1.0) {
+            UnitCreateEffectPoint(caster, "DeathwingRogueWakeLaunch", libAffx_DwCataStart);
+        }
+    }
+
+    // Elementium Bolt (Legendary): every 3rd touchdown.
+    if (libAffx_DwAffixCount("DeathwingElementiumBolt") > 0 && ModI(libAffx_DwTouchdowns, 3) == 0) {
+        UnitCreateEffectPoint(caster, "DeathwingRogueBoltPersistent", landPos);
+    }
+
+    // Firestorm (or Arrival of a God) meteors, aimed at any enemy. Last: it waits between meteors.
+    if (PlayerHasTalent(libAffx_player, "DeathwingFirestorm") || PlayerHasTalent(libAffx_player, "DeathwingArrivalOfAGod")) {
+        libAffx_DwMeteors(caster, landPos);
+    }
+    return true;
+}
+
+bool libAffx_DeathwingShatterScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueFissureDamage,Amount", player);
+    libAffx_SetDefaultLevelScaling("Effect,DeathwingRogueBoltDamage,Amount", player);
+    return true;
+}

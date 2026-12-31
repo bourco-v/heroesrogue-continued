@@ -1,0 +1,1177 @@
+include "AffixTriggers"
+
+// ===========================================================================
+// Murky - Rogue mode archetypes
+//   Living Slime    (Slime + Basic Attacks) - Goo bar: size, Basic Attack damage, a shield of 1% max
+//                                             Health per Goo, Splatter Slimes every 50 Goo lost, Ooze Trail,
+//                                             Unstable Ooze, Engulf, Leaky Goo
+//   Puffer Fission  (Pufferfish)            - 3 charges, Slime splits fish (data), Puffed Up at 200,
+//                                             Sticky Fish, Chain Reaction, Mega Puffer, Soggy Fuse
+//   Spawning Season (Spawn Egg)             - up to 3 Eggs (4 for part of 2026-12-06), Eggs hatch lane-pushing
+//                                             small Murklings with no per-Egg cap (2 before) that decay over
+//                                             30s (Megafin too) and copy Slime
+//                                             and Safety Bubble (2026-12-06: no more Pufferfish or March
+//                                             copies, Stand-in removed), Switcheroo, Pop Goes the Murk,
+//                                             Megafin, Rotten Eggs
+// Data lives in GameData/HeroData/MurkyData.xml.
+// Design: D:\GameDev\Mods\HOTS\Murky_Rogue_Archetypes.md
+// ===========================================================================
+
+// ---------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------
+string[32] libAffx_MkAffixName;
+int[32] libAffx_MkAffixIdCache;
+int libAffx_MkAffixCached = 0;
+
+int libAffx_MkAffixCount (string affixName) {
+    int i;
+    int affix = 0;
+    for (i = 1; i <= libAffx_MkAffixCached; i += 1) {
+        if (libAffx_MkAffixName[i] == affixName) {
+            affix = libAffx_MkAffixIdCache[i];
+            break;
+        }
+    }
+    if (affix == 0) {
+        affix = libAffx_GetAffixId(affixName);
+        if (affix == 0) {
+            return 0;
+        }
+        if (libAffx_MkAffixCached < 31) {
+            libAffx_MkAffixCached += 1;
+            libAffx_MkAffixName[libAffx_MkAffixCached] = affixName;
+            libAffx_MkAffixIdCache[libAffx_MkAffixCached] = affix;
+        }
+    }
+    return libAffx_affixes[affix].count;
+}
+
+unit libAffx_MkHero () {
+    return libGame_gv_players[libAffx_player].lv_heroUnit;
+}
+
+bool libAffx_MkHeroReady (unit hero) {
+    if (hero == null) {
+        return false;
+    }
+    if (!UnitIsAlive(hero)) {
+        return false;
+    }
+    return (UnitGetType(hero) == "HeroMurky");
+}
+
+fixed libAffx_MkNow () {
+    return TimerGetElapsed(libGame_gv_gameTimer);
+}
+
+bool libAffx_MkIsHeroic (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeHeroic);
+}
+
+bool libAffx_MkIsStructure (unit target) {
+    return UnitTypeTestAttribute(UnitGetType(target), c_unitAttributeStructure);
+}
+
+bool libAffx_MkIsBoss (unit target) {
+    return UnitFilterMatch(target, libAffx_player, UnitFilter(0, (1 << (c_targetFilterMapBoss - 32)), 0, 0));
+}
+
+// Living, targetable units (alliance is filtered by UnitGroupAlliance).
+unitfilter libAffx_MkEnemyFilter () {
+    return UnitFilter(0, 0, (1 << c_targetFilterMissile) | (1 << c_targetFilterItem), (1 << (c_targetFilterDead - 32)) | (1 << (c_targetFilterHidden - 32)) | (1 << (c_targetFilterInvulnerable - 32)) | (1 << (c_targetFilterStasis - 32)));
+}
+
+unitfilter libAffx_MkOwnFilter () {
+    return UnitFilter(0, 0, 0, (1 << (c_targetFilterDead - 32)));
+}
+
+void libAffx_MkLoseStacks (unit hero, string token, fixed amount) {
+    fixed stacks;
+    if (!UnitHasBehavior2(hero, token)) {
+        return;
+    }
+    stacks = UnitGetTokenCount(hero, token);
+    UnitSetTokenCount(hero, token, MaxF(0.0, stacks - amount), hero);
+}
+
+void libAffx_MkScale (string reference) {
+    libAffx_SetDefaultLevelScaling(reference, libAffx_player);
+}
+
+// Repeatable Quests: lose stacks when Murky dies (Living Slime 20, Puffer Fission 20, Spawning Season 10).
+// Goo is emptied too.
+bool libAffx_MurkyQuestDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (deadUnit == null || UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (UnitGetType(deadUnit) != "HeroMurky") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkLoseStacks(deadUnit, "MurkyRogueSlimeQuestToken", 20.0);
+    libAffx_MkLoseStacks(deadUnit, "MurkyRoguePuffQuestToken", 20.0);
+    libAffx_MkLoseStacks(deadUnit, "MurkyRogueSpawnQuestToken", 10.0);
+    if (UnitHasBehavior2(deadUnit, "MurkyRogueGooToken")) {
+        UnitSetTokenCount(deadUnit, "MurkyRogueGooToken", 0.0, deadUnit);
+    }
+    return true;
+}
+
+// ===========================================================================
+// LIVING SLIME
+// ===========================================================================
+fixed libAffx_MkSplatter = 0.0;         // Goo lost toward the next Splatter Slime (50; 20 before 2026-12-06)
+int libAffx_MkGooStacks = 0;            // Goo shield stacks after the last sync
+int libAffx_MkGooTier = 0;              // size tier behavior on the hero (0-10)
+fixed libAffx_MkTrailTimer = 0.0;
+unit libAffx_MkEngulfed = null;         // the enemy held inside Murky
+fixed libAffx_MkEngulfLeft = 0.0;
+int libAffx_MkSlimeLevel = 0;
+
+fixed libAffx_MkGoo (unit hero) {
+    if (!UnitHasBehavior2(hero, "MurkyRogueGooToken")) {
+        return 0.0;
+    }
+    return UnitGetTokenCount(hero, "MurkyRogueGooToken");
+}
+
+void libAffx_MkSetGoo (unit hero, fixed value) {
+    if (!UnitHasBehavior2(hero, "MurkyRogueGooToken")) {
+        return;
+    }
+    UnitSetTokenCount(hero, "MurkyRogueGooToken", MinF(100.0, MaxF(0.0, value)), hero);
+}
+
+// Lose Goo. Only damage feeds Splatter (not Unstable Ooze, not Leaky Goo).
+void libAffx_MkLoseGoo (unit hero, fixed amount, bool feedSplatter) {
+    fixed goo = libAffx_MkGoo(hero);
+    fixed lost = MinF(goo, amount);
+    if (lost <= 0.0) {
+        return;
+    }
+    libAffx_MkSetGoo(hero, goo - lost);
+    if (!feedSplatter) {
+        return;
+    }
+    libAffx_MkSplatter += lost;
+    while (libAffx_MkSplatter >= 50.0) {
+        libAffx_MkSplatter -= 50.0;
+        UnitCreateEffectUnit(hero, "MurkyRogueSplatterSearch", hero);
+    }
+}
+
+// Goo gained from Galaxy (Heroic casts, Engulf): counts toward the Quest (1 stack per 10 Goo).
+void libAffx_MkGainGoo (unit hero, fixed amount) {
+    fixed goo = libAffx_MkGoo(hero);
+    fixed gained = MinF(100.0 - goo, amount);
+    if (gained <= 0.0) {
+        return;
+    }
+    libAffx_MkSetGoo(hero, goo + gained);
+    libAffx_AddUnitTokenCount(hero, "MurkyRogueSlimeQuestToken", gained / 10.0);
+}
+
+// Size: exactly one tier behavior (SetScale 1.05 per tier in data).
+void libAffx_MkUpdateGooTier (unit hero) {
+    int tier = FixedToInt(libAffx_MkGoo(hero) / 10.0);
+    if (tier > 10) {
+        tier = 10;
+    }
+    if (tier == libAffx_MkGooTier) {
+        if (tier == 0 || UnitHasBehavior2(hero, "MurkyRogueGooSize" + IntToString(tier))) {
+            return;
+        }
+    }
+    if (libAffx_MkGooTier >= 1 && UnitHasBehavior2(hero, "MurkyRogueGooSize" + IntToString(libAffx_MkGooTier))) {
+        UnitBehaviorRemove(hero, "MurkyRogueGooSize" + IntToString(libAffx_MkGooTier), 1);
+    }
+    if (tier >= 1) {
+        UnitBehaviorAdd(hero, "MurkyRogueGooSize" + IntToString(tier), hero, 1);
+    }
+    libAffx_MkGooTier = tier;
+}
+
+// Goo shield: one MurkyRogueGooShield stack per whole Goo, each absorbing 1% of max Health.
+// Each stack used up by damage since the last sync costs 1 Goo (and feeds Splatter). Then the
+// stack count is set back to the Goo bar (Slime hits add Goo in data, as token adds).
+void libAffx_MkSyncGooShield (unit hero) {
+    int stacks = UnitBehaviorCount(hero, "MurkyRogueGooShield");
+    int want;
+    if (stacks < libAffx_MkGooStacks) {
+        libAffx_MkLoseGoo(hero, IntToFixed(libAffx_MkGooStacks - stacks), true);
+    }
+    want = FixedToInt(libAffx_MkGoo(hero));
+    if (want > 100) {
+        want = 100;
+    }
+    if (want > stacks) {
+        UnitBehaviorAdd(hero, "MurkyRogueGooShield", hero, want - stacks);
+    } else if (want < stacks) {
+        UnitBehaviorRemove(hero, "MurkyRogueGooShield", stacks - want);
+    }
+    libAffx_MkGooStacks = want;
+}
+
+// Quest: +0.1% maximum Health per stack (stacking buff kept equal to the Quest stacks).
+void libAffx_MkUpdateSlimeHealth (unit hero) {
+    int want = FixedToInt(UnitGetTokenCount(hero, "MurkyRogueSlimeQuestToken"));
+    int have = UnitBehaviorCount(hero, "MurkyRogueSlimeQuestHealth");
+    if (want > 1000) {
+        want = 1000;
+    }
+    if (want > have) {
+        UnitBehaviorAdd(hero, "MurkyRogueSlimeQuestHealth", hero, want - have);
+    } else if (want < have) {
+        UnitBehaviorRemove(hero, "MurkyRogueSlimeQuestHealth", have - want);
+    }
+}
+
+void libAffx_MkSlimeApplyScaling () {
+    libAffx_MkScale("Effect,MurkyRogueSplatterDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueSplatterBonusDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueUnstableDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueUnstableBonusDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueEngulfDamage,Amount");
+}
+
+// Engulf: hold the enemy on Murky for 2s, then spit it 4 forward and Slime around it.
+void libAffx_MkEngulfStep (unit hero) {
+    point heroPos;
+    point landPos;
+    if (libAffx_MkEngulfed == null) {
+        return;
+    }
+    if (!UnitIsAlive(libAffx_MkEngulfed)) {
+        libAffx_MkEngulfed = null;
+        return;
+    }
+    heroPos = UnitGetPosition(hero);
+    libAffx_MkEngulfLeft -= 0.0625;
+    if (libAffx_MkEngulfLeft > 0.0) {
+        UnitSetPosition(libAffx_MkEngulfed, heroPos, false);
+        return;
+    }
+    landPos = PointWithOffsetPolar(heroPos, 4.0, UnitGetFacing(hero));
+    if (!PointPathingPassable(landPos)) {
+        landPos = heroPos;
+    }
+    UnitSetPosition(libAffx_MkEngulfed, landPos, true);
+    if (UnitHasBehavior2(libAffx_MkEngulfed, "MurkyRogueEngulfed")) {
+        UnitBehaviorRemove(libAffx_MkEngulfed, "MurkyRogueEngulfed", 1);
+    }
+    UnitCreateEffectPoint(hero, "MurkyRogueEngulfSpitSearch", landPos);
+    libAffx_MkEngulfed = null;
+}
+
+void libAffx_MkEngulfRelease () {
+    if (libAffx_MkEngulfed != null && UnitIsAlive(libAffx_MkEngulfed) && UnitHasBehavior2(libAffx_MkEngulfed, "MurkyRogueEngulfed")) {
+        UnitBehaviorRemove(libAffx_MkEngulfed, "MurkyRogueEngulfed", 1);
+    }
+    libAffx_MkEngulfed = null;
+}
+
+bool libAffx_MurkySlimePeriodic (bool testConds, bool runActions) {
+    unit hero = libAffx_MkHero();
+    if (!runActions) {
+        return true;
+    }
+    if (!libAffx_MkHeroReady(hero)) {
+        // Death removes the shield stacks; don't count that as Goo lost to damage.
+        libAffx_MkGooStacks = 0;
+        libAffx_MkEngulfRelease();
+        return true;
+    }
+    if (UnitLevel(hero) != libAffx_MkSlimeLevel) {
+        libAffx_MkSlimeLevel = UnitLevel(hero);
+        libAffx_MkSlimeApplyScaling();
+    }
+    // Leaky Goo: -2 Goo per second.
+    if (libAffx_MkAffixCount("MurkyLeakyGoo") > 0) {
+        libAffx_MkLoseGoo(hero, 0.125, false);
+    }
+    // Ooze Trail: a 3s trail at 50+ Goo.
+    if (libAffx_MkAffixCount("MurkyOozeTrail") > 0 && libAffx_MkGoo(hero) >= 50.0) {
+        libAffx_MkTrailTimer -= 0.0625;
+        if (libAffx_MkTrailTimer <= 0.0) {
+            libAffx_MkTrailTimer = 0.25;
+            UnitCreateEffectPoint(hero, "MurkyRogueOozeTrailPersistent", UnitGetPosition(hero));
+        }
+    }
+    libAffx_MkEngulfStep(hero);
+    libAffx_MkSyncGooShield(hero);
+    libAffx_MkUpdateGooTier(hero);
+    libAffx_MkUpdateSlimeHealth(hero);
+    return true;
+}
+
+// Unstable Ooze spends all Goo (no Splatter).
+bool libAffx_MurkySlimeUnstable (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || caster != libAffx_MkHero()) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkSetGoo(caster, 0.0);
+    libAffx_MkSyncGooShield(caster);
+    libAffx_MkUpdateGooTier(caster);
+    return true;
+}
+
+// Any Heroic (Octo-Grab or March of the Murlocs, cast by Murky) sets Goo to 100.
+bool libAffx_MurkySlimeHeroic (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || caster != libAffx_MkHero()) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroMurky") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkGainGoo(caster, 100.0);
+    libAffx_MkSyncGooShield(caster);
+    libAffx_MkUpdateGooTier(caster);
+    return true;
+}
+
+// Engulf (the data dummy already checked the carry, the 8s lockout and the Slimed target).
+bool libAffx_MurkySlimeEngulf (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit prey = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    if (testConds) {
+        if (caster == null || caster != libAffx_MkHero()) {
+            return false;
+        }
+        if (prey == null || !UnitIsAlive(prey)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    UnitBehaviorAdd(caster, "MurkyRogueEngulfCooldown", caster, 1);
+    libAffx_MkGainGoo(caster, 10.0);
+    if (libAffx_MkIsStructure(prey) || libAffx_MkIsBoss(prey) || (libAffx_MkEngulfed != null && UnitIsAlive(libAffx_MkEngulfed))) {
+        UnitBehaviorAdd(prey, "MurkyRogueEngulfBurn", caster, 1);
+        return true;
+    }
+    libAffx_MkEngulfed = prey;
+    libAffx_MkEngulfLeft = 2.0;
+    UnitBehaviorAdd(prey, "MurkyRogueEngulfed", caster, 1);
+    return true;
+}
+
+// ===========================================================================
+// PUFFER FISSION
+// ===========================================================================
+bool libAffx_MkMegaPending = false;     // the last charge was just spent: the next fish is a Mega Puffer
+unit[49] libAffx_MkStickFish;           // Sticky Fish: fish riding a host
+unit[49] libAffx_MkStickHost;
+int libAffx_MkStickCount = 0;
+int libAffx_MkPuffLevel = 0;
+fixed libAffx_MkPuffedTimer = 0.0;
+fixed libAffx_MkPuffUsedLast = 0.0;     // Pufferfish charges spent at the last tick
+fixed libAffx_MkPuffRegenLast = 0.0;    // charge timer left at the last tick
+string libAffx_MkPuffChargeLink = "";
+
+// All charges come back together. MurkyRoguePuffMarker sets the base game's
+// RestoreAllChargesOnCooldown flag (like Zarya's Grenadier). This is the fallback in
+// case the flag doesn't take: when the timer runs out and brings a charge back while
+// others are still spent, refill the rest. A refund from another effect (timer not
+// at 0) is left alone.
+void libAffx_MkPuffRefillAll (unit hero) {
+    fixed used;
+    fixed regen;
+    if (libAffx_MkPuffChargeLink == "" || libAffx_MkPuffChargeLink == null) {
+        libAffx_MkPuffChargeLink = CatalogFieldValueGet(c_gameCatalogAbil, "MurkyPufferfish", "Cost[0].Charge.Link", libAffx_player);
+        if (libAffx_MkPuffChargeLink == "" || libAffx_MkPuffChargeLink == null) {
+            libAffx_MkPuffChargeLink = "Abil/MurkyPufferfish";
+        }
+    }
+    used = UnitGetChargeUsed(hero, libAffx_MkPuffChargeLink);
+    regen = UnitGetChargeRegen(hero, libAffx_MkPuffChargeLink);
+    if (used > 0.0 && libAffx_MkPuffUsedLast > 0.0 && libAffx_MkPuffRegenLast <= 0.125) {
+        if (used < libAffx_MkPuffUsedLast - 0.5 || regen > libAffx_MkPuffRegenLast + 2.0) {
+            UnitAddChargeUsed(hero, libAffx_MkPuffChargeLink, -used);
+            used = UnitGetChargeUsed(hero, libAffx_MkPuffChargeLink);
+            regen = UnitGetChargeRegen(hero, libAffx_MkPuffChargeLink);
+        }
+    }
+    libAffx_MkPuffUsedLast = used;
+    libAffx_MkPuffRegenLast = regen;
+}
+
+void libAffx_MkPuffApplyScaling () {
+    libAffx_MkScale("Effect,MurkyRogueMegaDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueMarchFishDamage,Amount");
+}
+
+void libAffx_MkStickRemoveAt (int index) {
+    int i;
+    for (i = index; i < libAffx_MkStickCount; i += 1) {
+        libAffx_MkStickFish[i] = libAffx_MkStickFish[i + 1];
+        libAffx_MkStickHost[i] = libAffx_MkStickHost[i + 1];
+    }
+    libAffx_MkStickFish[libAffx_MkStickCount] = null;
+    libAffx_MkStickHost[libAffx_MkStickCount] = null;
+    libAffx_MkStickCount -= 1;
+}
+
+bool libAffx_MkIsMyFish (unit fish) {
+    if (fish == null || UnitGetOwner(fish) != libAffx_player) {
+        return false;
+    }
+    // Split fish are MurkyPufferfish too (marked with MurkyRogueSplitMarker since 2026-12-06).
+    return (UnitGetType(fish) == "MurkyPufferfish");
+}
+
+bool libAffx_MurkyPuffAdded (bool testConds, bool runActions) {
+    unit hero = libAffx_MkHero();
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_MkHeroReady(hero)) {
+        UnitCreateEffectUnit(hero, "MurkyRoguePuffedUpStart", hero);
+    }
+    return true;
+}
+
+bool libAffx_MurkyPuffPeriodic (bool testConds, bool runActions) {
+    unit hero = libAffx_MkHero();
+    int i;
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_MkHeroReady(hero)) {
+        if (UnitLevel(hero) != libAffx_MkPuffLevel) {
+            libAffx_MkPuffLevel = UnitLevel(hero);
+            libAffx_MkPuffApplyScaling();
+        }
+        libAffx_MkPuffRefillAll(hero);
+        // Siege fish: Puffed Up never stays below 200 (the effect checks the token itself).
+        libAffx_MkPuffedTimer -= 0.0625;
+        if (libAffx_MkPuffedTimer <= 0.0) {
+            libAffx_MkPuffedTimer = 1.0;
+            UnitCreateEffectUnit(hero, "MurkyRoguePuffedUpStart", hero);
+        }
+    }
+    // Sticky Fish: keep each fish on its host until it explodes.
+    i = 1;
+    while (i <= libAffx_MkStickCount) {
+        if (libAffx_MkStickFish[i] == null || !UnitIsAlive(libAffx_MkStickFish[i]) || libAffx_MkStickHost[i] == null || !UnitIsAlive(libAffx_MkStickHost[i])) {
+            libAffx_MkStickRemoveAt(i);
+        } else {
+            UnitSetPosition(libAffx_MkStickFish[i], UnitGetPosition(libAffx_MkStickHost[i]), true);
+            i += 1;
+        }
+    }
+    return true;
+}
+
+// Murky spits a Pufferfish: if that used the last charge, the fish is a Mega Puffer.
+bool libAffx_MurkyPuffCast (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (caster == null || caster != libAffx_MkHero()) {
+            return false;
+        }
+        if (UnitGetType(caster) != "HeroMurky") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_MkAffixCount("MurkyMegaPuffer") <= 0) {
+        return true;
+    }
+    if (UnitAbilityChargeInfo(caster, AbilityCommand("MurkyPufferfish", 0), c_unitAbilChargeCountLeft) < 0.5) {
+        libAffx_MkMegaPending = true;
+    }
+    return true;
+}
+
+// A cast fish is created (spawn effect of MurkyPufferfishCreateUnit / NoBounce): mark the Mega.
+bool libAffx_MurkyPuffSpawned (bool testConds, bool runActions) {
+    unit fish = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    unit hero = libAffx_MkHero();
+    if (testConds) {
+        if (!libAffx_MkMegaPending) {
+            return false;
+        }
+        if (fish == null || UnitGetOwner(fish) != libAffx_player || UnitGetType(fish) != "MurkyPufferfish") {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkMegaPending = false;
+    UnitBehaviorAdd(fish, "MurkyRogueMegaMarker", hero, 1);
+    return true;
+}
+
+// Sticky Fish: a fish landing within 1.5 of an enemy rides it (Heroes and bosses first, then the closest).
+bool libAffx_MurkyPuffLanded (bool testConds, bool runActions) {
+    unit fish = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    unitgroup nearby;
+    unit candidate;
+    unit best = null;
+    bool bestPriority = false;
+    bool priority;
+    fixed bestDist = 100.0;
+    fixed dist;
+    point fishPos;
+    int i;
+    int n;
+    if (testConds) {
+        if (!libAffx_MkIsMyFish(fish)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_MkAffixCount("MurkyStickyFish") <= 0 || libAffx_MkStickCount >= 48) {
+        return true;
+    }
+    fishPos = UnitGetPosition(fish);
+    nearby = UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(fishPos, 1.5), libAffx_MkEnemyFilter(), 0);
+    n = UnitGroupCount(nearby, c_unitCountAll);
+    for (i = 1; i <= n; i += 1) {
+        candidate = UnitGroupUnit(nearby, i);
+        if (libAffx_MkIsStructure(candidate)) {
+            continue;
+        }
+        priority = (libAffx_MkIsHeroic(candidate) || libAffx_MkIsBoss(candidate));
+        dist = DistanceBetweenPoints(fishPos, UnitGetPosition(candidate));
+        if (best == null || (priority && !bestPriority) || (priority == bestPriority && dist < bestDist)) {
+            best = candidate;
+            bestPriority = priority;
+            bestDist = dist;
+        }
+    }
+    if (best == null) {
+        return true;
+    }
+    libAffx_MkStickCount += 1;
+    libAffx_MkStickFish[libAffx_MkStickCount] = fish;
+    libAffx_MkStickHost[libAffx_MkStickCount] = best;
+    return true;
+}
+
+// A fish explodes: Chain Reaction splits other unsplit fish (MurkyRogueFissionHitSet skips split ones by their marker), Soggy Fuse punishes misses.
+bool libAffx_MurkyPuffExploded (bool testConds, bool runActions) {
+    unit fish = EventPlayerEffectUsedUnit(c_effectUnitTarget);
+    unit hero = libAffx_MkHero();
+    unitgroup others;
+    unit other;
+    point fishPos;
+    fixed radius = 4.5;
+    int i;
+    int n;
+    if (testConds) {
+        if (!libAffx_MkIsMyFish(fish)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    fishPos = UnitGetPosition(fish);
+    if (UnitHasBehavior2(fish, "MurkyRogueMegaMarker")) {
+        radius = 7.0;
+    }
+    if (libAffx_MkAffixCount("MurkySoggyFuse") > 0 && libAffx_MkHeroReady(hero)) {
+        if (UnitGroupCount(UnitGroupAlliance(libAffx_player, c_unitAllianceEnemy, RegionCircle(fishPos, radius), libAffx_MkEnemyFilter(), 0), c_unitCountAll) == 0) {
+            UnitAddChargeRegenRemaining(hero, "Abil/MurkyPufferfish", 1.0);
+        }
+    }
+    if (libAffx_MkAffixCount("MurkyChainReaction") > 0 && libAffx_MkHeroReady(hero)) {
+        others = UnitGroup("MurkyPufferfish", libAffx_player, RegionCircle(fishPos, radius), libAffx_MkOwnFilter(), 0);
+        n = UnitGroupCount(others, c_unitCountAll);
+        for (i = 1; i <= n; i += 1) {
+            other = UnitGroupUnit(others, i);
+            if (other != fish && UnitIsAlive(other)) {
+                UnitCreateEffectUnit(hero, "MurkyRogueFissionHitSet", other);
+            }
+        }
+    }
+    return true;
+}
+
+// Quest: each enemy a Pufferfish kills (+1), Structures +20 (= 2%).
+bool libAffx_MurkyPuffKillQuest (bool testConds, bool runActions) {
+    unit victim = EventUnit();
+    unit attacker = EventUnitDamageSourceUnit();
+    string eff = EventUnitDamageEffect();
+    unit hero;
+    if (testConds) {
+        if (eff != "MurkyPufferfishDamage" && eff != "MurkyRogueMegaDamage" && eff != "MurkyRogueMarchFishDamage") {
+            return false;
+        }
+        if (attacker == null || UnitGetOwner(attacker) != libAffx_player) {
+            return false;
+        }
+        if (victim == null || UnitGetOwner(victim) == libAffx_player) {
+            return false;
+        }
+        if (UnitIsAlive(victim) && UnitGetPropertyFixed(victim, c_unitPropLife, c_unitPropCurrent) > 0.0) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    hero = libAffx_MkHero();
+    if (hero == null || !UnitHasBehavior2(hero, "MurkyRoguePuffQuestToken")) {
+        return true;
+    }
+    if (libAffx_MkIsStructure(victim)) {
+        libAffx_AddUnitTokenCount(hero, "MurkyRoguePuffQuestToken", 20.0);
+    } else {
+        libAffx_AddUnitTokenCount(hero, "MurkyRoguePuffQuestToken", 1.0);
+    }
+    return true;
+}
+
+// ===========================================================================
+// SPAWNING SEASON
+// ===========================================================================
+unit[65] libAffx_MkMurk;                // living Murklings (64 at most: the list's safety cap; 16, then 32, before)
+unit[65] libAffx_MkMurkEgg;             // the Egg each one hatched from
+int libAffx_MkMurkCount = 0;
+unit libAffx_MkMegafin = null;
+unit[9] libAffx_MkHatchery;             // hatchery Eggs (MurkyRogueEgg), oldest first
+int libAffx_MkHatcheryCount = 0;
+fixed libAffx_MkHatchTimer = 0.0;
+int libAffx_MkSpawnLevel = 0;
+int libAffx_MkSpawnQuestApplied = -1;
+
+void libAffx_MkSpawnApplyScaling () {
+    libAffx_MkScale("Effect,MurkyRogueMurklingWeaponDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueMegafinWeaponDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueCopySlimeDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueCopySlimeBonusDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueMegaSlimeDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRogueMegaSlimeBonusDamage,Amount");
+    libAffx_MkScale("Effect,MurkyRoguePopDamage,Amount");
+}
+
+int libAffx_MkSpawnQuest (unit hero) {
+    if (hero == null || !UnitHasBehavior2(hero, "MurkyRogueSpawnQuestToken")) {
+        return 0;
+    }
+    return FixedToInt(UnitGetTokenCount(hero, "MurkyRogueSpawnQuestToken"));
+}
+
+// Murkling damage +0.2% per Quest stack (Basic Attacks and copies).
+void libAffx_MkSpawnApplyQuest (unit hero) {
+    int quest = libAffx_MkSpawnQuest(hero);
+    string modifier;
+    if (quest == libAffx_MkSpawnQuestApplied) {
+        return;
+    }
+    libAffx_MkSpawnQuestApplied = quest;
+    modifier = FixedToString(IntToFixed(quest) * 2.0 / 1000.0, 4);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueMurklingWeaponDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueMegafinWeaponDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueCopySlimeDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueCopySlimeBonusDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueMegaSlimeDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyRogueMegaSlimeBonusDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuest].Modifier", libAffx_player, modifier);
+    libAffx_CatalogReferenceSet("Effect,MurkyPufferfishDamage,MultiplicativeModifierArray[MurkyRogueSpawnQuestFish].Modifier", libAffx_player, modifier);
+}
+
+bool libAffx_MkIsMurkling (unit u) {
+    if (u == null || UnitGetOwner(u) != libAffx_player) {
+        return false;
+    }
+    return (UnitGetType(u) == "MurkyRogueMurkling" || UnitGetType(u) == "MurkyRogueMegafin");
+}
+
+void libAffx_MkMurkRemoveAt (int index) {
+    int i;
+    for (i = index; i < libAffx_MkMurkCount; i += 1) {
+        libAffx_MkMurk[i] = libAffx_MkMurk[i + 1];
+        libAffx_MkMurkEgg[i] = libAffx_MkMurkEgg[i + 1];
+    }
+    libAffx_MkMurk[libAffx_MkMurkCount] = null;
+    libAffx_MkMurkEgg[libAffx_MkMurkCount] = null;
+    libAffx_MkMurkCount -= 1;
+}
+
+void libAffx_MkMurkPrune () {
+    int i = 1;
+    while (i <= libAffx_MkMurkCount) {
+        if (libAffx_MkMurk[i] == null || !UnitIsAlive(libAffx_MkMurk[i])) {
+            libAffx_MkMurkRemoveAt(i);
+        } else {
+            i += 1;
+        }
+    }
+    if (libAffx_MkMegafin != null && !UnitIsAlive(libAffx_MkMegafin)) {
+        libAffx_MkMegafin = null;
+    }
+}
+
+int libAffx_MkMurksFromEgg (unit egg) {
+    int i;
+    int total = 0;
+    for (i = 1; i <= libAffx_MkMurkCount; i += 1) {
+        if (libAffx_MkMurkEgg[i] == egg) {
+            total += 1;
+        }
+    }
+    return total;
+}
+
+void libAffx_MkHatcheryRemoveAt (int index) {
+    int i;
+    for (i = index; i < libAffx_MkHatcheryCount; i += 1) {
+        libAffx_MkHatchery[i] = libAffx_MkHatchery[i + 1];
+    }
+    libAffx_MkHatchery[libAffx_MkHatcheryCount] = null;
+    libAffx_MkHatcheryCount -= 1;
+}
+
+void libAffx_MkHatcheryPrune () {
+    int i = 1;
+    while (i <= libAffx_MkHatcheryCount) {
+        if (libAffx_MkHatchery[i] == null || !UnitIsAlive(libAffx_MkHatchery[i])) {
+            libAffx_MkHatcheryRemoveAt(i);
+        } else {
+            i += 1;
+        }
+    }
+}
+
+bool libAffx_MkEggAlive (unit egg) {
+    return (egg != null && UnitIsAlive(egg));
+}
+
+int libAffx_MkBaseEggCount () {
+    int total = 0;
+    unit egg1 = libGame_gv_heroDeathMurkyRespawnEggs[libAffx_player];
+    unit egg2 = libGame_gv_heroDeathMurkyRespawnEgg2FromTalent[libAffx_player];
+    if (libAffx_MkEggAlive(egg1)) {
+        total += 1;
+    }
+    if (libAffx_MkEggAlive(egg2) && egg2 != egg1) {
+        total += 1;
+    }
+    return total;
+}
+
+// 3 Eggs, +1 per Bigger Clutch stack (4 for part of 2026-12-06, then back to 3).
+int libAffx_MkEggCap () {
+    return 3 + libAffx_MkAffixCount("MurkyBiggerClutch");
+}
+
+fixed libAffx_MkHatchInterval () {
+    if (libAffx_MkAffixCount("MurkyRottenEggs") > 0) {
+        return 18.0;
+    }
+    return 9.0;
+}
+
+// Murklings (and the Megafin) lose their maximum Health over 30s (2026-12-06), through a negative
+// Health regen on the unit, as Xal'atath's Fading Thralls do.
+void libAffx_MkSetDecay (unit u) {
+    fixed maxLife = UnitGetPropertyFixed(u, c_unitPropLifeMax, c_unitPropCurrent);
+    UnitSetPropertyFixed(u, c_unitPropLifeRegen, 0.0 - maxLife / 30.0);
+}
+
+// Health from Murky's maximum Health: Murklings 40%, plus 0.2% per Quest stack.
+void libAffx_MkSetUnitHealth (unit u, fixed maxLife) {
+    UnitSetPropertyFixed(u, c_unitPropLifeMax, maxLife);
+    UnitSetPropertyFixed(u, c_unitPropLife, maxLife);
+    libAffx_MkSetDecay(u);
+}
+
+void libAffx_MkStartLaneAI (unit u, point fromPos) {
+    libGame_gf_CalculateSpawnedMinionGoalPoints(libAffx_player, fromPos);
+    libAIAI_gf_MinionAIStartMinionAI(-1, u, libGame_gv_spawnedMinionLane, libGame_gv_spawnedMinionFirstWaypointIndex, false, true, false, 0, false);
+}
+
+void libAffx_MkHatch (unit hero, unit egg) {
+    point eggPos = UnitGetPosition(egg);
+    unit murk;
+    fixed scale;
+    if (libAffx_MkMurkCount >= 64) {
+        return;
+    }
+    UnitCreate(1, "MurkyRogueMurkling", 0, libAffx_player, PointWithOffsetPolar(eggPos, 0.75, RandomFixed(0.0, 360.0)), 270.0, null);
+    murk = UnitLastCreated();
+    if (murk == null) {
+        return;
+    }
+    scale = 1.0 + IntToFixed(libAffx_MkSpawnQuest(hero)) * 2.0 / 1000.0;
+    libAffx_MkSetUnitHealth(murk, UnitGetPropertyFixed(hero, c_unitPropLifeMax, c_unitPropCurrent) * 0.4 * scale);
+    libAffx_MkMurkCount += 1;
+    libAffx_MkMurk[libAffx_MkMurkCount] = murk;
+    libAffx_MkMurkEgg[libAffx_MkMurkCount] = egg;
+    libAffx_MkStartLaneAI(murk, eggPos);
+    libAffx_AddUnitTokenCount(hero, "MurkyRogueSpawnQuestToken", 1.0);
+}
+
+// Each Egg: first Murkling 2s after it appears, then one every 9s (18 with Rotten Eggs; 12/24 before 2026-12-06).
+// No per-Egg cap since 2026-12-06 (it was 2 alive per Egg); only the list's 64 in all.
+// Custom value 40 on the Egg = game time of its next hatch.
+void libAffx_MkTickEgg (unit hero, unit egg) {
+    fixed now = libAffx_MkNow();
+    fixed due = UnitGetCustomValue(egg, 40);
+    if (due <= 0.0) {
+        UnitSetCustomValue(egg, 40, now + 2.0);
+        return;
+    }
+    if (now < due) {
+        return;
+    }
+    UnitSetCustomValue(egg, 40, now + libAffx_MkHatchInterval());
+    libAffx_MkHatch(hero, egg);
+}
+
+void libAffx_MkTickEggs (unit hero) {
+    unitgroup eggs = UnitGroup("MurkyRespawnEgg", libAffx_player, RegionEntireMap(), libAffx_MkOwnFilter(), 0);
+    int i;
+    int n = UnitGroupCount(eggs, c_unitCountAll);
+    for (i = 1; i <= n; i += 1) {
+        libAffx_MkTickEgg(hero, UnitGroupUnit(eggs, i));
+    }
+    libAffx_MkHatcheryPrune();
+    for (i = 1; i <= libAffx_MkHatcheryCount; i += 1) {
+        libAffx_MkTickEgg(hero, libAffx_MkHatchery[i]);
+    }
+}
+
+// Megafin: 3 Murklings within 4 of each other merge (one Megafin at a time).
+void libAffx_MkTryMegafin (unit hero) {
+    int i;
+    int j;
+    int k;
+    int a = 0;
+    int b = 0;
+    int c = 0;
+    point center;
+    fixed life = 0.0;
+    fixed lifeMax = 0.0;
+    unit mega;
+    if (libAffx_MkAffixCount("MurkyMegafin") <= 0) {
+        return;
+    }
+    if (libAffx_MkMegafin != null && UnitIsAlive(libAffx_MkMegafin)) {
+        return;
+    }
+    for (i = 1; i <= libAffx_MkMurkCount && a == 0; i += 1) {
+        if (UnitGetType(libAffx_MkMurk[i]) != "MurkyRogueMurkling") {
+            continue;
+        }
+        for (j = i + 1; j <= libAffx_MkMurkCount && a == 0; j += 1) {
+            if (UnitGetType(libAffx_MkMurk[j]) != "MurkyRogueMurkling") {
+                continue;
+            }
+            if (DistanceBetweenPoints(UnitGetPosition(libAffx_MkMurk[i]), UnitGetPosition(libAffx_MkMurk[j])) > 4.0) {
+                continue;
+            }
+            for (k = j + 1; k <= libAffx_MkMurkCount; k += 1) {
+                if (UnitGetType(libAffx_MkMurk[k]) != "MurkyRogueMurkling") {
+                    continue;
+                }
+                if (DistanceBetweenPoints(UnitGetPosition(libAffx_MkMurk[i]), UnitGetPosition(libAffx_MkMurk[k])) <= 4.0 && DistanceBetweenPoints(UnitGetPosition(libAffx_MkMurk[j]), UnitGetPosition(libAffx_MkMurk[k])) <= 4.0) {
+                    a = i;
+                    b = j;
+                    c = k;
+                    break;
+                }
+            }
+        }
+    }
+    if (a == 0) {
+        return;
+    }
+    center = UnitGetPosition(libAffx_MkMurk[a]);
+    life = UnitGetPropertyFixed(libAffx_MkMurk[a], c_unitPropLife, c_unitPropCurrent) + UnitGetPropertyFixed(libAffx_MkMurk[b], c_unitPropLife, c_unitPropCurrent) + UnitGetPropertyFixed(libAffx_MkMurk[c], c_unitPropLife, c_unitPropCurrent);
+    lifeMax = UnitGetPropertyFixed(libAffx_MkMurk[a], c_unitPropLifeMax, c_unitPropCurrent) + UnitGetPropertyFixed(libAffx_MkMurk[b], c_unitPropLifeMax, c_unitPropCurrent) + UnitGetPropertyFixed(libAffx_MkMurk[c], c_unitPropLifeMax, c_unitPropCurrent);
+    // Remove from the highest index down so the lower indices stay valid.
+    UnitRemove(libAffx_MkMurk[c]);
+    libAffx_MkMurkRemoveAt(c);
+    UnitRemove(libAffx_MkMurk[b]);
+    libAffx_MkMurkRemoveAt(b);
+    UnitRemove(libAffx_MkMurk[a]);
+    libAffx_MkMurkRemoveAt(a);
+    UnitCreate(1, "MurkyRogueMegafin", 0, libAffx_player, center, 270.0, null);
+    mega = UnitLastCreated();
+    if (mega == null) {
+        return;
+    }
+    UnitSetPropertyFixed(mega, c_unitPropLifeMax, lifeMax);
+    UnitSetPropertyFixed(mega, c_unitPropLife, life);
+    // Its Health drains over 30s of its full maximum, like the Murklings it came from.
+    libAffx_MkSetDecay(mega);
+    libAffx_MkMegafin = mega;
+    libAffx_MkStartLaneAI(mega, center);
+}
+
+// Every Murkling and the Megafin, for the copies.
+int libAffx_MkArmyCount () {
+    int total = libAffx_MkMurkCount;
+    if (libAffx_MkMegafin != null && UnitIsAlive(libAffx_MkMegafin)) {
+        total += 1;
+    }
+    return total;
+}
+
+unit libAffx_MkArmyUnit (int index) {
+    if (index <= libAffx_MkMurkCount) {
+        return libAffx_MkMurk[index];
+    }
+    return libAffx_MkMegafin;
+}
+
+bool libAffx_MurkySpawnPeriodic (bool testConds, bool runActions) {
+    unit hero = libAffx_MkHero();
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkMurkPrune();
+    if (!libAffx_MkHeroReady(hero)) {
+        return true;
+    }
+    if (UnitLevel(hero) != libAffx_MkSpawnLevel) {
+        libAffx_MkSpawnLevel = UnitLevel(hero);
+        libAffx_MkSpawnApplyScaling();
+    }
+    libAffx_MkSpawnApplyQuest(hero);
+    libAffx_MkHatchTimer -= 0.0625;
+    if (libAffx_MkHatchTimer <= 0.0) {
+        libAffx_MkHatchTimer = 0.5;
+        libAffx_MkTickEggs(hero);
+        libAffx_MkTryMegafin(hero);
+    }
+    // Stand-in (a fatal hit swapped Murky with a Murkling) was removed on 2026-12-06.
+    return true;
+}
+
+bool libAffx_MkCastByHero (unit caster) {
+    if (caster == null || caster != libAffx_MkHero()) {
+        return false;
+    }
+    return (UnitGetType(caster) == "HeroMurky");
+}
+
+// Murky see, Murky do: Slime (cast only, via MurkyRogueSlimeCastDummy).
+bool libAffx_MurkySpawnCopySlime (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit murk;
+    int i;
+    int n;
+    if (testConds) {
+        if (!libAffx_MkCastByHero(caster)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkMurkPrune();
+    n = libAffx_MkArmyCount();
+    for (i = 1; i <= n; i += 1) {
+        murk = libAffx_MkArmyUnit(i);
+        if (murk == null || !UnitIsAlive(murk)) {
+            continue;
+        }
+        if (UnitGetType(murk) == "MurkyRogueMegafin") {
+            UnitCreateEffectUnit(murk, "MurkyRogueMegaSlimeSearch", murk);
+        } else {
+            UnitCreateEffectUnit(murk, "MurkyRogueCopySlimeSearch", murk);
+        }
+    }
+    return true;
+}
+
+// Safety Bubble copy: each Murkling bubbles itself.
+bool libAffx_MurkySpawnCopyBubble (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    unit murk;
+    int i;
+    int n;
+    if (testConds) {
+        if (!libAffx_MkCastByHero(caster)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkMurkPrune();
+    n = libAffx_MkArmyCount();
+    for (i = 1; i <= n; i += 1) {
+        murk = libAffx_MkArmyUnit(i);
+        if (murk != null && UnitIsAlive(murk)) {
+            UnitCreateEffectUnit(murk, "ApplySafetyBubble", murk);
+        }
+    }
+    return true;
+}
+
+void libAffx_MkStopEggCast (unit hero) {
+    UnitIssueOrder(hero, Order(AbilityCommand("stop", 0)), c_orderQueueReplace);
+}
+
+// Turn the oldest respawn Egg into a hatchery Egg, so the base script (2 Eggs with Shell Game) keeps it.
+void libAffx_MkConvertOldestEgg () {
+    unit egg1 = libGame_gv_heroDeathMurkyRespawnEggs[libAffx_player];
+    unit egg2 = libGame_gv_heroDeathMurkyRespawnEgg2FromTalent[libAffx_player];
+    unit hatch;
+    point eggPos;
+    fixed lifeFraction;
+    fixed due;
+    int i;
+    if (!libAffx_MkEggAlive(egg1) || !libAffx_MkEggAlive(egg2) || egg1 == egg2) {
+        return;
+    }
+    if (libAffx_MkHatcheryCount >= 8) {
+        return;
+    }
+    eggPos = UnitGetPosition(egg2);
+    lifeFraction = UnitGetPropertyFixed(egg2, c_unitPropLifePercent, c_unitPropCurrent);
+    due = UnitGetCustomValue(egg2, 40);
+    UnitCreate(1, "MurkyRogueEgg", 0, libAffx_player, eggPos, 270.0, null);
+    hatch = UnitLastCreated();
+    if (hatch == null) {
+        return;
+    }
+    UnitSetPropertyFixed(hatch, c_unitPropLifePercent, lifeFraction);
+    UnitSetCustomValue(hatch, 40, due);
+    for (i = 1; i <= libAffx_MkMurkCount; i += 1) {
+        if (libAffx_MkMurkEgg[i] == egg2) {
+            libAffx_MkMurkEgg[i] = hatch;
+        }
+    }
+    libGame_gv_heroDeathMurkyRespawnEgg2FromTalent[libAffx_player] = null;
+    UnitRemove(egg2);
+    libAffx_MkHatcheryCount += 1;
+    libAffx_MkHatchery[libAffx_MkHatcheryCount] = hatch;
+}
+
+// Spawn Egg starts (prep): Switcheroo swap, or make room for the new Egg.
+bool libAffx_MurkySpawnEggPrep (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    point targetPos = EventPlayerEffectUsedPoint(c_effectLocationTargetPoint);
+    point heroPos;
+    point murkPos;
+    unit murk;
+    unit best = null;
+    fixed bestDist = 3.0;
+    fixed dist;
+    int i;
+    int n;
+    if (testConds) {
+        if (!libAffx_MkCastByHero(caster)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    heroPos = UnitGetPosition(caster);
+    if (libAffx_MkAffixCount("MurkySwitcheroo") > 0 && targetPos != null) {
+        libAffx_MkMurkPrune();
+        n = libAffx_MkArmyCount();
+        for (i = 1; i <= n; i += 1) {
+            murk = libAffx_MkArmyUnit(i);
+            if (murk == null || !UnitIsAlive(murk)) {
+                continue;
+            }
+            dist = DistanceBetweenPoints(targetPos, UnitGetPosition(murk));
+            if (dist <= bestDist) {
+                best = murk;
+                bestDist = dist;
+            }
+        }
+        if (best != null) {
+            // Switcheroo: swap places, both cast a free Slime, no Egg, 4s Cooldown.
+            murkPos = UnitGetPosition(best);
+            libAffx_MkStopEggCast(caster);
+            UnitSetPosition(caster, murkPos, false);
+            UnitSetPosition(best, heroPos, false);
+            CameraPan(libAffx_player, murkPos, 0.0, -1, 0.0, false);
+            UnitCreateEffectUnit(caster, "MurkySlimeSearch", caster);
+            if (UnitGetType(best) == "MurkyRogueMegafin") {
+                UnitCreateEffectUnit(best, "MurkyRogueMegaSlimeSearch", best);
+            } else {
+                UnitCreateEffectUnit(best, "MurkyRogueCopySlimeSearch", best);
+            }
+            Wait(0.0625, c_timeGame);
+            UnitModifyCooldown(caster, "Abil/MurkyRespawnEgg", 4.0, c_cooldownOperationSet);
+            return true;
+        }
+        // Switcheroo gives Spawn Egg map-wide range; an Egg still has to be laid close by.
+        if (DistanceBetweenPoints(heroPos, targetPos) > 6.0) {
+            libAffx_MkStopEggCast(caster);
+            UIDisplayMessage(PlayerGroupSingle(libAffx_player), c_messageAreaSubtitle, StringToText("Target one of your Murklings, or lay the Egg near you"));
+            return true;
+        }
+    }
+    libAffx_MkHatcheryPrune();
+    libAffx_MkConvertOldestEgg();
+    return true;
+}
+
+// An Egg was laid: keep at most 3 (+ Bigger Clutch), oldest hatchery Egg first; Shell Game adds no Cooldown.
+bool libAffx_MurkySpawnEggCreated (bool testConds, bool runActions) {
+    unit caster = EventPlayerEffectUsedUnit(c_effectUnitCaster);
+    if (testConds) {
+        if (!libAffx_MkCastByHero(caster)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_MkHatcheryPrune();
+    while (libAffx_MkHatcheryCount > 0 && libAffx_MkBaseEggCount() + libAffx_MkHatcheryCount > libAffx_MkEggCap()) {
+        UnitKill(libAffx_MkHatchery[1]);
+        libAffx_MkHatcheryRemoveAt(1);
+    }
+    if (UnitGetCooldown(caster, "Abil/MurkyRespawnEgg") > 15.05) {
+        UnitModifyCooldown(caster, "Abil/MurkyRespawnEgg", 15.0, c_cooldownOperationSet);
+    }
+    return true;
+}
+
+// Pop Goes the Murk: a dying Murkling (or the Megafin) bursts like a Pufferfish.
+bool libAffx_MurkySpawnUnitDied (bool testConds, bool runActions) {
+    unit deadUnit = EventUnit();
+    unit hero = libAffx_MkHero();
+    if (testConds) {
+        if (!libAffx_MkIsMurkling(deadUnit)) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    if (libAffx_MkAffixCount("MurkyPopGoesTheMurk") > 0 && libAffx_MkHeroReady(hero)) {
+        UnitCreateEffectPoint(hero, "MurkyRoguePopSearch", UnitGetPosition(deadUnit));
+    }
+    return true;
+}

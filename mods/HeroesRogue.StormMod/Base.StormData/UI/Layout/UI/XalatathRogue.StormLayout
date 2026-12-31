@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Desc>
+  <!-- Xal'atath (Rogue mode, Voidform archetype): Insanity bar on her own health plate.
+       Same frame as every hero (UnitStatus/HeroUnitStatusFrameTemplate) plus one strip docked
+       under the Mana bar (EnergyBar, 140 x 8). The strip reads the XalatathRogueInsanityToken
+       token counter the way Valeera's combo frame reads ValeeraComboPointsToken
+       (UnitStatusUnitStackingDebuffElement, DebuffType TokenCounter, @CurrentValue / @MaxValue).
+       Two validator anim elements (one per validator pair, as Probius' plate does it) drive it:
+         - InsanityHolder is hidden by default and only shown while the hero has the Voidform
+           talent (InsanityTalentAnims: XalatathRogueCasterHasVoidform / LacksVoidform).
+         - Violet fill while building. During Voidform (InsanityVoidformAnims:
+           XalatathRogueCasterInVoidform / NotInVoidform) the violet fill is swapped for a blinking magenta
+           one, the border turns magenta and the Void Eruption icon shows left of the bar. -->
+  <Frame type="UnitStatusFrame" name="XalatathRogueUnitStatusFrame" template="UnitStatus/HeroUnitStatusFrameTemplate">
+    <Frame type="Frame" name="HeroUnitStatusParentFrame">
+      <Frame type="Frame" name="InsanityHolder">
+        <Anchor side="Top" relative="$parent/EnergyBar" pos="Max" offset="-1" />
+        <Anchor side="Left" relative="$parent/EnergyBar" pos="Min" offset="0" />
+        <Width val="140" />
+        <Height val="8" />
+        <Visible val="False" />
+        <AcceptsMouse val="False" />
+        <Frame type="UnitStatusUnitStackingDebuffElement" name="InsanityBar">
+          <Anchor relative="$parent" />
+          <AcceptsMouse val="False" />
+          <AnchorUseDeviceOffset val="True" />
+          <SnapToDevicePixels val="True" />
+          <VisibleToOwner val="True" />
+          <VisibleToAlly val="False" />
+          <VisibleToEnemy val="False" />
+          <BuffBehavior val="XalatathRogueInsanityToken" />
+          <StackBehavior val="XalatathRogueInsanityToken" />
+          <DebuffType val="TokenCounter" />
+          <BehaviorStackOffset val="0" />
+          <ShowForOwner val="True" />
+          <ShowForBehaviorOwner val="True" />
+          <Frame type="Image" name="Border">
+            <Anchor relative="$parent" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="7a879a" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="VoidformBorder">
+            <Anchor relative="$parent" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="ff5cf0" />
+            <Visible val="False" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="Image" name="Background">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="1" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-1" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-1" />
+            <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+            <Color val="000000" />
+            <Alpha val="200" />
+            <AcceptsMouse val="False" />
+          </Frame>
+          <Frame type="ProgressBar" name="Fill">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-2" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-2" />
+            <AcceptsMouse val="False" />
+            <MinValue val="0" />
+            <MaxValue val="{$parent/@MaxValue}" />
+            <Value val="{$parent/@CurrentValue}" />
+            <Horizontal val="True" />
+            <Frame type="Frame" name="FillImageContainer">
+              <Anchor relative="$parent" />
+              <Frame type="Image" name="FillImage">
+                <Anchor relative="$parent" />
+                <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+                <Color val="8c40e6" />
+              </Frame>
+            </Frame>
+          </Frame>
+          <Frame type="ProgressBar" name="VoidformFill">
+            <Anchor side="Top" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Left" relative="$parent" pos="Min" offset="2" />
+            <Anchor side="Bottom" relative="$parent" pos="Max" offset="-2" />
+            <Anchor side="Right" relative="$parent" pos="Max" offset="-2" />
+            <Visible val="False" />
+            <AcceptsMouse val="False" />
+            <MinValue val="0" />
+            <MaxValue val="{$parent/@MaxValue}" />
+            <Value val="{$parent/@CurrentValue}" />
+            <Horizontal val="True" />
+            <Frame type="Frame" name="FillImageContainer">
+              <Anchor relative="$parent" />
+              <Frame type="Image" name="FillImage">
+                <Anchor relative="$parent" />
+                <Texture val="Assets\Textures\xalatath_rogue_bar.dds" />
+                <Color val="ff5cf0" />
+              </Frame>
+            </Frame>
+            <!-- Blink while it drains (same Fade/PingPong as Probius' recharge flash). -->
+            <Animation name="Blink">
+              <Event event="OnShown" action="Reset,Play" />
+              <Controller type="Fade" end="PingPong">
+                <Key type="Curve" time="0.0" value="60" inout="Linear,Auto" />
+                <Key type="Curve" time="0.3" value="255" inout="Linear,Auto" />
+              </Controller>
+            </Animation>
+          </Frame>
+          <Frame type="Image" name="VoidformIcon">
+            <Anchor side="Right" relative="$parent" pos="Min" offset="-3" />
+            <Anchor side="Top" relative="$parent" pos="Mid" offset="-10" />
+            <Width val="20" />
+            <Height val="20" />
+            <Texture val="Assets\Textures\storm_ui_icon_xalatath_r1_voideruption.dds" />
+            <Visible val="False" />
+            <AcceptsMouse val="False" />
+            <Animation name="Pulse">
+              <Event event="OnShown" action="Reset,Play" />
+              <Controller type="Fade" end="PingPong">
+                <Key type="Curve" time="0.0" value="150" inout="Linear,Auto" />
+                <Key type="Curve" time="0.6" value="255" inout="Linear,Auto" />
+              </Controller>
+            </Animation>
+          </Frame>
+        </Frame>
+      </Frame>
+      <!-- One element per pair of opposite validators: an element only holds one state, the
+           first validator in its list that passes (see Whitemane's DesperationStackController),
+           so a single element with both pairs never reached the Voidform state. -->
+      <Frame type="UnitStatusValidatorAnimElement" name="InsanityTalentAnims">
+        <Anchor relative="$parent" />
+        <Validator val="XalatathRogueCasterHasVoidform" />
+        <Validator val="XalatathRogueCasterLacksVoidform" />
+        <Animation name="ShowBar">
+          <Event event="XalatathRogueCasterHasVoidform" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+        </Animation>
+        <Animation name="HideBar">
+          <Event event="XalatathRogueCasterLacksVoidform" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+        </Animation>
+      </Frame>
+      <Frame type="UnitStatusValidatorAnimElement" name="InsanityVoidformAnims">
+        <Anchor relative="$parent" />
+        <Validator val="XalatathRogueCasterInVoidform" />
+        <Validator val="XalatathRogueCasterNotInVoidform" />
+        <Animation name="VoidformOn">
+          <Event event="XalatathRogueCasterInVoidform" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/Fill">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformFill">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformBorder">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformIcon">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+        </Animation>
+        <Animation name="VoidformOff">
+          <Event event="XalatathRogueCasterNotInVoidform" action="Reset,Play" />
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/Fill">
+            <Key type="Bool" time="0" value="true" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformFill">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformBorder">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+          <Controller type="Visibility" end="Pause" frame="$parent/InsanityHolder/InsanityBar/VoidformIcon">
+            <Key type="Bool" time="0" value="false" />
+          </Controller>
+        </Animation>
+      </Frame>
+    </Frame>
+  </Frame>
+</Desc>

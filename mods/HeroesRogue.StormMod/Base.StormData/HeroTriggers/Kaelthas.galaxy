@@ -1,0 +1,68 @@
+include "AffixTriggers"
+
+// ---------------------------------------------------------------
+// Sun King's Wrath
+// ---------------------------------------------------------------
+bool libAffx_KaelthasScorchedEarthScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,KaelthasRogueScorchedEarthDamage,Amount", player);
+    return true;
+}
+bool libAffx_KaelthasSunfallScaling (bool testConds, bool runActions) {
+    int player = libGame_gf_HeroLevelUpPlayer();
+    if (testConds) {
+        if (player != libAffx_player) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    libAffx_SetDefaultLevelScaling("Effect,KaelthasRogueSunfallDamage,Amount", player);
+    return true;
+}
+
+// ---------------------------------------------------------------
+// Wildfire
+// ---------------------------------------------------------------
+// Quest: lose 20 stacks (never below 0) each time Kael'thas dies.
+bool libAffx_KaelthasWildfireQuestDeath (bool testConds, bool runActions) {
+    unit deadUnit = libGame_gf_HeroKilledUnit();
+    int deadPlayer = libGame_gf_HeroKilledPlayer();
+    fixed stacks;
+    if (testConds) {
+        if (deadPlayer != libAffx_player) {
+            return false;
+        }
+        if (UnitTestState(deadUnit, c_unitStateHallucination)) {
+            return false;
+        }
+        if (!UnitHasBehavior2(deadUnit, "KaelthasRogueWildfireQuestToken")) {
+            return false;
+        }
+    }
+    if (!runActions) {
+        return true;
+    }
+    stacks = UnitGetTokenCount(deadUnit, "KaelthasRogueWildfireQuestToken");
+    UnitSetTokenCount(deadUnit, "KaelthasRogueWildfireQuestToken", MaxF(0, stacks - 20), deadUnit);
+    return true;
+}
+
+// Ignite targets any enemy instead of Heroes only.
+bool libAffx_KaelthasIgniteOncePerGame (bool testConds, bool runActions) {
+    if (!runActions) {
+        return true;
+    }
+    libAffx_CatalogReferenceSet("Effect,KaelthasFlamestrikeIgniteSearchArea,SearchFilters", libAffx_player, "-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable");
+    libAffx_CatalogReferenceSet("Effect,KaelthasFlamestrikeVerdantSpheresIgniteSearchAreaUnnamed,SearchFilters", libAffx_player, "-;Player,Ally,Neutral,ImmuneToAOE,Missile,Stasis,Dead,Hidden,Invulnerable");
+    return true;
+}
