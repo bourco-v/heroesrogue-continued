@@ -46,9 +46,6 @@ bool libAffx_HeroSelectionTrigger_Func (bool testConds, bool runActions) {
     int choIndex = libCore_gf_GetIndexFromHero("Cho");
     int gallIndex = libCore_gf_GetIndexFromHero("Gall");
 
-    if (!runActions) {
-        return true;
-    }
     player = 1;
     for (; player <= libCore_gv_bALMaxPlayers; player += 1 ) {
         if (PlayerStatus(player) == c_playerStatusUnused || PlayerType(player) == c_playerTypeHostile) {
@@ -237,33 +234,26 @@ void libAffx_MuteAllChannelsExcept(playergroup pg, bool mute, int except) {
 void libAffx_SyncBehaviors(unit sourceUnit, unit targetUnit) {
     int i;
     int player = UnitGetOwner(sourceUnit); 
-    int totalBehaviors = UnitBehaviorCountAll(sourceUnit);
-    int behaviorStacksSource;
     string behavior;
     int behaviorStacks;
     fixed behaviorDuration;
-    string debug_behaviors;
 
     Wait(0.0625, c_timeGame);
-    for (i = 1; i <= libAffx_maxAffixBehaviors; i += 1) {
+    for (i = 1; i <= libAffx_affixBehaviorIndex[player]; i += 1) { 
         behavior = libAffx_affixBehaviors[player][i];
-        if (behavior == "") { break; }
+        if (behavior == "" || behavior == null) { continue; }
         if (!UnitHasBehavior2(sourceUnit, behavior)) {
-            libAffx_DisplayDebugMessage("Tried to add behavior " + behavior + " to unit " +
-             UnitGetType(targetUnit) + " (player " + IntToString(player) + ") but source did not have the behavior.");
+            libAffx_DisplayDebugMessage("Syncing " + behavior + " to unit " + UnitGetType(targetUnit) +
+            " for Player " + IntToString(player) + " but source does not have the behavior.");
         }
-        behaviorStacks = 1;
-        behaviorStacksSource = UnitBehaviorCount(sourceUnit, behavior);
-        if (behaviorStacksSource > 0) {
-            behaviorStacks = behaviorStacksSource;
-        }
+        behaviorStacks = MaxI(1, UnitBehaviorCount(sourceUnit, behavior));
         behaviorDuration = UnitBehaviorDuration(sourceUnit, behavior);
         UnitModifyCooldown(targetUnit, "Abil/" + behavior, UnitGetCooldown(sourceUnit, "Abil/" + behavior), c_cooldownOperationSet);
         if (UnitHasBehavior2(targetUnit, behavior) && UnitBehaviorCount(targetUnit, behavior) == UnitBehaviorCount(sourceUnit, behavior)) {
             continue;
         }
-        libAffx_DisplayDebugMessage("Adding " + IntToString(behaviorStacks) + "x " + behavior + " (" + 
-        FixedToString(behaviorDuration, 2) + "s)" + " to unit " + UnitGetType(targetUnit) + " (player " + IntToString(player) + ")");
+        libAffx_DisplayDebugMessage("Syncing " + IntToString(behaviorStacks) + "x " + behavior + " (" + 
+        FixedToString(behaviorDuration, 2) + "s)" + " to unit " + UnitGetType(targetUnit) + " for player " + IntToString(player) + ".");
         UnitBehaviorAdd(targetUnit, behavior, targetUnit, behaviorStacks);
         UnitBehaviorSetDuration(targetUnit, behavior, behaviorDuration);
     }
@@ -281,9 +271,6 @@ bool libAffx_DVaRespawnTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
     libAffx_SyncBehaviors(respawnUnit, libAffx_GetPlayerDVaMech(player));
     return true;
 }
@@ -291,10 +278,6 @@ bool libAffx_DVaRespawnTrigger_Func (bool testConds, bool runActions) {
 bool libAffx_DVaCallMechCompletedTrigger_Func (bool testConds, bool runActions) {
     unit dvaPilot = EventUnit();
     int dvaPlayer = UnitGetOwner(dvaPilot);
-
-    if (!runActions) {
-        return true;
-    }
 
     libAffx_SyncBehaviors(dvaPilot, libHDVA_gv_dVaCallMechMechBeingSummoned[dvaPlayer]);
     
@@ -304,9 +287,7 @@ bool libAffx_DVaEjectTrigger_Func (bool testConds, bool runActions) {
     unit dvaPilot = EventPlayerEffectUsedUnit(c_effectUnitTarget);
     unit dvaMech = EventPlayerEffectUsedUnit(c_effectUnitCaster);
     int dvaPlayer = UnitGetOwner(dvaPilot);
-    if (!runActions) {
-        return true;
-    }
+
     libAffx_SyncBehaviors(dvaMech, dvaPilot);
     return true;
 }
@@ -326,17 +307,13 @@ void libAffx_DVaTriggers_Init () {
 bool libAffx_AbathurSymbioteTrigger_Func (bool testConds, bool runActions) {
     int player = libGDHL_gf_AbathurSymbioteAbathurPlayer();
     unit symbiote = libGDHL_gf_AbathurSymbioteUnit();
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, symbiote);
     return true;
 }
 bool libAffx_AbathurUltimateEvolutionTrigger_Func (bool testConds, bool runActions) {
     int player = libGDHL_gf_AbathurUltimateEvolutionHeroCopiedAbathurOwner();
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, libGame_gv_players[player].lv_activeVehicle);
     return true;
 }
@@ -358,9 +335,7 @@ bool libAffx_ChenStormEarthFireTrigger_Func (bool testConds, bool runActions) {
     unitgroup pandas = libGDHL_gv_heroChenStormEarthFireUnits[player].lv_stormEarthFireUnits;
     int pandaCount;
     unit pandaUnit;
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_Wait(0.0625, c_timeGame);
     pandaCount = UnitGroupCount(pandas, c_unitCountAll);
     for (;; pandaCount -= 1) {
@@ -392,9 +367,7 @@ bool libAffx_RexxarTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, eventUnit);
     return true;
 }
@@ -416,9 +389,7 @@ bool libAffx_SamuroTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, eventUnit);
     return true;
 }
@@ -440,9 +411,7 @@ bool libAffx_NovaTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, eventUnit);
     return true;
 }
@@ -467,9 +436,7 @@ bool libAffx_LostVikingsRaidboatTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_Wait(0.0625, c_timeGame);
     libAffx_SyncBehaviors(libGame_gv_players[player].lv_heroUnit, createdUnit);
     for (;; heroGroupCount -= 1) {
@@ -517,7 +484,7 @@ bool libAffx_TimerFinished(timer checkTimer) {
     return false;
 }
 
-string libAffx_GetTimeString(int time) {
+string libAffx_IntToTimeString(int time) {
     int hours = time / 3600;
     int minutes = (time % 3600) / 60;
     int seconds = time % 60;
@@ -541,6 +508,9 @@ string libAffx_GetTimeString(int time) {
     }
 
     return hoursText + ":" + minutesText + ":" + secondsText;
+}
+text libAffx_IntToTimeText(int time) {
+    return StringToText(libAffx_IntToTimeString(time));
 }
 
 // ============================================================
@@ -1360,9 +1330,13 @@ void libAffx_UpdateAchievementsDialog() {
                 overlayImage = libAffx_textureAchievementNormalOverlay;
                 appendTooltip += StringExternal("Achievement/Tooltip/HighestDifficultyNormal");
             }
-            if (libAffx_achievements[i].type == libAffx_achievementTypeWinOnHero && libAffx_achievements[i].round > 0) {
+            if (libAffx_AchievementHasRoundAndTimeNumber(i) && libAffx_achievements[i].round > 0) {
                 TextExpressionSetToken("Achievement/Tooltip/RoundNumber", "A", IntToText(libAffx_achievements[i].round));
                 appendTooltip += TextExpressionAssemble("Achievement/Tooltip/RoundNumber");
+            }
+            if (libAffx_AchievementHasRoundAndTimeNumber(i) && libAffx_achievements[i].time > 0) {
+                TextExpressionSetToken("Achievement/Tooltip/TimeNumber", "A", libAffx_IntToTimeText(libAffx_achievements[i].time));
+                appendTooltip += TextExpressionAssemble("Achievement/Tooltip/TimeNumber");
             }
             libAffx_SetDialogControlColor(libAffx_dialogAchievements.achievement[i].button, Color(100, 100, 100));
             libAffx_SetDialogControlColor(libAffx_dialogAchievements.achievement[i].label, labelColor);
@@ -1443,7 +1417,9 @@ void libAffx_UpdateGameoverDialog() {
     int deaths = libAffx_BankGetStats("Deaths") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_deaths);
     int spellDamage = libAffx_BankGetStats("SpellDamage") + libGame_gv_scoreValues[libAffx_player].lv_spellDamage;
     int physicalDamage = libAffx_BankGetStats("PhysicalDamage") + libGame_gv_scoreValues[libAffx_player].lv_physicalDamage;
-    int healing = libAffx_BankGetStats("Healing") + libGame_gv_scoreValues[libAffx_player].lv_healing;
+    int heroDamage = libAffx_BankGetStats("HeroDamage") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "HeroDamage"));
+    int siegeDamage = libAffx_BankGetStats("SiegeDamage") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "SiegeDamage"));
+    int healing = libAffx_BankGetStats("Healing") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "Healing"));
     int damageTaken = libAffx_BankGetStats("DamageTaken") + libGame_gv_scoreValues[libAffx_player].lv_damageTaken;
     int experience = libAffx_BankGetStats("Experience") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_individualXPEarned);
     int regenGlobes = libAffx_BankGetStats("RegenGlobes") + libGame_gv_scoreValues[libAffx_player].lv_regenGlobes;
@@ -1463,8 +1439,8 @@ void libAffx_UpdateGameoverDialog() {
     int kda;
     int boons;
     int curses;
-    int[10] boonsRarity;
-    int[10] cursesRarity;
+    int[libAffx_maxRarities + 1] boonsRarity;
+    int[libAffx_maxRarities + 1] cursesRarity;
     int i;
     int affix;
     libAffx_DisplayDebugMessage("Updating gameover dialog...");
@@ -1499,50 +1475,56 @@ void libAffx_UpdateGameoverDialog() {
             mostHeroIndex[libAffx_teamChaosIndex] = i;
         }
     }
-    if (deaths > 0) {
+    if (deaths != 0) {
         kda = FixedToInt(takedowns / deaths);
+    } else {
+        kda = takedowns;
     }
     TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "M", StringToText(StringCase(libAffx_GetCatalogDefaultValue("Hero," + libCore_gf_GetHeroFromIndex(libAffx_playersHeroIndex[libAffx_player]) + ",HyperlinkId"), true)));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "A", IntToText(boons));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "C", IntToText(boonsRarity[libAffx_rarityCommon]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "D", IntToText(boonsRarity[libAffx_rarityUncommon]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "E", IntToText(boonsRarity[libAffx_rarityRare]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "F", IntToText(boonsRarity[libAffx_rarityEpic]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "G", IntToText(boonsRarity[libAffx_rarityLegendary]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "H", IntToText(boonsRarity[libAffx_rarityStarter]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "I", IntToText(boonsRarity[libAffx_rarityMilestone]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "B", IntToText(curses));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "J", IntToText(cursesRarity[libAffx_rarityCommon] + cursesRarity[libAffx_rarityUncommon] + cursesRarity[libAffx_rarityRare] + cursesRarity[libAffx_rarityEpic] + cursesRarity[libAffx_rarityLegendary]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "K", IntToText(cursesRarity[libAffx_rarityChallenge]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "L", IntToText(cursesRarity[libAffx_rarityMythic]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "A", FormatNumber(boons));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "C", FormatNumber(boonsRarity[libAffx_rarityCommon]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "D", FormatNumber(boonsRarity[libAffx_rarityUncommon]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "E", FormatNumber(boonsRarity[libAffx_rarityRare]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "F", FormatNumber(boonsRarity[libAffx_rarityEpic]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "G", FormatNumber(boonsRarity[libAffx_rarityLegendary]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "H", FormatNumber(boonsRarity[libAffx_rarityStarter]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "I", FormatNumber(boonsRarity[libAffx_rarityMilestone]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "B", FormatNumber(curses));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "J", FormatNumber(cursesRarity[libAffx_rarityCommon] + cursesRarity[libAffx_rarityUncommon] + cursesRarity[libAffx_rarityRare] + cursesRarity[libAffx_rarityEpic] + cursesRarity[libAffx_rarityLegendary]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "K", FormatNumber(cursesRarity[libAffx_rarityChallenge]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats1", "L", FormatNumber(cursesRarity[libAffx_rarityMythic]));
     libAffx_SetDialogControlText(libAffx_dialogGameover.leftStats, TextExpressionAssemble("Param/Expression/AffixGameoverStats1"));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "A", IntToText(rerollsUsed));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "B", IntToText(rerollsCurseUsed));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "C", IntToText(bansUsed));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "F", IntToText(minionKills));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "G", IntToText(mercs));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "H", IntToText(regenGlobes));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "I", IntToText(objectivesWon));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "J", IntToText(objectivesLost));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "D", IntToText(cursesSkipped));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "E", IntToText(cursesSwapped));
+
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "A", FormatNumber(rerollsUsed));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "B", FormatNumber(rerollsCurseUsed));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "C", FormatNumber(bansUsed));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "F", FormatNumber(minionKills));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "G", FormatNumber(mercs));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "H", FormatNumber(regenGlobes));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "I", FormatNumber(objectivesWon));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "J", FormatNumber(objectivesLost));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "D", FormatNumber(cursesSkipped));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "E", FormatNumber(cursesSwapped));
     TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "K", StringToText(libAffx_GetCatalogDefaultValue("Hero," + libCore_gf_GetHeroFromIndex(mostHeroIndex[libAffx_teamOrderIndex]) + ",HyperlinkId")));
     TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "L", StringToText(libAffx_GetCatalogDefaultValue("Hero," + libCore_gf_GetHeroFromIndex(mostHeroIndex[libAffx_teamChaosIndex]) + ",HyperlinkId")));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "M", IntToText(mostHeroCounter[libAffx_teamOrderIndex]));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "N", IntToText(mostHeroCounter[libAffx_teamChaosIndex]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "M", FormatNumber(mostHeroCounter[libAffx_teamOrderIndex]));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats2", "N", FormatNumber(mostHeroCounter[libAffx_teamChaosIndex]));
     libAffx_SetDialogControlText(libAffx_dialogGameover.middleStats, TextExpressionAssemble("Param/Expression/AffixGameoverStats2"));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "L", StringToText(libAffx_GetTimeString(gameTime)));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "A", IntToText(spellDamage + physicalDamage));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "B", IntToText(spellDamage));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "C", IntToText(physicalDamage));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "D", IntToText(healing));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "E", IntToText(damageTaken));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "F", IntToText(experience));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "G", IntToText(takedowns));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "H", IntToText(kills));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "I", IntToText(assists));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "J", IntToText(deaths));
-    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "K", IntToText(kda));
+    
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "L", libAffx_IntToTimeText(gameTime));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "A", FormatNumber(spellDamage + physicalDamage));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "B", FormatNumber(spellDamage));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "C", FormatNumber(physicalDamage));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "M", FormatNumber(siegeDamage));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "N", FormatNumber(heroDamage));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "D", FormatNumber(healing));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "E", FormatNumber(damageTaken));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "F", FormatNumber(experience));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "G", FormatNumber(takedowns));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "H", FormatNumber(kills));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "I", FormatNumber(assists));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "J", FormatNumber(deaths));
+    TextExpressionSetToken("Param/Expression/AffixGameoverStats3", "K", FormatNumber(kda));
     libAffx_SetDialogControlText(libAffx_dialogGameover.rightStats, TextExpressionAssemble("Param/Expression/AffixGameoverStats3"));
 }
 void libAffx_ShowGameoverDialog(bool show) {
@@ -1711,6 +1693,11 @@ void libAffx_UpdateAffixSelectionDialogItem(int index) {
     libAffx_SetDialogControlText(libAffx_dialogAffixSelection.items[index].rarityLabel, StringExternal(libAffx_GetAffixRarityLabel(affix)) + StringExternal(libAffx_GetAffixStackLabel(affix)));
     libAffx_SetDialogControlPosition(libAffx_dialogAffixSelection.items[index].rarityLabel, c_anchorTop, offsetX + libAffx_affixItemRarityOffsetX, libAffx_affixItemOffsetY + rarityOffsetY);
     libAffx_SetDialogControlVisible(libAffx_dialogAffixSelection.items[index].banButton, bannable);
+    if (libAffx_bans <= 0) {
+        libAffx_SetDialogControlEnabled(libAffx_dialogAffixSelection.items[index].banButton, false);
+    } else {
+        libAffx_SetDialogControlEnabled(libAffx_dialogAffixSelection.items[index].banButton, true);
+    }
     libAffx_UpdateAffixSelectionPosDialogItem(index, offsetX, libAffx_affixItemOffsetY);
 }
 
@@ -1722,6 +1709,12 @@ void libAffx_UpdateAffixSelectionDialog() {
     libAffx_SetDialogControlVisible(libAffx_dialogAffixSelection.rerollButton, libAffx_IsCurrentQueueRerollable());
     libAffx_SetDialogControlVisible(libAffx_dialogAffixSelection.rerollLabel, libAffx_IsCurrentQueueRerollable());
     libAffx_SetDialogControlVisible(libAffx_dialogAffixSelection.banLabel, libAffx_IsAnyRolledAffixBannable());
+
+    if (libAffx_rerolls <= 0) {
+        libAffx_SetDialogControlEnabled(libAffx_dialogAffixSelection.rerollButton, false);
+    } else {
+        libAffx_SetDialogControlEnabled(libAffx_dialogAffixSelection.rerollButton, true);
+    }
 
     for (i = 1; i <= libAffx_maxAffixSelection; i += 1) {
         if (i <= libAffx_currentQueue.choiceCount && libAffx_rolledAffixes[i] != 0) {
@@ -2006,9 +1999,7 @@ bool libAffx_GameoverButtonsClicked_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     if (eventDialog == libAffx_dialogGameover.continueButton && !libAffx_IsGameoverExitDialogVisible()) {
         libAffx_ShowGameoverDialog(false);
     } else if (eventDialog == libAffx_dialogGameover.restartButton && !libAffx_IsGameoverExitDialogVisible()) {
@@ -2032,9 +2023,7 @@ bool libAffx_OwnedAffixesPagesClickedTrigger_Func (bool testConds, bool runActio
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     if (eventDialog == libAffx_dialogOwnedAffixes.previousButton) {
         libAffx_ownedAffixesCurrentPage = MaxI(1, libAffx_ownedAffixesCurrentPage - 1);
     } else if (eventDialog == libAffx_dialogOwnedAffixes.nextButton) {
@@ -2045,9 +2034,6 @@ bool libAffx_OwnedAffixesPagesClickedTrigger_Func (bool testConds, bool runActio
 }
 
 bool libAffx_PBU2DifficultyChangedTrigger_Func (bool testConds, bool runActions) {
-    if (!runActions) {
-        return true;
-    }
     libAffx_SavePBUSettingsBank();
     libAffx_difficulty = libPBU2_difficulty;
     libAffx_SetDialogControlText(libAffx_dialogControlRunLabel, StringToText(IntToString(libAffx_currentRun) + libAffx_GetDifficultyLabel(libPBU2_difficulty)));
@@ -2068,9 +2054,7 @@ bool libAffx_SpeedUpDeathUnitDied_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_Wait(0.0625, c_timeGame);
     TriggerExecute(libAffx_SpeedUpDeathTrigger, true, false);
     return true;
@@ -2102,9 +2086,7 @@ bool libAffx_SpeedUpDeathTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     if (libNtve_gf_DialogItemIsChecked(libAffx_dialogControlOptionsSpeedUpDeath, libAffx_player)) {
         GameSetSpeedValue(4);
         while (groupCount <= 0 && libNtve_gf_DialogItemIsChecked(libAffx_dialogControlOptionsSpeedUpDeath, libAffx_player) && !libGame_gv_gameOver) {
@@ -2128,9 +2110,7 @@ bool libAffx_SpeedUpTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     if (libNtve_gf_DialogItemIsChecked(libAffx_dialogControlOptionsSpeedUpGates, libAffx_player)) {
         GameSetSpeedValue(4);
         while (!libAffx_GateIsOpen() && libNtve_gf_DialogItemIsChecked(libAffx_dialogControlOptionsSpeedUpGates, libAffx_player) && !libGame_gv_gameOver) {
@@ -2160,10 +2140,7 @@ bool libAffx_OptionsRestartClickedTrigger_Func (bool testConds, bool runActions)
             return false;
         }
     }
-    // Actions
-    if (!runActions) {
-        return true;
-    }
+    
     if (eventDialog == libAffx_dialogControlOptionsRestartButton) {
         libAffx_ShowOptionsRestartDialog(true);
     } else if (eventDialog == libAffx_dialogOptionsRestart.option[1].button) {
@@ -2187,10 +2164,7 @@ bool libAffx_OptionsClickedTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    // Actions
-    if (!runActions) {
-        return true;
-    }
+    
     if (eventDialog == libAffx_dialogControlOptionsButton) {
         if (!libAffx_IsOptionsDialogVisible()) {
             libAffx_ShowOptionsRestartDialog(false);
@@ -2223,10 +2197,7 @@ bool libAffx_ShowAffixesClickedTrigger_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    // Actions
-    if (!runActions) {
-        return true;
-    }
+    
     if (libAffx_IsOwnedAffixesDialogVisible()) {
         libAffx_ShowOwnedAffixesDialog(false);
     } else {
@@ -2497,7 +2468,7 @@ bool libAffx_UnitMatchesType(unit unitVar, structref<libAffx_Filter> filter) {
     }
     return false;
 }
-bool libAffx_UnitMatchesCriteria(unit unitVar, structref<libAffx_Filter> filter) {
+bool libAffx_UnitMatchesFilter(unit unitVar, structref<libAffx_Filter> filter) {
     int i;
     if (filter.unitFilter != null && !UnitFilterMatch(unitVar, libAffx_player, filter.unitFilter)) {
         return false;
@@ -2515,24 +2486,24 @@ bool libAffx_UnitMatchesCriteria(unit unitVar, structref<libAffx_Filter> filter)
     }
     return true;
 }
-void libAffx_AddUnitBehaviorCriteria(unit unitVar, string behavior, int stacks, structref<libAffx_Filter> filter) {
-    if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+void libAffx_AddUnitBehaviorFilter(unit unitVar, string behavior, int stacks, structref<libAffx_Filter> filter) {
+    if (libAffx_UnitMatchesFilter(unitVar, filter)) {
         libAffx_AddUnitBehavior(unitVar, behavior, unitVar, stacks);
     }
 }
-void libAffx_UpdateUnitBehaviorCriteria(unit unitVar, string behavior, int stacks, structref<libAffx_Filter> filter) {
-    if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+void libAffx_UpdateUnitBehaviorFilter(unit unitVar, string behavior, int stacks, structref<libAffx_Filter> filter) {
+    if (libAffx_UnitMatchesFilter(unitVar, filter)) {
         libAffx_AddUnitBehavior(unitVar, behavior, unitVar, stacks);
     } else {
         UnitBehaviorRemove(unitVar, behavior, stacks);
     }
 }
-void libAffx_SetUnitPropertyCriteria(unit unitVar, int inProp, fixed value, structref<libAffx_Filter> filter) {
-    if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+void libAffx_SetUnitPropertyFilter(unit unitVar, int inProp, fixed value, structref<libAffx_Filter> filter) {
+    if (libAffx_UnitMatchesFilter(unitVar, filter)) {
         UnitSetPropertyFixed(unitVar, inProp, value);
     }
 }
-void libAffx_UnitCreateEffectUnitCriteriaAll (unit caster, string effect, structref<libAffx_Filter> filter) {
+void libAffx_UnitCreateEffectUnitToAllFilter (unit caster, string effect, structref<libAffx_Filter> filter) {
     unit unitVar;
     unitgroup unitGroup = UnitGroup(null, c_playerAny, RegionEntireMap(), filter.unitFilter, 0);
     int i = UnitGroupCount(unitGroup, c_unitCountAll);
@@ -2540,12 +2511,12 @@ void libAffx_UnitCreateEffectUnitCriteriaAll (unit caster, string effect, struct
         if (i <= 0) { break; }
         unitVar = UnitGroupUnitFromEnd(unitGroup, i);
         if (unitVar == null) { continue; }
-        if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+        if (libAffx_UnitMatchesFilter(unitVar, filter)) {
             UnitCreateEffectUnit(caster, effect, unitVar);
         }
     }
 }
-void libAffx_SetUnitPropertyCriteriaAll (int inProp, fixed value, structref<libAffx_Filter> filter) {
+void libAffx_UnitSetPropertyFixedToAllFilter (int inProp, fixed value, structref<libAffx_Filter> filter) {
     unit unitVar;
     unitgroup unitGroup = UnitGroup(null, c_playerAny, RegionEntireMap(), filter.unitFilter, 0);
     int i = UnitGroupCount(unitGroup, c_unitCountAll);
@@ -2553,12 +2524,12 @@ void libAffx_SetUnitPropertyCriteriaAll (int inProp, fixed value, structref<libA
         if (i <= 0) { break; }
         unitVar = UnitGroupUnitFromEnd(unitGroup, i);
         if (unitVar == null) { continue; }
-        if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+        if (libAffx_UnitMatchesFilter(unitVar, filter)) {
             UnitSetPropertyFixed(unitVar, inProp, value);
         }
     }
 }
-void libAffx_AddUnitBehaviorCriteriaAll (string behavior, int stacks, structref<libAffx_Filter> filter) {
+void libAffx_AddUnitBehaviorToAllFilter (string behavior, int stacks, structref<libAffx_Filter> filter) {
     unit unitVar;
     unitgroup unitGroup = UnitGroup(null, c_playerAny, RegionEntireMap(), filter.unitFilter, 0);
     int i = UnitGroupCount(unitGroup, c_unitCountAll);
@@ -2566,35 +2537,46 @@ void libAffx_AddUnitBehaviorCriteriaAll (string behavior, int stacks, structref<
         if (i <= 0) { break; }
         unitVar = UnitGroupUnitFromEnd(unitGroup, i);
         if (unitVar == null) { continue; }
-        if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+        if (libAffx_UnitMatchesFilter(unitVar, filter)) {
             libAffx_AddUnitBehavior(unitVar, behavior, unitVar, stacks);
         }
     }
 }
-void libAffx_RemoveUnitBehaviorCriteriaAll (string behavior, int stacks, structref<libAffx_Filter> filter) {
+void libAffx_RemoveUnitBehaviorFromAllFilter (string behavior, int stacks, structref<libAffx_Filter> filter) {
     unit unitVar;
     unitgroup unitGroup = UnitGroup(null, c_playerAny, RegionEntireMap(), filter.unitFilter, 0);
     int i = UnitGroupCount(unitGroup, c_unitCountAll);
     for (;; i -= 1) {
+        if (i <= 0) { break; }
         unitVar = UnitGroupUnitFromEnd(unitGroup, i);
-        if (unitVar == null) {
-            break;
-        }
-        if (libAffx_UnitMatchesCriteria(unitVar, filter)) {
+        if (unitVar == null) { continue; }
+        if (libAffx_UnitMatchesFilter(unitVar, filter)) {
             UnitBehaviorRemove(unitVar, behavior, stacks);
+        }
+    }
+}
+void libAffx_SendActorMessageToPlayer(int player, string actorMessage) {
+    unit unitVar;
+    unitgroup unitGroup = libGame_gv_players[player].lv_heroUnitGroup;
+    int i = UnitGroupCount(unitGroup, c_unitCountAll);
+    for (;; i -= 1) {
+        if (i <= 0) { break; }
+        unitVar = UnitGroupUnitFromEnd(unitGroup, i);
+        if (unitVar == null) { continue; }
+        if (UnitGetType(unitVar) != "HeroLostVikingsController") {
+            libNtve_gf_SendActorMessageToUnit(unitVar, actorMessage);
         }
     }
 }
 
 void libAffx_SetPlayerPropertyFixed (int player, int inProp, fixed value, bool applyToAllUnits) {
-    int i;
     unitgroup unitGroup = libGame_gv_players[player].lv_heroUnitGroup;
     int unitGroupCount = UnitGroupCount(unitGroup, c_unitCountAll);
     unit heroUnit;
     if (applyToAllUnits) {
         for (;; unitGroupCount -= 1) {
             if (unitGroupCount <= 0) { break; }
-            heroUnit = UnitGroupUnitFromEnd(unitGroup, i);
+            heroUnit = UnitGroupUnitFromEnd(unitGroup, unitGroupCount);
             if (UnitGetType(heroUnit) != "HeroLostVikingsController") {
                 UnitSetPropertyFixed(heroUnit, inProp, value);
             }
@@ -2833,13 +2815,14 @@ void libAffx_SetLevelScalingAndValue(string reference, int player, fixed scaling
 void libAffx_SetLevelScaling(string reference, int player, fixed scaling) {
     libAffx_SetLevelScalingAndValue(reference, player, scaling, StringToFixed(CatalogReferenceGet(reference, 0)));
 }
-
 void libAffx_SetDefaultLevelScaling(string reference, int player) {
     libAffx_SetLevelScaling(reference, player, 0.04);
 }
-
 string libAffx_GetCatalogDefaultValue(string reference) {
     return CatalogReferenceGet(reference, 0);
+}
+fixed libAffx_CatalogReferenceGetAsFixed(string reference, int player) {
+    return StringToFixed(CatalogReferenceGet(reference, player));
 }
 
 void libAffx_CatalogFieldValueSetFixed(int catalog, string entry, string fieldPath, int player, fixed value) {
@@ -2907,6 +2890,9 @@ void libAffx_ApplyCatalogModificationBaseMult(string reference, int player, stri
 void libAffx_ApplyCatalogModificationBase(string reference, int player, string valueString, fixed value, int stacks, int operation) {
     libAffx_ApplyCatalogModificationBaseMult(reference, player, valueString, value, stacks, operation, 0);
 }
+void libAffx_ApplyCatalogModificationString(string reference, int player, string value, int operation) {
+    CatalogReferenceModify(reference, player, value, operation);
+}
 void libAffx_ApplyCatalogModifications(int affix, int amount) {
     int i;
     int i2;
@@ -2939,12 +2925,17 @@ void libAffx_ApplyCatalogModifications(int affix, int amount) {
             } else {
                 catalogValueString = FixedToString(catalogValue, c_fixedPrecisionAny);
             }
+            if (libAffx_affixes[affix].catalogModifications[i].stringValue != "") {
+                catalogValueString = libAffx_affixes[affix].catalogModifications[i].stringValue;
+            }
             if (catalogPlayer == 0) {
                 for (i2 = 1; i2 <= 12; i2 += 1) {
                     if ((i2 == libAffx_choPlayer || i2 == libAffx_gallPlayer) && libAffx_affixes[affix].excludeChoGall) {
                         continue;
                     } else {
-                        if (catalogType == libAffx_catalogTypeBase) {
+                        if (catalogType == libAffx_catalogTypeString) {
+                            libAffx_ApplyCatalogModificationString(catalogReference, i2, catalogValueString, catalogOperation);
+                        } if (catalogType == libAffx_catalogTypeBase) {
                             libAffx_ApplyCatalogModificationBase(catalogReference, i2, catalogValueString, catalogValue, totalAmount, catalogOperation);
                         } else if (catalogType == libAffx_catalogTypeBaseDelta) {
                             libAffx_ApplyCatalogModificationBase(catalogReference, i2, catalogValueString, catalogValue, amount, catalogOperation);
@@ -2958,7 +2949,9 @@ void libAffx_ApplyCatalogModifications(int affix, int amount) {
             } else if ((catalogPlayer == libAffx_choPlayer || catalogPlayer == libAffx_gallPlayer) && libAffx_affixes[affix].excludeChoGall) {
                 continue;
             } else if (catalogPlayer >= 1 && catalogPlayer <= 12) {
-                if (catalogType == libAffx_catalogTypeBase) {
+                if (catalogType == libAffx_catalogTypeString) {
+                    libAffx_ApplyCatalogModificationString(catalogReference, catalogPlayer, catalogValueString, catalogOperation);
+                } else if (catalogType == libAffx_catalogTypeBase) {
                     libAffx_ApplyCatalogModificationBase(catalogReference, catalogPlayer, catalogValueString, catalogValue, totalAmount, catalogOperation);
                 } else if (catalogType == libAffx_catalogTypeBaseDelta) {
                     libAffx_ApplyCatalogModificationBase(catalogReference, catalogPlayer, catalogValueString, catalogValue, amount, catalogOperation);
@@ -3331,6 +3324,7 @@ void libAffx_SaveBankAchievements() {
         if (libAffx_achievements[i].earned) {
             BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarned_" + libAffx_achievements[i].name, libAffx_achievements[i].difficulty);
             BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedRound_" + libAffx_achievements[i].name, libAffx_achievements[i].round);
+            BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedTime_" + libAffx_achievements[i].name, libAffx_achievements[i].time);
         }
     }
     BankSave(BankLastCreated());
@@ -3346,12 +3340,14 @@ void libAffx_SaveBank() {
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Takedowns", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Takedowns") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_takedowns));
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Kills", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Kills") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_kills));
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Assists", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Assists") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_assists));
-    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "SpellDamage", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "SpellDamage") + libGame_gv_scoreValues[libAffx_player].lv_spellDamage);
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "RegenGlobes", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "RegenGlobes") + libGame_gv_scoreValues[libAffx_player].lv_regenGlobes);
+    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "SpellDamage", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "SpellDamage") + libGame_gv_scoreValues[libAffx_player].lv_spellDamage);
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "PhysicalDamage", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "PhysicalDamage") + libGame_gv_scoreValues[libAffx_player].lv_physicalDamage);
+    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "HeroDamage", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "HeroDamage") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "HeroDamage")));
+    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "SiegeDamage", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "SiegeDamage") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "SiegeDamage")));
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "MinionKills", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "MinionKills") + libGame_gv_scoreValues[libAffx_player].lv_minionKills);
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Experience", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Experience") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_individualXPEarned));
-    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Healing", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Healing") + libGame_gv_scoreValues[libAffx_player].lv_healing);
+    BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Healing", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Healing") + FixedToInt(PlayerScoreValueGetAsFixed(libAffx_player, "Healing")));
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "Deaths", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "Deaths") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_deaths));
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "DamageTaken", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "DamageTaken") + libGame_gv_scoreValues[libAffx_player].lv_damageTaken);
     BankValueSetFromInt(BankLastCreated(), libAffx_BankSectionStats, "MercCaptures", BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionStats, "MercCaptures") + libGame_gv_scoreValues[libAffx_player].lv_creepCampsCaptured);
@@ -3390,7 +3386,7 @@ void libAffx_SaveBank() {
             }
         }
         for (i2 = 1; i2 <= libAffx_maxQuests; i2 += 1) {
-            if (libAffx_affixes[i].questRetain[i2].tokenBehavior != "" && libAffx_affixes[i].questRetain[i2].tokenBehavior != null) {
+            if (libAffx_affixes[i].questRetain[i2].tokenBehavior != "" && libAffx_affixes[i].questRetain[i2].tokenBehavior != null && libAffx_affixes[i].count > 0) {
                 groupCount = UnitGroupCount(heroGroup, c_unitCountAll);
                 for (;; groupCount -= 1) {
                     heroUnit = UnitGroupUnitFromEnd(heroGroup, groupCount);
@@ -3510,6 +3506,9 @@ void libAffx_LoadBank() {
         if (BankKeyExists(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedRound_" + libAffx_achievements[i].name)) {
             libAffx_achievements[i].round = BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedRound_" + libAffx_achievements[i].name);
         }
+        if (BankKeyExists(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedTime_" + libAffx_achievements[i].name)) {
+            libAffx_achievements[i].time = BankValueGetAsInt(BankLastCreated(), libAffx_BankSectionAchievements, "AchievementEarnedTime_" + libAffx_achievements[i].name);
+        }
     }
 
     for (i = 1; i <= libAffx_registeredAffixes; i += 1) {
@@ -3566,16 +3565,11 @@ void libAffx_AddSaveBankFixed(int affix, string key, fixed value) {
 
 
 bool libAffx_GameOverCallbackTrigger_Func (bool testConds, bool runActions) {
-    int winningTeam;
-    int map;
-    // Actions
-    if (!runActions) {
-        return true;
-    }
-    winningTeam = libGame_winningTeam;
-    map = libAffx_GetMapID(libCore_gv_mAPMapStringID);
+    int winningTeam = libGame_winningTeam;
+    int map = libAffx_GetMapID(libCore_gv_mAPMapStringID);
 
     libAffx_EvaluateAllAchievements();
+
     if (winningTeam == libAffx_teamOrderIndex) {
         if (map == libAffx_map1) {
             GameSetNextMap("heroes/singleplayermaps/startingexperience/tutorialmapmechanics.stormmap");
@@ -3622,9 +3616,7 @@ void libAffx_GameOverCallbackTrigger_Init () {
 bool libAffx_AffixLogicPlayerSpawned_Func (bool testConds, bool runActions) {
     unit createdUnit = EventUnitCreatedUnit();
     int player = UnitGetOwner(createdUnit);
-    if (!runActions) {
-        return true;
-    }
+    
     if (player == libAffx_player && !libAffx_playersFirstSpawnIn[libAffx_player]) {
         libAffx_playersFirstSpawnIn[libAffx_player] = true;
         if (libCore_gv_mAPMapStringID == libAffx_GetMapString(libAffx_mapTowersofDoom)) {
@@ -3709,6 +3701,7 @@ bool libAffx_AffixFailsRequirements(int affix) {
     int count;
     int max;
     string requiredTalent;
+    int requiredAffixesMet = libAffx_affixes[affix].requiredCount;
 
     for (i = 1; i <= libAffx_currentAffixSelection; i += 1) {
         if (libAffx_rolledAffixes[i] == affix) {
@@ -3725,13 +3718,16 @@ bool libAffx_AffixFailsRequirements(int affix) {
         affixToCheck = libAffx_affixes[affix].requiredAffixes[i];
         count = libAffx_affixes[affixToCheck].count;
         max = libAffx_affixes[affixToCheck].max;
-        if (libAffx_affixes[affixToCheck].requiresMaxStacks && max != 0) {
+        if (libAffx_affixes[affix].requiresMaxStacks && max != 0) {
             if (count < max) {
-                return true;
+                requiredAffixesMet -= 1;
             }
         } else if (count < 1) {
-            return true;
+            requiredAffixesMet -= 1;
         }
+    }
+    if (requiredAffixesMet < libAffx_affixes[affix].requiredCount) {
+        return true;
     }
     for (i = 1; i <= libAffx_affixes[affix].requiredTalentsCount; i += 1) {
         requiredTalent = libAffx_affixes[affix].requiredTalents[i];
@@ -3874,9 +3870,7 @@ bool libAffx_ProcessQueueTimeElapsed_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_processQueueTimeElapsed += 0.0625;
     return true;
 }
@@ -4126,15 +4120,9 @@ bool libAffx_AffixHotkeyPressedTrigger_Func (bool testConds, bool runActions) {
         if (hotkeyPressed > libAffx_currentQueue.choiceCount) {
             return false;
         }
-        if (libAffx_IsOwnedAffixesDialogVisible()) {
+        if (libAffx_IsOwnedAffixesDialogVisible() || libAffx_IsOptionsDialogVisible()) {
             return false;
         }
-        if (libAffx_IsOptionsDialogVisible()) {
-            return false;
-        }
-    }
-    if (!runActions) {
-        return true;
     }
 
     if (libAffx_rolledAffixes[hotkeyPressed] == 0) {
@@ -4166,16 +4154,11 @@ bool libAffx_AffixHotkeyRerollPressed_Func (bool testConds, bool runActions) {
         if (hotkeyPressed != c_keyR) {
             return false;
         }
-        if (libAffx_IsOwnedAffixesDialogVisible()) {
-            return false;
-        }
-        if (libAffx_IsOptionsDialogVisible()) {
+        if (libAffx_IsOwnedAffixesDialogVisible() || libAffx_IsOptionsDialogVisible()) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
+    
     libAffx_RerollAffixes();
 
     return true;
@@ -4206,15 +4189,9 @@ bool libAffx_AffixSelectedTrigger_Func (bool testConds, bool runActions) {
         if (!libAffx_processingQueue){
             return false;
         }
-        if (libAffx_IsOwnedAffixesDialogVisible()) {
+        if (libAffx_IsOwnedAffixesDialogVisible() || libAffx_IsOptionsDialogVisible()) {
             return false;
         }
-        if (libAffx_IsOptionsDialogVisible()) {
-            return false;
-        }
-    }
-    if (!runActions) {
-        return true;
     }
 
     libAffx_SelectAffix(selectedButton);
@@ -4249,15 +4226,9 @@ bool libAffx_AffixBanTrigger_Func (bool testConds, bool runActions) {
         if (!libAffx_processingQueue) {
             return false;
         }
-        if (libAffx_IsOwnedAffixesDialogVisible()) {
+        if (libAffx_IsOwnedAffixesDialogVisible() || libAffx_IsOptionsDialogVisible()) {
             return false;
         }
-        if (libAffx_IsOptionsDialogVisible()) {
-            return false;
-        }
-    }
-    if (!runActions) {
-        return true;
     }
 
     libAffx_BanAffix(selectedButton);
@@ -4275,15 +4246,9 @@ bool libAffx_AffixRerollTrigger_Func (bool testConds, bool runActions) {
         if (!libAffx_processingQueue) {
             return false;
         }
-        if (libAffx_IsOwnedAffixesDialogVisible()) {
+        if (libAffx_IsOwnedAffixesDialogVisible() || libAffx_IsOptionsDialogVisible()) {
             return false;
         }
-        if (libAffx_IsOptionsDialogVisible()) {
-            return false;
-        }
-    }
-    if (!runActions) {
-        return true;
     }
 
     libAffx_RerollAffixes();
@@ -4311,17 +4276,10 @@ void libAffx_ObjectiveTriggers_Init() {
 }
 
 bool libAffx_ResetCommandTrigger_Func (bool testConds, bool runActions) {
-
-    // Conditions
     if (testConds) {
         if (StringWord(EventChatMessage(false), 1) != "resetgame") {
             return false;
         }
-    }
-
-    // Actions
-    if (!runActions) {
-        return true;
     }
 
     libAffx_DisplayChatMessage(StringExternal("Message/ResetCommand"));
@@ -4656,10 +4614,7 @@ bool libAffx_DifficultyUnitCreated_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
-    libAffx_AddUnitBehaviorCriteria(EventUnitCreatedUnit(), "AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
+    libAffx_AddUnitBehaviorFilter(EventUnitCreatedUnit(), "AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
     return true;
 }
 bool libAffx_DifficultyUnitChangeOwner_Func (bool testConds, bool runActions) {
@@ -4668,10 +4623,7 @@ bool libAffx_DifficultyUnitChangeOwner_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
-    libAffx_UpdateUnitBehaviorCriteria(EventUnit(), "AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
+    libAffx_UpdateUnitBehaviorFilter(EventUnit(), "AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
     return true;
 }
 void libAffx_Difficulty_Init() {
@@ -4682,35 +4634,29 @@ void libAffx_Difficulty_Init() {
 }
 
 void libAffx_ApplyDifficulty () {
-    fixed modifier;
-    fixed scaledModifier;
+    fixed scaledModifier = 0;
     int i;
 
     if (libAffx_difficulty == libAffx_difficultyMythic) {
-        modifier = 0.04;
-        libAffx_mythicDifficultyXPModifier = 0.01 * libAffx_currentRun;
+        libAffx_mythicDifficultyXPModifier = libAffx_mythicModifierXP * libAffx_currentRun;
         libGame_xpModifier[libGame_gv_teamChaosIndex_C] += libAffx_mythicDifficultyXPModifier;
-        scaledModifier = (modifier + 0.01 * libAffx_currentRun) * libAffx_currentRun;
+        scaledModifier = MaxF(0, (libAffx_mythicModifier + libAffx_mythicModifierPerRound * libAffx_currentRun) * libAffx_currentRun);
         libAffx_SetAffix(libAffx_GetAffixId("DifficultyMythic"), libAffx_currentRun);
-        libAffx_AddUnitBehaviorCriteriaAll("AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
+        libAffx_AddUnitBehaviorToAllFilter("AffixDifficultyBehavior", 1, libAffx_filterDifficulty);
     } else if (libAffx_difficulty == libAffx_difficultyHeroic) {
-        modifier = 0.04;
-        scaledModifier = Pow((1 + modifier), libAffx_currentRun) - 1;
+        libAffx_heroicDifficultyXPModifier = libAffx_heroicModifierXP * libAffx_currentRun;
+        libGame_xpModifier[libGame_gv_teamChaosIndex_C] += libAffx_heroicDifficultyXPModifier;
+        scaledModifier = MaxF(0, Pow((1 + libAffx_heroicModifier), libAffx_currentRun) - 1);
         libAffx_SetAffix(libAffx_GetAffixId("DifficultyHeroic"), libAffx_currentRun);
     } else {
-        modifier = 0;
-        scaledModifier = 0;
         libAffx_SetAffix(libAffx_GetAffixId("DifficultyNormal"), 1);
-    }
-    if (scaledModifier < 0) {
-        scaledModifier = 0;
     }
     if (libAffx_difficulty == libAffx_difficultyHeroic || libAffx_difficulty == libAffx_difficultyMythic) {
         libAffx_CatalogModifyForAllPlayers("Behavior,AffixDifficultyBehavior,Modification.DamageDealtFraction[Ability]", FixedToString(scaledModifier, c_fixedPrecisionAny));
         libAffx_CatalogModifyForAllPlayers("Behavior,AffixDifficultyBehavior,Modification.DamageDealtFraction[Basic]", FixedToString(scaledModifier, c_fixedPrecisionAny));
         libAffx_CatalogModifyForAllPlayers("Behavior,AffixDifficultyBehavior,Modification.VitalMaxFractionArray[Life]", FixedToString(scaledModifier, c_fixedPrecisionAny));
         libAffx_CatalogModifyForAllPlayers("Behavior,AffixDifficultyBehavior,Modification.VitalRegenMultiplier[Life]", FixedToString(scaledModifier, c_fixedPrecisionAny));
-        for (i = 6; i <= 10; i += 1) {
+        for (i = 1; i <= 10; i += 1) {
             if (!UnitHasBehavior2(libGame_gv_players[i].lv_heroUnit, "NotManaUserDummy")) {
                 libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalMaxFractionArray[Energy]", i, FixedToString(scaledModifier, c_fixedPrecisionAny));
                 libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalRegenMultiplier[Energy]", i, FixedToString(scaledModifier, c_fixedPrecisionAny));
@@ -4718,7 +4664,13 @@ void libAffx_ApplyDifficulty () {
                 libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalMaxFractionArray[Energy]", i, "0");
                 libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalRegenMultiplier[Energy]", i, "0");
             }
-            libAffx_AddPlayerBehavior(i, "AffixDifficultyBehavior", 1, true);
+            if (i >= 6 && i <= 10) {
+                libAffx_AddPlayerBehavior(i, "AffixDifficultyBehavior", 1, true);
+            } else if (i >= 1 && i <= 5) {
+                libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalRegenMultiplier[Life]", i, "0");
+                libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalMaxFractionArray[Energy]", i, "0");
+                libAffx_CatalogReferenceSet("Behavior,AffixDifficultyBehavior,Modification.VitalRegenMultiplier[Energy]", i, "0");
+            }
         }
     }
 }
@@ -4745,16 +4697,13 @@ bool libAffx_BoonsCursesLevelUp_Func (bool testConds, bool runActions) {
             return false;
         }
     }
-    if (!runActions) {
-        return true;
-    }
     if (player == libAffx_player) {
         if (level == 1) {
             libAffx_Wait(libAffx_gameStartDelay, c_timeGame);
             if ((libAffx_currentRun - 1) % 4 == 0 && libAffx_difficulty == libAffx_difficultyMythic) {
                 libAffx_QueueMythicCurse(1);
             }
-            if (libAffx_currentRun == 10) {
+            if (libAffx_currentRun == libAffx_milestoneRound) {
                 libAffx_QueueBoon(libAffx_rarityMilestone, 1, true, true);
                 libAffx_DisplayChatMessage(StringExternal("Message/MilestoneReached"));
             }
@@ -4816,10 +4765,6 @@ void libAffx_BoonsCursesLevelUp_Init () {
 // ============================================================
 
 bool libAffx_MapInitLoadBankTrigger_Func (bool testConds, bool runActions) {
-    // Actions
-    if (!runActions) {
-        return true;
-    }
     libAffx_LoadBank();
     TriggerExecute(libAffx_SpeedUpTrigger, true, false);
 
@@ -4830,9 +4775,6 @@ void libAffx_MapInitLoadBankTrigger_Init () {
 }
 
 bool libAffx_MapInitTrigger_Func (bool testConds, bool runActions) {
-    if (!runActions) {
-        return true;
-    }
 
     SetTalentsEnabled(false);
 
@@ -4917,8 +4859,8 @@ bool libAffx_MapInitTrigger_Func (bool testConds, bool runActions) {
         libAffx_Wait(0.0625, c_timeGame);
     }
     if (libAffx_currentMap == libAffx_mapTowersofDoom) {
-        libAffx_AddUnitBehaviorCriteriaAll("TowersOfDoomMax1DamageClampBehavior", 1, libAffx_filterAlliedCore);
-        libAffx_AddUnitBehaviorCriteriaAll("TowersOfDoomMax1DamageClampBehavior", 1, libAffx_filterEnemyCore);
+        libAffx_AddUnitBehaviorToAllFilter("TowersOfDoomMax1DamageClampBehavior", 1, libAffx_filterAlliedCore);
+        libAffx_AddUnitBehaviorToAllFilter("TowersOfDoomMax1DamageClampBehavior", 1, libAffx_filterEnemyCore);
     }
 
     libAffx_DisplayDebugMessage("Map loaded: " + libCore_gv_mAPMapStringID + " (" + libAffx_GetMapString(libAffx_currentMap) + ")");
@@ -4944,10 +4886,6 @@ bool libAffx_CurateHeroesTrigger_Func (bool testConds, bool runActions) {
     int role;
     int index;
     int i;
-
-    if (!runActions) {
-        return true;
-    }
 
     lv_row = libPBU2_ge_CurateHeroSelectionRole_Tank;
     libPBU2_gv_curateHeroSelections[lv_row][1] = "Anubarak";
@@ -5078,10 +5016,7 @@ void libAffx_CurateHeroesTrigger_Init () {
 
 bool libAffx_HeroSelectedTrigger_Func(bool testConds, bool runActions) {
     int i;
-    // Actions
-    if (!runActions) {
-        return true;
-    }
+    
     for (i = 1; i <= 10; i += 1) {
         libAffx_playersHeroIndex[i] = libGame_gv_players[i].lv_heroIndex;
         if (i >= 2 && i <= 5) {
@@ -5168,14 +5103,33 @@ void libAffx_GrantAchievement(int achievement) {
     libAffx_achievements[achievement].earned = true;
     libAffx_achievements[achievement].difficulty = libAffx_difficulty;
     libAffx_achievements[achievement].round = libAffx_currentRun;
+    libAffx_achievements[achievement].time = FixedToInt(TimerGetElapsed(libGame_gv_gameTimer));
     TextExpressionSetToken("Param/Expression/AchievementEarned", "A", StringExternal("Achievement/Name/" + libAffx_achievements[achievement].name));
     TextExpressionSetToken("Param/Expression/AchievementEarned", "B", StringToText(libAffx_GetDifficultyLabel(libAffx_achievements[achievement].difficulty)));
     libAffx_DisplayChatMessage(TextExpressionAssemble("Param/Expression/AchievementEarned"));
     libAffx_SaveBankAchievements();
 }
 
+bool libAffx_AchievementHasRoundAndTimeNumber(int achievement) {
+    int type = libAffx_achievements[achievement].type;
+    if (type == libAffx_achievementTypeWinOnHero || type == libAffx_achievementTypeWinNoDeaths || type == libAffx_achievementTypeWinNoObjLost ||
+    type == libAffx_achievementTypeWinNoRerolls || type == libAffx_achievementTypeWinNoBans || type == libAffx_achievementTypeWinTimer || type == libAffx_achievementTypeWinRound) {
+        return true;
+    }
+    return false;
+}
 void libAffx_UpdateAchievementRoundNumber(int achievement) {
+    if (libAffx_achievements[achievement].difficulty < libAffx_difficulty || !libAffx_achievements[achievement].earned) {
+        return;
+    }
     libAffx_achievements[achievement].round = libAffx_currentRun;
+    libAffx_SaveBankAchievements();
+}
+void libAffx_UpdateAchievementTime(int achievement) {
+    if (libAffx_achievements[achievement].difficulty < libAffx_difficulty || !libAffx_achievements[achievement].earned) {
+        return;
+    }
+    libAffx_achievements[achievement].time = FixedToInt(TimerGetElapsed(libGame_gv_gameTimer));
     libAffx_SaveBankAchievements();
 }
 
@@ -5183,9 +5137,6 @@ void libAffx_EvaluateAchievement(int achievement) {
     if (libAffx_achievements[achievement].type == libAffx_achievementTypeWinOnHero && libAffx_achievements[achievement].hero == libAffx_playersHeroIndex[libAffx_player]) {
         if (libGame_winningTeam == libAffx_teamOrderIndex && libAffx_currentRun == libAffx_winningRound) {
             libAffx_GrantAchievement(achievement);
-        }
-        if (libAffx_achievements[achievement].round < libAffx_currentRun) {
-            libAffx_UpdateAchievementRoundNumber(achievement);
         }
     } else if (libAffx_achievements[achievement].type == libAffx_achievementTypeWinNoDeaths && libGame_winningTeam == libAffx_teamOrderIndex &&
         libAffx_currentRun == libAffx_winningRound && (libAffx_BankGetStats("Deaths") + FixedToInt(libGame_gv_scoreValues[libAffx_player].lv_deaths) <= 0)) {
@@ -5206,6 +5157,14 @@ void libAffx_EvaluateAchievement(int achievement) {
         libAffx_currentRun >= libAffx_achievements[achievement].roundRequired) {
         libAffx_GrantAchievement(achievement);
     }
+    if (libAffx_AchievementHasRoundAndTimeNumber(achievement)) {
+        if (libAffx_achievements[achievement].round < libAffx_currentRun) {
+            libAffx_UpdateAchievementRoundNumber(achievement);
+        }
+        if (libAffx_achievements[achievement].time > FixedToInt(TimerGetElapsed(libGame_gv_gameTimer))) {
+            libAffx_UpdateAchievementTime(achievement);
+        }
+    }
 }
 
 void libAffx_EvaluateAllAchievements() {
@@ -5218,7 +5177,7 @@ int libAffx_LastRegisteredAchievement() {
     return libAffx_lastRegisteredAchievement;
 }
 
-int libAffix_RegisterAchievement(string name, int achievementType) {
+int libAffx_RegisterAchievement(string name, int achievementType) {
     if (libAffx_achievementsIndex >= libAffx_maxAchievements) {
         return 0;
     }
@@ -5234,20 +5193,22 @@ void libAffx_InitAchievements() {
     int i;
     int achievement;
     for (i = 1; i <= libAffx_maxHeroes; i += 1) {
-        libAffix_RegisterAchievement(libAffx_GetCatalogDefaultValue("Hero," + libCore_gf_GetHeroFromIndex(i) + ",HyperlinkId"), libAffx_achievementTypeWinOnHero);
+        libAffx_RegisterAchievement(libAffx_GetCatalogDefaultValue("Hero," + libCore_gf_GetHeroFromIndex(i) + ",HyperlinkId"), libAffx_achievementTypeWinOnHero);
         libAffx_achievements[libAffx_LastRegisteredAchievement()].hero = i;
     }
-    libAffix_RegisterAchievement("Deathless", libAffx_achievementTypeWinNoDeaths);
-    libAffix_RegisterAchievement("Objective", libAffx_achievementTypeWinNoObjLost);
-    libAffix_RegisterAchievement("NoRerolls", libAffx_achievementTypeWinNoRerolls);
-    libAffix_RegisterAchievement("NoBans", libAffx_achievementTypeWinNoBans);
-    libAffix_RegisterAchievement("Speedrun1", libAffx_achievementTypeWinTimer);
+    libAffx_RegisterAchievement("Deathless", libAffx_achievementTypeWinNoDeaths);
+    libAffx_RegisterAchievement("Objective", libAffx_achievementTypeWinNoObjLost);
+    libAffx_RegisterAchievement("NoRerolls", libAffx_achievementTypeWinNoRerolls);
+    libAffx_RegisterAchievement("NoBans", libAffx_achievementTypeWinNoBans);
+    libAffx_RegisterAchievement("Speedrun1", libAffx_achievementTypeWinTimer);
     libAffx_achievements[libAffx_LastRegisteredAchievement()].timeRequired = 3600;
-    libAffix_RegisterAchievement("Speedrun2", libAffx_achievementTypeWinTimer);
+    libAffx_RegisterAchievement("Speedrun2", libAffx_achievementTypeWinTimer);
     libAffx_achievements[libAffx_LastRegisteredAchievement()].timeRequired = 7200;
-    libAffix_RegisterAchievement("Round30", libAffx_achievementTypeWinRound);
+    libAffx_RegisterAchievement("Round20", libAffx_achievementTypeWinRound);
+    libAffx_achievements[libAffx_LastRegisteredAchievement()].roundRequired = 20;
+    libAffx_RegisterAchievement("Round30", libAffx_achievementTypeWinRound);
     libAffx_achievements[libAffx_LastRegisteredAchievement()].roundRequired = 30;
-    libAffix_RegisterAchievement("Round40", libAffx_achievementTypeWinRound);
+    libAffx_RegisterAchievement("Round40", libAffx_achievementTypeWinRound);
     libAffx_achievements[libAffx_LastRegisteredAchievement()].roundRequired = 40;
 }
 
@@ -5474,6 +5435,85 @@ void libAffx_AffixSetHeroUsesMana(int affix, bool allowed) {
     libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Muradin")] = allowed;
     libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Uther")] = allowed;
     libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Xalatath")] = allowed;
+}
+void libAffx_AffixSetHeroUsesMount(int affix, bool allowed) {
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Artanis")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Chen")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tinker")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Hogger")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Imperius")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Leoric")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Malthael")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Ragnaros")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Rexxar")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Barbarian")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Thrall")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Varian")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Xul")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Yrel")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Alexstrasza")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Ana")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Anduin")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Auriel")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Deckard")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Monk")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("LiLi")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Medic")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Malfurion")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Stukov")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tyrande")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Uther")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Whitemane")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Alarak")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Butcher")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Illidan")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Kerrigan")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Maiev")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Murky")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Qhira")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Samuro")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Valeera")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Zeratul")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Azmodan")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Amazon")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Chromie")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Fenix")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Genji")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Greymane")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Guldan")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Hanzo")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Jaina")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Junkrat")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Kaelthas")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("KelThuzad")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Wizard")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Mephisto")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("WitchDoctor")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Nova")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Orphea")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Raynor")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Sylvanas")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tassadar")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tracer")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tychus")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("DemonHunter")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Xalatath")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Zagara")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Zuljin")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Zarya")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Anubarak")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Arthas")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Blaze")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Cho")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Diablo")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("L90ETC")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Garrosh")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Crusader")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("MalGanis")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("MeiOW")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Muradin")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Stitches")] = allowed;
+    libAffx_affixes[affix].allowedHero[libCore_gf_GetIndexFromHero("Tyrael")] = allowed;
 }
 void libAffx_AffixSetHeroAll(int affix, bool allowed) {
     int i;
@@ -5868,6 +5908,13 @@ void libAffx_LoadAffix (int i, string affixInstance) {
     } else {
         if (heroTags != "" && heroTags != null) {
             heroTags = ";" + heroTags + ";";
+            if (StringContains(heroTags, ";mount;", c_stringAnywhere, c_stringNoCase)) {
+                libAffx_AffixSetHeroAll(i, false);
+                libAffx_AffixSetHeroUsesMount(i, true);
+            } else if (StringContains(heroTags, ";!mount;", c_stringAnywhere, c_stringNoCase)) {
+                libAffx_AffixSetHeroAll(i, true);
+                libAffx_AffixSetHeroUsesMount(i, false);
+            }
             if (StringContains(heroTags, ";mana;", c_stringAnywhere, c_stringNoCase)) {
                 libAffx_AffixSetHeroAll(i, false);
                 libAffx_AffixSetHeroUsesMana(i, true);
@@ -5965,6 +6012,11 @@ void libAffx_LoadAffix (int i, string affixInstance) {
                     libAffx_affixes[i].catalogModifications[i2].operation = c_upgradeOperationMultiply;
                 } else if (catalogModificationOperation == "divide" || catalogModificationOperation == "/") {
                     libAffx_affixes[i].catalogModifications[i2].operation = c_upgradeOperationDivide;
+                } else if (catalogModificationOperation == "string") {
+                    libAffx_affixes[i].catalogModifications[i2].type = libAffx_catalogTypeString;
+                    libAffx_affixes[i].catalogModifications[i2].operation = c_upgradeOperationSet;
+                    libAffx_affixes[i].catalogModifications[i2].value = 0;
+                    libAffx_affixes[i].catalogModifications[i2].stringValue = StringWord(catalogModification, 5);
                 }
             }
         }
